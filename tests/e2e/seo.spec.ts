@@ -33,6 +33,9 @@ test("the landing page carries its title, description and share card", async ({
   expect(await metaContent(page, 'name="twitter:card"')).toBe(
     "summary_large_image",
   );
+  expect(await metaContent(page, 'name="twitter:title"')).toBe(
+    "Campus by Rise",
+  );
 
   // On a local build the metadata base falls back to this server's origin.
   const ogImage = await metaContent(page, 'property="og:image"');

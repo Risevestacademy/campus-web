@@ -35,11 +35,8 @@ export function buildRootMetadata(origin: URL | undefined): Metadata {
       title: SITE_NAME,
       description: SITE_DESCRIPTION,
     },
-    twitter: {
-      card: "summary_large_image",
-      title: SITE_NAME,
-      description: SITE_DESCRIPTION,
-    },
+    // Next fills the Twitter title, description and image from Open Graph.
+    twitter: { card: "summary_large_image" },
     robots: NOINDEX,
   };
 }
