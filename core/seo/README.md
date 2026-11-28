@@ -25,17 +25,19 @@ stay crawlable on production so crawlers can read their `noindex`.
 
 ## Modules
 
-| Module        | Owns                                       |
-| ------------- | ------------------------------------------ |
-| `site.ts`     | site name, description, and origin parsing |
-| `metadata.ts` | root and landing-page metadata             |
-| `crawling.ts` | `robots.txt` and sitemap entries           |
-| `json-ld.tsx` | escaping structured data into a script tag |
+| Module           | Owns                                                        |
+| ---------------- | ----------------------------------------------------------- |
+| `site.ts`        | site name, description, and origin parsing                  |
+| `metadata.ts`    | root and landing-page metadata                              |
+| `crawling.ts`    | `robots.txt` and sitemap entries                            |
+| `json-ld.tsx`    | escaping structured data into a script tag                  |
+| `share-card.tsx` | the Open Graph image, rendered by `app/opengraph-image.tsx` |
 
 The icons and `site.webmanifest` are the favicon.io pack in `public/`,
 declared by `buildRootMetadata`. They sit at the root because browsers and
-crawlers request `/favicon.ico` there. The share image is
-`app/opengraph-image.tsx`.
+crawlers request `/favicon.ico` there. `share-card.tsx` stays out of
+`index.ts` so `node:fs` and `next/og` never reach a module that imports the
+barrel; `app/opengraph-image.tsx` imports it by path.
 
 ## Contributing
 
