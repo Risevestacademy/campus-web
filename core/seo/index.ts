@@ -1,6 +1,6 @@
 export { buildRobots, buildSitemap } from "./crawling";
 export { JsonLd } from "./json-ld";
-export { buildRootMetadata, PRIVATE_PAGE_ROBOTS } from "./metadata";
+export { buildHomeMetadata, buildRootMetadata } from "./metadata";
 export {
   parseSiteOrigin,
   readSiteOrigin,

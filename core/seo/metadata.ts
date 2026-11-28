@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 
 import { SITE_DESCRIPTION, SITE_NAME } from "./site";
 
-export const PRIVATE_PAGE_ROBOTS = {
-  index: false,
-  follow: false,
-} satisfies Metadata["robots"];
+// Every page is hidden unless it opts in, so a new route cannot be indexed by
+// omission.
+const NOINDEX = { index: false, follow: false } satisfies Metadata["robots"];
 
 // No canonical or og:url here: children inherit them, and every page would
 // then claim to be the home page.
@@ -41,6 +40,13 @@ export function buildRootMetadata(origin: URL | undefined): Metadata {
       title: SITE_NAME,
       description: SITE_DESCRIPTION,
     },
-    robots: origin ? { index: true, follow: true } : PRIVATE_PAGE_ROBOTS,
+    robots: NOINDEX,
+  };
+}
+
+export function buildHomeMetadata(origin: URL | undefined): Metadata {
+  return {
+    alternates: { canonical: "/" },
+    ...(origin && { robots: { index: true, follow: true } }),
   };
 }

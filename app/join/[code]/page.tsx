@@ -3,7 +3,6 @@ import { notFound, redirect } from "next/navigation";
 
 import { getServerApi } from "@/core/api/client/server";
 import { campusHref, campusPreJoinHref } from "@/core/navigation";
-import { PRIVATE_PAGE_ROBOTS } from "@/core/seo";
 import { requireRouteAccess, SessionUnavailable } from "@/features/auth";
 import {
   enterRoomLink,
@@ -11,10 +10,7 @@ import {
   RoomLinkNotice,
 } from "@/features/room-link";
 
-export const metadata: Metadata = {
-  title: "Joining a room",
-  robots: PRIVATE_PAGE_ROBOTS,
-};
+export const metadata: Metadata = { title: "Joining a room" };
 
 interface RoomLinkPageProps {
   params: Promise<{ code: string }>;

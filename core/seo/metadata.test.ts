@@ -1,28 +1,38 @@
 import { describe, expect, it } from "vitest";
 
-import { buildRootMetadata, PRIVATE_PAGE_ROBOTS } from "./metadata";
+import { buildHomeMetadata, buildRootMetadata } from "./metadata";
+
+const ORIGIN = new URL("https://campus.example.test");
 
 describe("buildRootMetadata", () => {
-  it("marks a deployment without a site URL noindex", () => {
-    expect(buildRootMetadata(undefined)).toMatchObject({
-      metadataBase: undefined,
-      robots: PRIVATE_PAGE_ROBOTS,
-    });
-  });
+  it.each([undefined, ORIGIN])(
+    "hides every page by default, whatever the site URL (%s)",
+    (origin) => {
+      expect(buildRootMetadata(origin).robots).toEqual({
+        index: false,
+        follow: false,
+      });
+    },
+  );
 
-  it("indexes the public site and resolves share URLs against it", () => {
-    const origin = new URL("https://campus.example.test");
-
-    expect(buildRootMetadata(origin)).toMatchObject({
-      metadataBase: origin,
-      robots: { index: true, follow: true },
-    });
+  it("resolves share URLs against the site origin", () => {
+    expect(buildRootMetadata(ORIGIN).metadataBase).toBe(ORIGIN);
   });
 
   it("never sets a canonical a child page would inherit", () => {
-    const metadata = buildRootMetadata(new URL("https://campus.example.test"));
+    const metadata = buildRootMetadata(ORIGIN);
 
     expect(metadata.alternates?.canonical).toBeUndefined();
     expect(metadata.openGraph?.url).toBeUndefined();
+  });
+});
+
+describe("buildHomeMetadata", () => {
+  it("opts the home page into indexing only on the public site", () => {
+    expect(buildHomeMetadata(ORIGIN).robots).toEqual({
+      index: true,
+      follow: true,
+    });
+    expect(buildHomeMetadata(undefined).robots).toBeUndefined();
   });
 });

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { readSiteOrigin } from "@/core/seo";
+import { buildHomeMetadata, readSiteOrigin } from "@/core/seo";
 import {
   CTASection,
   ExploreCampusSection,
@@ -12,9 +12,7 @@ import {
   HowToJoinSection,
 } from "@/features/home";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
+export const metadata: Metadata = buildHomeMetadata(readSiteOrigin());
 
 export default function Home() {
   return (
