@@ -11,10 +11,10 @@ describe("buildRobots", () => {
     });
   });
 
-  it("opens the public site and points crawlers at its absolute sitemap", () => {
+  it("opens the public site, blocks only the API proxy, and points at the sitemap", () => {
     const robots = buildRobots(PRODUCTION);
 
-    expect(robots.rules).toMatchObject({ allow: "/" });
+    expect(robots.rules).toMatchObject({ allow: "/", disallow: "/api/" });
     expect(robots.sitemap).toBe("https://campus.example.test/sitemap.xml");
   });
 });
