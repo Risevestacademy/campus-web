@@ -7,12 +7,12 @@
 - `readSiteOrigin()`: the public origin from `NEXT_PUBLIC_SITE_URL`, or
   `undefined` when the deployment is not the public site.
 - `buildRootMetadata(origin)`: the root layout's metadata, with a title
-  template, icons, the manifest, Open Graph, the Twitter card, and `noindex`
-  for every page.
+  template, icons, Open Graph, the Twitter card, and `noindex` for every page.
 - `buildHomeMetadata(origin)`: the landing page's canonical, and its opt-in to
   indexing on the public site.
 - `buildRobots(origin)`, `buildSitemap(origin)`: `/robots.txt` and
   `/sitemap.xml`.
+- `buildManifest()`: the web app manifest served by `app/manifest.ts`.
 - `JsonLd`: a structured-data script that content cannot break out of.
 
 ## Indexing rule
@@ -25,17 +25,19 @@ stay crawlable on production so crawlers can read their `noindex`.
 
 ## Modules
 
-| Module           | Owns                                                        |
-| ---------------- | ----------------------------------------------------------- |
-| `site.ts`        | site name, description, and origin parsing                  |
-| `metadata.ts`    | root and landing-page metadata                              |
-| `crawling.ts`    | `robots.txt` and sitemap entries                            |
-| `json-ld.tsx`    | escaping structured data into a script tag                  |
-| `share-card.tsx` | the Open Graph image, rendered by `app/opengraph-image.tsx` |
+| Module            | Owns                                                        |
+| ----------------- | ----------------------------------------------------------- |
+| `site.ts`         | site name, description, and origin parsing                  |
+| `metadata.ts`     | root and landing-page metadata                              |
+| `crawling.ts`     | `robots.txt` and sitemap entries                            |
+| `json-ld.tsx`     | escaping structured data into a script tag                  |
+| `manifest.ts`     | the web app manifest                                        |
+| `brand-colors.ts` | brand colours for the share card and the manifest           |
+| `share-card.tsx`  | the Open Graph image, rendered by `app/opengraph-image.tsx` |
 
-The icons and `site.webmanifest` are the favicon.io pack in `public/`,
-declared by `buildRootMetadata`. They sit at the root because browsers and
-crawlers request `/favicon.ico` there. `share-card.tsx` stays out of
+The icons are the favicon.io pack in `public/`, declared by
+`buildRootMetadata`; `buildManifest` lists the Android ones. They sit at the
+root because browsers and crawlers request `/favicon.ico` there. `share-card.tsx` stays out of
 `index.ts` so `node:fs` and `next/og` never reach a module that imports the
 barrel; `app/opengraph-image.tsx` imports it by path.
 

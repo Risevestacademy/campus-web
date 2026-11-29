@@ -28,7 +28,6 @@ export function buildRootMetadata(origin: URL | undefined): Metadata {
       ],
       apple: "/apple-touch-icon.png",
     },
-    manifest: "/site.webmanifest",
     openGraph: {
       type: "website",
       siteName: SITE_NAME,

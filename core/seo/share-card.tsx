@@ -3,16 +3,11 @@ import { join } from "node:path";
 
 import { ImageResponse } from "next/og";
 
+import { BRAND_COLORS } from "./brand-colors";
 import { SITE_NAME } from "./site";
 
 export const SHARE_CARD_ALT = `${SITE_NAME}: your people, your place, your campus.`;
 export const SHARE_CARD_SIZE = { width: 1200, height: 630 };
-
-// ImageResponse cannot read CSS variables; these mirror --color-cobalt-500,
-// --color-lemon-400 and --color-neutral-50 in app/globals.css.
-const COBALT = "#3155d6";
-const LEMON = "#ffd23e";
-const PAPER = "#f7f7f7";
 
 // Next resolves file-convention assets from the project root, not this file.
 async function readLogoMark(): Promise<string> {
@@ -34,8 +29,8 @@ export async function renderShareCard(): Promise<ImageResponse> {
         width: "100%",
         height: "100%",
         padding: 80,
-        background: COBALT,
-        color: PAPER,
+        background: BRAND_COLORS.cobalt,
+        color: BRAND_COLORS.paper,
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
@@ -57,7 +52,7 @@ export async function renderShareCard(): Promise<ImageResponse> {
       >
         <span>Your people.</span>
         <span>Your place.</span>
-        <span style={{ color: LEMON }}>Your campus.</span>
+        <span style={{ color: BRAND_COLORS.lemon }}>Your campus.</span>
       </div>
     </div>,
     SHARE_CARD_SIZE,
