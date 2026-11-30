@@ -6,8 +6,10 @@ import {
   getChatOpenSnapshot,
   getChatReadThrough,
   getChatTabSnapshot,
+  getGoneFileIdsSnapshot,
   getServerChatOpenSnapshot,
   getServerChatTabSnapshot,
+  getServerGoneFileIdsSnapshot,
   subscribeToChatPanel,
 } from "../store/chat-panel-store";
 
@@ -40,5 +42,13 @@ export function useChatReadThrough(cohortId: string): string | null {
     subscribeToChatPanel,
     () => getChatReadThrough(cohortId),
     () => null,
+  );
+}
+
+export function useGoneFileIds(): readonly string[] {
+  return useSyncExternalStore(
+    subscribeToChatPanel,
+    getGoneFileIdsSnapshot,
+    getServerGoneFileIdsSnapshot,
   );
 }
