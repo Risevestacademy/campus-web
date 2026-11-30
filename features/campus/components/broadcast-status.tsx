@@ -18,10 +18,8 @@ const SPEAKERS = new Intl.ListFormat("en", {
 const UNNAMED_SPEAKER = "An admin";
 
 // The member's own broadcast comes first, as "You".
-export const OWN_SPEAKER = OWN_NAME;
-
 export function broadcastHeadline(names: readonly string[]) {
-  const plural = names.length > 1 || names[0] === OWN_SPEAKER;
+  const plural = names.length > 1 || names[0] === OWN_NAME;
   return `${SPEAKERS.format(names)} ${plural ? "are" : "is"} speaking to everyone`;
 }
 
@@ -69,7 +67,7 @@ export function BroadcastStatus({ cohortId }: Readonly<{ cohortId: string }>) {
     <div role="status" className="empty:hidden">
       <BroadcastStatusView
         speakers={[
-          ...(speakingYourself ? [OWN_SPEAKER] : []),
+          ...(speakingYourself ? [OWN_NAME] : []),
           ...new Set(speakers),
         ]}
       />
