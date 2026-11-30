@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -14,7 +15,9 @@ import {
 import {
   CALENDAR_OUTCOME_PARAMETER,
   CalendarOutcomeNotice,
+  CONNECT_RETURN_COOKIE,
   parseConnectOutcome,
+  parseConnectReturn,
 } from "@/features/calendar";
 import { CohortChooser } from "@/features/campus";
 import { avatarToneOf, initialOf } from "@/shared/lib/avatar";
@@ -31,12 +34,16 @@ interface CampusPageProps {
 
 export default async function CampusPage({ searchParams }: CampusPageProps) {
   const { calendar, view, page } = await searchParams;
-  // Google sends the member here after connecting a calendar. A member with
-  // one cohort has no choice to make, so they go on to its calendar, which
-  // says how it went; one with several, or an administrator, is told here.
+  // Google sends the member here after connecting a calendar. They go on to
+  // the calendar of the cohort they connected from, or of their only cohort,
+  // which says how it went. With neither, they are told here.
   const outcome = parseConnectOutcome(firstSearchParameter(calendar));
+  const returningTo = outcome
+    ? parseConnectReturn((await cookies()).get(CONNECT_RETURN_COOKIE)?.value)
+    : undefined;
   const access = await requireRouteAccess({
     kind: "campus-index",
+    returningTo,
     destination: outcome
       ? (cohortId) =>
           `${calendarHref(cohortId)}?${new URLSearchParams({

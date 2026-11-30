@@ -65,10 +65,23 @@ function usesCohortChooser(session: Session): boolean {
   );
 }
 
+// A member on the way back to a cohort they were in goes there, chooser or
+// not, as long as they may still enter it.
 function decideCampusIndex(
   session: Session,
   destination: ((cohortId: string) => string) | undefined,
+  returningTo: string | undefined,
 ): RouteAuthorizationDecision {
+  if (
+    destination &&
+    returningTo &&
+    decideCohort(session, returningTo).kind === "allow"
+  ) {
+    return {
+      kind: "redirect",
+      href: campusPreJoinHref(returningTo, destination(returningTo)),
+    };
+  }
   if (usesCohortChooser(session)) return { kind: "allow", session };
 
   const [onlyMembership] = session.memberships;
@@ -99,7 +112,11 @@ function decideFullAccess(
 ): RouteAuthorizationDecision {
   switch (request.kind) {
     case "campus-index":
-      return decideCampusIndex(session, request.destination);
+      return decideCampusIndex(
+        session,
+        request.destination,
+        request.returningTo,
+      );
     case "cohort":
       return decideCohort(session, request.cohortId);
     // Which cohort a link is for is only known by entering it, and campus-api

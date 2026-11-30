@@ -7,6 +7,7 @@ import CampusPage from "./page";
 const routeAccess = vi.hoisted(() => ({
   requireRouteAccess: vi.fn(),
 }));
+const requestCookies = vi.hoisted(() => ({ get: vi.fn() }));
 const administratorTransport = vi.hoisted(() => ({
   getServerApi: vi.fn(),
 }));
@@ -38,6 +39,7 @@ vi.mock("@/features/calendar", async () => {
   };
 });
 vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ cookies: async () => requestCookies }));
 
 const memberSession = {
   scope: "full_access",
@@ -74,6 +76,7 @@ beforeEach(() => {
 afterEach(() => {
   routeAccess.requireRouteAccess.mockReset();
   administratorTransport.getServerApi.mockReset();
+  requestCookies.get.mockReset();
 });
 
 describe("CampusPage", () => {
@@ -121,10 +124,27 @@ describe("CampusPage", () => {
       );
     });
 
+    it.each([
+      ["the cohort connected from", "cohort-4", "cohort-4"],
+      ["no cohort from a value that is not an id", "a/../b", undefined],
+    ])("passes on %s", async (_, value, returningTo) => {
+      requestCookies.get.mockReturnValue({ value });
+
+      await CampusPage({
+        searchParams: Promise.resolve({ calendar: "connected" }),
+      });
+
+      expect(requestCookies.get).toHaveBeenCalledWith("campus_calendar_cohort");
+      expect(routeAccess.requireRouteAccess).toHaveBeenCalledWith(
+        expect.objectContaining({ returningTo }),
+      );
+    });
+
     it("asks for nothing special on an ordinary visit", async () => {
       await CampusPage({ searchParams: Promise.resolve({}) });
 
       expect(destinationAskedFor()).toBeUndefined();
+      expect(requestCookies.get).not.toHaveBeenCalled();
     });
 
     it("says the outcome here when there is more than one cohort to choose from", async () => {

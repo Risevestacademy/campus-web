@@ -40,10 +40,14 @@ redirects and the session cookie through.
 - **The session is renewed first.** The link renews it, then goes. If it
   could not renew, it goes anyway: the callback answers `unauthorized`, which
   the member is told. A new-tab click is left to the browser.
-- **`/campus?calendar=`** is read by `app/campus/page.tsx`. A member with one
-  cohort is sent on to that cohort's calendar page with the outcome, so they
-  land where they started. A member with several, or an administrator, stays
-  on the chooser and is told there. A value that is not one of campus-api's
+- **The cohort is remembered.** campus-api returns everybody to `/campus`, so
+  pressing connect notes the cohort in a ten-minute cookie
+  (`campus_calendar_cohort`, the id and nothing else).
+- **`/campus?calendar=`** is read by `app/campus/page.tsx`. The member is sent
+  on to the calendar page, with the outcome, of the cohort they connected from
+  if they may still enter it, or else of their only cohort, through pre-join.
+  With neither, a member of several or an administrator stays on the chooser
+  and is told there. A value that is not one of campus-api's
   outcomes is ignored, so the address bar cannot put words on screen.
 - **`CalendarOutcomeNotice`** shows the outcome once, then takes the
   parameter off the address.
