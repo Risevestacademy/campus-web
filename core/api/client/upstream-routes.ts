@@ -85,7 +85,7 @@ const PUBLISHED_ROUTES = {
   "/v1/notices/{id}": false,
   "/v1/notices/{id}/pin": false,
   "/v1/room-links/{code}": false,
-  "/v1/room-links/{code}/enter": false,
+  "/v1/room-links/{code}/enter": true,
   "/v1/spaces": true,
   "/v1/spaces/{id}": false,
   "/v1/users/me/analytics-consent": false,

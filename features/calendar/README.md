@@ -65,10 +65,18 @@ that overlap share the column.
   saved. `hooks/use-calendar-model` joins it to the read for both.
 - **LIVE and Join.** An event with a room is live from ten minutes before it
   starts until it ends, and shows LIVE in words (not colour alone) with a Join
-  link to `/join/{code}`. The clock is a hook (`use-now`, every 30 seconds) and
+  link. The clock is a hook (`use-now`, every 30 seconds) and
   every rule takes `now`, so tests do not depend on the time.
 - **Details** open in a popover: the room, the member's own answer, Copy room
-  link, Go to room, and Open in Google Calendar.
+  link, Go to room, and Open in Google Calendar. The time sits on its own line
+  with the viewer's zone, "10:00 – 11:00 (GMT+1)", since an event made in
+  another zone reads differently here.
+- **Join and Go to room stay inside the session** (`RoomEntryLink`). A plain
+  press tells campus-api the member is entering
+  (`POST /v1/room-links/{code}/enter`), asks world to walk them to the space
+  and shows the map, so nothing reloads and a call stays up. The link's address
+  is still `/join/{code}`, which is what a new tab or a copied link opens. It
+  is never prefetched, because opening that page enters the room.
 - **States.** Not answering (dims what was shown, with Retry), connection ended
   (told once, then the connect card), more than 1,000 events, and nothing in
   the range.

@@ -20,6 +20,8 @@ const campus: CalendarEvent = {
 
 const meta = {
   title: "Features/Calendar/CalendarEventBlock",
+  // Join walks there through the app router.
+  parameters: { nextjs: { appDirectory: true } },
   component: CalendarEventBlock,
   args: { event: campus, now: new Date(2026, 8, 30, 8, 0) },
   decorators: [

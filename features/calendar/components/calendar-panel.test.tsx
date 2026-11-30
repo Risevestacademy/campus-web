@@ -24,6 +24,10 @@ const adapter = vi.hoisted(() => ({
 const toasts = vi.hoisted(() => ({ add: vi.fn() }));
 
 vi.mock("../services/calendar-api.adapter", () => adapter);
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/campus/c-1/calendar",
+  useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock("@/shared/ui/toast", () => ({ toast: toasts }));
 
 function status(read: CalendarRead | { kind: "connected" }) {

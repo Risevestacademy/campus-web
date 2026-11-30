@@ -57,6 +57,8 @@ const EVENTS: CalendarEvent[] = [
 
 const meta = {
   title: "Features/Calendar/Grids",
+  // Join walks there through the app router.
+  parameters: { nextjs: { appDirectory: true } },
   component: TimeGrid,
   decorators: [
     (Story) => (

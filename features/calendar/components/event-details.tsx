@@ -2,7 +2,6 @@
 
 import { ArrowSquareOutIcon } from "@phosphor-icons/react/dist/ssr/ArrowSquareOut";
 import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
-import Link from "next/link";
 
 import { Button, buttonVariants } from "@/shared/ui/button";
 import { PopoverTitle } from "@/shared/ui/popover";
@@ -10,12 +9,13 @@ import { toast } from "@/shared/ui/toast";
 
 import type { CalendarEvent } from "../schemas/calendar-events.schema";
 import {
-  eventTimeLabel,
   eventTitle,
+  eventZonedTimeLabel,
   formatDayLong,
 } from "../services/calendar-labels";
 import { boundsOf, isLive } from "../services/calendar-time";
 import { roomHref } from "../services/room-href";
+import { RoomEntryLink } from "./room-entry-link";
 
 const ANSWERS = {
   accepted: "You accepted",
@@ -30,19 +30,23 @@ export function EventDetails({
   event,
   now,
 }: Readonly<{ event: CalendarEvent; now: Date }>) {
-  const when = `${formatDayLong(boundsOf(event).start)}, ${eventTimeLabel(event)}`;
+  const when = (
+    <p className="text-foreground-secondary text-sm">
+      {formatDayLong(boundsOf(event).start)}
+      <span className="block">{eventZonedTimeLabel(event)}</span>
+    </p>
+  );
 
   if (event.kind === "busy") {
     return (
       <div className="grid gap-1">
         <PopoverTitle>Busy · From Google</PopoverTitle>
-        <p className="text-foreground-secondary text-sm">{when}</p>
+        {when}
       </div>
     );
   }
 
   const live = isLive(event, now);
-  const href = roomHref(event.room.code);
 
   return (
     <div className="grid gap-3">
@@ -50,7 +54,7 @@ export function EventDetails({
         <PopoverTitle className="text-pretty break-words">
           {eventTitle(event)}
         </PopoverTitle>
-        <p className="text-foreground-secondary text-sm">{when}</p>
+        {when}
         <p className="text-sm">Room: {event.room.spaceName}</p>
         {event.location ? (
           <p className="text-foreground-secondary text-sm break-words">
@@ -64,12 +68,12 @@ export function EventDetails({
         ) : null}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Link
-          href={href}
+        <RoomEntryLink
+          code={event.room.code}
           className={buttonVariants({ variant: "default", size: "sm" })}
         >
           {live ? "Join" : "Go to room"}
-        </Link>
+        </RoomEntryLink>
         <Button
           variant="outline"
           size="sm"

@@ -146,6 +146,33 @@ test("an event with a room that is open shows LIVE, and Join walks to the room",
   ).toHaveAttribute("href", "/join/k3F9xQ2pLm");
 });
 
+test("Go to room walks there without reloading the page", async ({
+  fakeApi,
+  page,
+}) => {
+  await fakeApi.scriptRoutes({
+    [EVENTS]: connected,
+    "POST /v1/room-links/k3F9xQ2pLm/enter": {
+      status: 200,
+      body: { cohortId: "c-1", spaceKey: "pod-a" },
+    },
+  });
+  await openCalendar(page);
+  // Lost by any full load, kept by a move inside the app.
+  await page.evaluate(() => {
+    document.documentElement.dataset.sameDocument = "yes";
+  });
+
+  await page.getByRole("button", { name: /^Design review/ }).click();
+  await page.getByRole("link", { name: "Join", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/campus\/c-1$/);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-same-document",
+    "yes",
+  );
+});
+
 test("an event opens its details, and a Busy one shows only a time", async ({
   fakeApi,
   page,

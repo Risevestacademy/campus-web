@@ -21,6 +21,10 @@ process.env.TZ = "Europe/London";
 const adapter = vi.hoisted(() => ({ readCalendarEvents: vi.fn() }));
 
 vi.mock("../services/calendar-api.adapter", () => adapter);
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/campus/c-1/calendar",
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 // Wednesday 30 September 2026, 09:55 in London: five minutes before the
 // 10:00 event, so it is open.
@@ -199,6 +203,8 @@ describe("CalendarPage", () => {
 
     expect(await screen.findByText("Room: Pod A")).toBeVisible();
     expect(screen.getByText("You accepted")).toBeVisible();
+    // The time on its own line, with the viewer's zone.
+    expect(screen.getByText(/^10:00 – 11:00 \((GMT\+1|BST)\)$/)).toBeVisible();
     expect(
       screen.getByRole("link", { name: /Open in Google Calendar/ }),
     ).toHaveAttribute("rel", "noopener noreferrer");

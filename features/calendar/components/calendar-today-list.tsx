@@ -1,13 +1,11 @@
 "use client";
 
-import Link from "next/link";
-
 import { buttonVariants } from "@/shared/ui/button";
 
 import type { CalendarEvent } from "../schemas/calendar-events.schema";
 import { eventTimeLabel, eventTitle } from "../services/calendar-labels";
 import { isLive } from "../services/calendar-time";
-import { roomHref } from "../services/room-href";
+import { RoomEntryLink } from "./room-entry-link";
 
 // Today's events that carry a room, with Join on the one that is open.
 export function CalendarTodayList({
@@ -36,15 +34,15 @@ export function CalendarTodayList({
                   </p>
                 </div>
                 {isLive(event, now) ? (
-                  <Link
-                    href={roomHref(event.room.code)}
+                  <RoomEntryLink
+                    code={event.room.code}
                     className={buttonVariants({ size: "xs" })}
                   >
                     <span aria-hidden className="font-bold">
                       LIVE ·{" "}
                     </span>
                     Join<span className="sr-only">, {eventTitle(event)}</span>
-                  </Link>
+                  </RoomEntryLink>
                 ) : null}
               </li>
             ) : null,

@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "cn";
-import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
@@ -13,8 +12,8 @@ import {
   eventTitle,
 } from "../services/calendar-labels";
 import { isLive } from "../services/calendar-time";
-import { roomHref } from "../services/room-href";
 import { EventDetails } from "./event-details";
+import { RoomEntryLink } from "./room-entry-link";
 
 // One event as a block or a chip. It is a button that opens the details, and
 // an event with a room that is open has LIVE and a Join link beside it, so the
@@ -70,12 +69,12 @@ export function CalendarEventBlock({
           )}
         </PopoverTrigger>
         {live && event.kind === "campus" ? (
-          <Link
-            href={roomHref(event.room.code)}
+          <RoomEntryLink
+            code={event.room.code}
             className="bg-primary text-primary-foreground focus-visible:ring-ring m-0.5 shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold outline-none focus-visible:ring-2"
           >
             Join<span className="sr-only">, {eventTitle(event)}</span>
-          </Link>
+          </RoomEntryLink>
         ) : null}
       </div>
       <PopoverContent align="start" className="w-80">
