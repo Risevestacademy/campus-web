@@ -46,9 +46,14 @@ export type InviteRead<Invite> =
   | { kind: "loaded"; invite: Invite }
   | { kind: "problem"; problem: InviteProblem };
 
+export type InviteDecision = Schemas["InviteDecision"];
+
 export type InviteAcceptance =
   | { kind: "accepted"; destination: string }
   | { kind: "problem"; problem: InviteProblem };
+
+export type InviteDeclining =
+  { kind: "declined" } | { kind: "problem"; problem: InviteProblem };
 
 // What POST /v1/invites/flag takes. inviteId is always sent, as for the
 // decision, so a replacement is never flagged unseen.

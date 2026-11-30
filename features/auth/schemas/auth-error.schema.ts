@@ -8,6 +8,7 @@ const authErrorCodeSchema = z.enum([
   "incomplete_profile",
   "invalid_request",
   "invalid_state",
+  "invite_declined",
   "invite_required",
   "missing_code",
   "rate_limited",
@@ -26,6 +27,8 @@ const AUTH_ERROR_MESSAGES: Readonly<Record<AuthErrorCode, string>> = {
   invalid_request: "The sign-in request was invalid. Please try again.",
   invalid_state:
     "Your sign-in attempt could not be verified. Please try again.",
+  invite_declined:
+    "You declined your invitation. If you change your mind, ask your Campus admin to send you a new one.",
   invite_required: "You need an invitation to access Campus.",
   missing_code: "Google did not return a sign-in code. Please try again.",
   rate_limited: "Too many sign-in attempts. Please wait and try again.",

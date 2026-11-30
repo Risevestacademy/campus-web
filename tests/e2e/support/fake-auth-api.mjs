@@ -167,9 +167,20 @@ function replyToPendingInvite(request, response) {
   );
 }
 
+// A successful decline clears a provisional session, as campus-api does; a
+// full-access session keeps its cookies.
+function replyToDecline(response, reply) {
+  const provisional = sessionReply?.body?.scope === "provisional";
+  response.writeHead(200, {
+    "content-type": "application/json",
+    ...(provisional ? { "set-cookie": CLEARED_COOKIES } : {}),
+  });
+  response.end(JSON.stringify(reply.body));
+}
+
 // A successful accept upgrades the session, as campus-api does: full-access
 // cookies, and from then on the session read answers with sessionAfterAccept.
-function replyToDecision(response) {
+function replyToDecision(response, body) {
   const reply = decisionReplies.shift();
   if (!reply) {
     sendJson(response, 500, { error: { code: "UNSCRIPTED_DECISION" } });
@@ -177,6 +188,10 @@ function replyToDecision(response) {
   }
   if (reply.status !== 200) {
     sendScripted(response, reply);
+    return;
+  }
+  if (JSON.parse(body).decision === "decline") {
+    replyToDecline(response, reply);
     return;
   }
 
@@ -280,7 +295,7 @@ const server = createServer(async (request, response) => {
   }
 
   if (request.method === "POST" && path === "/v1/invites/decision") {
-    replyToDecision(response);
+    replyToDecision(response, requests.at(-1).body);
     return;
   }
 
