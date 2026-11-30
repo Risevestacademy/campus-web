@@ -290,6 +290,42 @@ describe("the composer", () => {
     expect(box()).toHaveAttribute("aria-invalid", "true");
   });
 
+  function scrollTo(distanceFromNewest: number) {
+    const log = screen.getByRole("log", { name: "Messages" });
+    // The list is laid out from the bottom up: reading back is negative.
+    Object.defineProperty(log, "scrollTop", {
+      configurable: true,
+      value: -distanceFromNewest,
+    });
+    fireEvent.scroll(log);
+  }
+
+  const newMessages = () =>
+    screen.queryByRole("button", { name: "New messages" });
+
+  it.each([
+    ["a short conversation", 3],
+    // Presence keeps 200 lines, so the next one drops the oldest.
+    ["a conversation at the line cap", 200],
+  ])("says new messages arrived while reading back in %s", (_, lines) => {
+    renderChat();
+    act(() => openChat());
+    hear(
+      ...Array.from({ length: lines }, (_line, index) =>
+        said(`line-${index}`, GRACE.userId, `Line ${index}`),
+      ),
+    );
+    scrollTo(200);
+    expect(newMessages()).toBeNull();
+
+    hear(said("one-more", GRACE.userId, "One more"));
+
+    expect(newMessages()).toBeVisible();
+
+    scrollTo(0);
+    expect(newMessages()).toBeNull();
+  });
+
   it("counts the line as world will, without the spaces around it", () => {
     renderChat();
     act(() => openChat());

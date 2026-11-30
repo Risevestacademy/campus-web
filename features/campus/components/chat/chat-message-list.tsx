@@ -24,15 +24,21 @@ export function ChatMessageList({
 }: Readonly<{ enteredAt: number | null; messages: readonly ChatMessage[] }>) {
   const scroller = useRef<HTMLDivElement>(null);
   const groups = useMemo(() => groupMessages(messages), [messages]);
-  // How many lines there were when the member scrolled up, or null at the end.
-  const [countWhenAway, setCountWhenAway] = useState<number | null>(null);
-  const hasNew = countWhenAway !== null && messages.length > countWhenAway;
+  // The newest line when the member scrolled up, or null at the end. A line is
+  // told apart by its id, not by counting: presence keeps so many lines, and
+  // past that each new one drops the oldest, so the count stops growing.
+  const [newestWhenAway, setNewestWhenAway] = useState<string | null>(null);
+  const newest = messages.at(-1)?.id;
+  const hasNew =
+    newestWhenAway !== null &&
+    newest !== undefined &&
+    newest !== newestWhenAway;
 
   function onScroll(event: UIEvent<HTMLDivElement>) {
     // Scrolling is measured from the bottom: 0 is the newest line.
     const away = -event.currentTarget.scrollTop > AT_BOTTOM_PX;
-    setCountWhenAway((previous) =>
-      away ? (previous ?? messages.length) : null,
+    setNewestWhenAway((previous) =>
+      away ? (previous ?? newest ?? null) : null,
     );
   }
 

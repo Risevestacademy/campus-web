@@ -70,7 +70,7 @@ the meeting view uses), with each person's microphone as the tiles read it.
 The Chat tab is the conversation in the member's space (`chat-conversation.tsx`):
 a note that messages are not saved, a "You joined" divider timed by presence's
 `spaceEnteredAt`, the lines grouped by speaker and minute with the member's own
-named "You" (`services/chat/chat-messages.ts`), and a composer that sends on
+named "You" (`services/own-name.ts`), and a composer that sends on
 Enter and adds a line on Shift+Enter. Text is only ever drawn as text. The
 composer holds a line back when it cannot go out, keeping the text and saying
 why: it mirrors world's send limit (`services/chat/send-budget.ts`, five lines
