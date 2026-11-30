@@ -1,7 +1,10 @@
 import type { ApiClient } from "@/core/api/client";
 import type { ChatAttachment } from "@/core/realtime";
 
-import { parseAttachedFile, parseFileLink } from "./chat-attachment.schema";
+import {
+  parseAttachedFile,
+  parseFileLink,
+} from "../../schemas/chat-attachment.schema";
 
 export type AttachProblem =
   "signed-out" | "not-allowed" | "no-call" | "not-sent" | "unavailable";
@@ -30,11 +33,12 @@ export async function attachToCall(
     mediaId,
     spaceId,
   }: { cohortId: string; mediaId: string; spaceId: string },
+  signal?: AbortSignal,
 ): Promise<AttachResult> {
   try {
     const { data, response } = await api.POST(
       "/v1/cohorts/{cohortId}/spaces/{spaceId}/call/attachments",
-      { params: { path: { cohortId, spaceId } }, body: { mediaId } },
+      { params: { path: { cohortId, spaceId } }, body: { mediaId }, signal },
     );
     if (!response.ok) {
       return {

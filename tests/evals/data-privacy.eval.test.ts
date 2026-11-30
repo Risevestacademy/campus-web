@@ -48,7 +48,7 @@ import { parseSessionBody } from "@/features/auth/schemas/session.schema";
 import {
   parseAttachedFile,
   parseFileLink,
-} from "@/features/campus/services/chat/chat-attachment.schema";
+} from "@/features/campus/schemas/chat-attachment.schema";
 import { checkConnection } from "@/features/campus/services/connection-check/check-connection";
 import {
   type ConnectionCheckAccess,

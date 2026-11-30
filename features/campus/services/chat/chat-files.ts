@@ -36,7 +36,6 @@ export function fileKindOf({ contentType }: ChatAttachment): FileKind {
 
 const UNNAMED_FILE = "File";
 
-// The name the sender gave it, or a plain name when they gave none.
 export function fileNameOf({ fileName }: ChatAttachment): string {
   return fileName?.trim() || UNNAMED_FILE;
 }
@@ -58,7 +57,6 @@ export type ChatFile = Readonly<{
   at: string;
 }>;
 
-// The files sent in the space, newest first.
 export function selectChatFiles(
   messages: readonly ChatMessage[],
 ): readonly ChatFile[] {

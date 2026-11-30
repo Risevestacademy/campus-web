@@ -14,16 +14,18 @@ import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
 
 import { useChatDraft } from "../../hooks/use-chat-panel";
+import { useSendChat } from "../../hooks/use-send-chat";
+import { useSendChatFile } from "../../hooks/use-send-chat-file";
+import {
+  LONG_CAPTION_MESSAGE,
+  NO_CALL_SPACE_MESSAGE,
+} from "../../services/chat/file-send-messages";
 import {
   CHAT_LINE_MAX_LENGTH,
+  isRefusal,
   SEND_REFUSALS,
-  useSendChat,
-} from "../../hooks/use-send-chat";
-import {
-  NO_CALL_SPACE_MESSAGE,
-  useSendChatFile,
-} from "../../hooks/use-send-chat-file";
-import { getChatDraft, setChatDraft } from "../../store/chat-panel-store";
+} from "../../services/chat/send-line";
+import { setChatDraft } from "../../store/chat-panel-store";
 
 // The counter shows only near the limit, where it matters.
 const COUNTER_FROM = 400;
@@ -46,7 +48,6 @@ export function ChatComposer({
   const file = useSendChatFile(cohortId);
   const picker = useRef<HTMLInputElement>(null);
   const [refusal, setRefusal] = useState<keyof typeof SEND_REFUSALS>();
-  const [attachNotice, setAttachNotice] = useState<string>();
   // What world counts: the line once trimmed.
   const length = draft.trim().length;
   const tooLong = length > CHAT_LINE_MAX_LENGTH;
@@ -54,7 +55,6 @@ export function ChatComposer({
   const canSend = synced && length > 0 && !tooLong && !sending;
   const reason =
     file.problem ??
-    attachNotice ??
     (refusal
       ? SEND_REFUSALS[refusal]
       : synced
@@ -70,7 +70,7 @@ export function ChatComposer({
     if (outcome === "sent") {
       setRefusal(undefined);
       setChatDraft(cohortId, "");
-    } else if (outcome === "too-fast" || outcome === "not-ready") {
+    } else if (isRefusal(outcome)) {
       setRefusal(outcome);
     }
   }
@@ -84,30 +84,25 @@ export function ChatComposer({
   }
 
   function pickFile() {
-    setAttachNotice(undefined);
     file.clearProblem();
     if (!file.canAttach) {
-      setAttachNotice(NO_CALL_SPACE_MESSAGE);
+      file.refuse(NO_CALL_SPACE_MESSAGE);
       return;
     }
     picker.current?.click();
   }
 
-  async function sendPickedFile(event: ChangeEvent<HTMLInputElement>) {
+  function sendPickedFile(event: ChangeEvent<HTMLInputElement>) {
     const picked = event.target.files?.[0];
     event.target.value = "";
-    if (!picked || tooLong) return;
+    if (!picked) return;
+    if (tooLong) {
+      file.refuse(LONG_CAPTION_MESSAGE);
+      return;
+    }
 
     setRefusal(undefined);
-    // What is typed now is the caption. The box is only cleared if it still
-    // holds it: anything typed while the file uploaded is the member's to send.
-    const caption = draft;
-    if (
-      (await file.sendFile(picked, caption)) &&
-      getChatDraft(cohortId) === caption
-    ) {
-      setChatDraft(cohortId, "");
-    }
+    void file.sendFile(picked);
   }
 
   return (
@@ -153,7 +148,7 @@ export function ChatComposer({
           accept={FILE_PICKER_TYPES}
           aria-label="Choose a file to send"
           tabIndex={-1}
-          onChange={(event) => void sendPickedFile(event)}
+          onChange={sendPickedFile}
           className="sr-only"
         />
         <Button
@@ -174,7 +169,6 @@ export function ChatComposer({
           value={draft}
           onChange={(event) => {
             setRefusal(undefined);
-            setAttachNotice(undefined);
             file.clearProblem();
             setChatDraft(cohortId, event.target.value);
           }}

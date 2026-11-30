@@ -29,6 +29,7 @@ import { resetSendBudgets } from "../../services/chat/send-budget";
 import type { MeetingMediaTransport } from "../../services/media-session/contracts";
 import { MediaSessionProvider } from "../../services/media-session/media-session-provider";
 import { createMediaSessionStore } from "../../services/media-session/media-session-store";
+import { resetFileSends } from "../../store/chat-file-send-store";
 import {
   closeChat,
   markChatReadThrough,
@@ -89,7 +90,7 @@ function hear(...frames: ServerMessage[]) {
   act(() => frames.forEach((frame) => applyFrame(COHORT, frame)));
 }
 
-function enterRoom() {
+function enterSpace() {
   act(() =>
     applyFrame(COHORT, {
       type: "call",
@@ -167,6 +168,7 @@ afterEach(() => {
     setChatDraft(COHORT, "");
     markChatReadThrough(COHORT, null);
     resetSendBudgets();
+    resetFileSends();
   });
   unbind();
   clearPresence(COHORT);
@@ -348,7 +350,7 @@ describe("the Resources tab", () => {
 describe("sending a file from the composer", () => {
   it("sends the picked file with what is typed, and clears the box", async () => {
     const send = connectSocial();
-    enterRoom();
+    enterSpace();
     renderChat();
     act(() => openChat());
     fireEvent.change(screen.getByRole("textbox", { name: /^Message/ }), {
@@ -367,9 +369,102 @@ describe("sending a file from the composer", () => {
     expect(screen.getByRole("textbox", { name: /^Message/ })).toHaveValue("");
   });
 
-  it("opens the file picker from the paperclip in a room", () => {
+  function startUpload() {
+    let finish: () => void = () => {};
+    vi.mocked(uploadMedia).mockReturnValue(
+      new Promise((resolve) => {
+        finish = () => resolve({ kind: "uploaded", mediaId: "m-plan" });
+      }),
+    );
+    const send = connectSocial();
+    enterSpace();
+    renderChat();
+    act(() => openChat());
+    chooseFile(pdf());
+    return { finish: () => act(async () => finish()), send };
+  }
+
+  const box = () => screen.getByRole("textbox", { name: /^Message/ });
+  const cancel = () => screen.queryByRole("button", { name: "Cancel upload" });
+
+  it.each([
+    [
+      "changed tab",
+      () => {
+        fireEvent.click(screen.getByRole("tab", { name: /People/ }));
+        fireEvent.click(screen.getByRole("tab", { name: "Chat" }));
+      },
+    ],
+    [
+      "closed the panel",
+      () => {
+        act(() => closeChat());
+        act(() => openChat());
+      },
+    ],
+  ])(
+    "still shows Cancel and refuses a second file after the member %s",
+    async (_, leaveAndReturn) => {
+      const { finish, send } = startUpload();
+
+      leaveAndReturn();
+
+      await waitFor(() => expect(cancel()).toBeVisible());
+      expect(
+        screen.getByRole("button", { name: "Attach a file" }),
+      ).toBeDisabled();
+      chooseFile(pdf());
+      expect(uploadMedia).toHaveBeenCalledOnce();
+
+      await finish();
+      expect(send).toHaveBeenCalledOnce();
+      expect(cancel()).toBeNull();
+    },
+  );
+
+  it("stops a file cancelled after the member came back to it", async () => {
+    const { finish, send } = startUpload();
+    fireEvent.click(screen.getByRole("tab", { name: /People/ }));
+    fireEvent.click(screen.getByRole("tab", { name: "Chat" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel upload" }));
+    await finish();
+
+    expect(send).not.toHaveBeenCalled();
+    expect(cancel()).toBeNull();
+  });
+
+  it("sends what is typed during the upload once, with the file", async () => {
+    const { finish, send } = startUpload();
+    fireEvent.change(box(), { target: { value: "Here it is" } });
+    fireEvent.change(box(), { target: { value: "Here it is, as promised" } });
+
+    await finish();
+
+    expect(send).toHaveBeenCalledExactlyOnceWith({
+      type: "say",
+      text: "Here it is, as promised",
+      attachment: PLAN,
+    });
+    expect(box()).toHaveValue("");
+  });
+
+  it("says why a file picked over a too long message does not go", () => {
     connectSocial();
-    enterRoom();
+    enterSpace();
+    renderChat();
+    act(() => openChat());
+    fireEvent.change(box(), { target: { value: "x".repeat(501) } });
+
+    chooseFile(pdf());
+
+    expect(screen.getByText(/Shorten your message to 500/)).toBeVisible();
+    expect(uploadMedia).not.toHaveBeenCalled();
+  });
+
+  it("opens the file picker from the paperclip in a meeting space", () => {
+    connectSocial();
+    enterSpace();
     renderChat();
     act(() => openChat());
     const input = screen.getByLabelText("Choose a file to send");
@@ -380,7 +475,7 @@ describe("sending a file from the composer", () => {
     expect(click).toHaveBeenCalledOnce();
   });
 
-  it("says files go in rooms, and opens no picker, in the corridors", () => {
+  it("says files go in meeting spaces, and opens no picker, in the corridors", () => {
     connectSocial();
     renderChat();
     act(() => openChat());
@@ -401,7 +496,7 @@ describe("sending a file from the composer", () => {
 
   it("shows the upload, with a way to cancel it", async () => {
     connectSocial();
-    enterRoom();
+    enterSpace();
     let report: (fraction: number) => void = () => {};
     let signal: AbortSignal | undefined;
     vi.mocked(uploadMedia).mockImplementation(
@@ -433,7 +528,7 @@ describe("sending a file from the composer", () => {
 
   it("says why a file could not be sent and keeps what was typed", async () => {
     connectSocial();
-    enterRoom();
+    enterSpace();
     vi.mocked(uploadMedia).mockResolvedValue({
       kind: "problem",
       problem: { kind: "too-large", maxBytes: 26_214_400 },

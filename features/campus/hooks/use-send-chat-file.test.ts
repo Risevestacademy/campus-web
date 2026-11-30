@@ -12,12 +12,15 @@ import {
 import { serverFrames } from "@/tests/fixtures/world-frames";
 
 import { attachToCall } from "../services/chat/chat-attachment-api.adapter";
-import { resetSendBudgets } from "../services/chat/send-budget";
 import {
+  ATTACH_MESSAGES,
   MOVED_SPACE_MESSAGE,
   NO_CALL_SPACE_MESSAGE,
-  useSendChatFile,
-} from "./use-send-chat-file";
+} from "../services/chat/file-send-messages";
+import { resetSendBudgets } from "../services/chat/send-budget";
+import { resetFileSends } from "../store/chat-file-send-store";
+import { getChatDraft, setChatDraft } from "../store/chat-panel-store";
+import { useSendChatFile } from "./use-send-chat-file";
 
 const replaceDocument = vi.hoisted(() => vi.fn());
 
@@ -51,7 +54,7 @@ function connect() {
   return send;
 }
 
-function enterRoom() {
+function enterSpace() {
   applyFrame(COHORT, {
     type: "call",
     call: {
@@ -68,6 +71,8 @@ const pdf = () => new File(["x"], "plan.pdf", { type: "application/pdf" });
 
 beforeEach(() => {
   resetSendBudgets();
+  resetFileSends();
+  setChatDraft(COHORT, "");
   seedPresence(COHORT);
   vi.mocked(uploadMedia).mockResolvedValue({
     kind: "uploaded",
@@ -90,13 +95,14 @@ afterEach(() => {
 describe("useSendChatFile", () => {
   it("uploads the file, ties it to the space's call and says it with the caption", async () => {
     const send = connect();
-    enterRoom();
+    enterSpace();
     const { result } = renderHook(() => useSendChatFile(COHORT));
     const file = pdf();
+    setChatDraft(COHORT, "  Here it is  ");
 
     let sent = false;
     await act(async () => {
-      sent = await result.current.sendFile(file, "  Here it is  ");
+      sent = await result.current.sendFile(file);
     });
 
     expect(sent).toBe(true);
@@ -107,11 +113,12 @@ describe("useSendChatFile", () => {
         fileName: "plan.pdf",
       }),
     );
-    expect(attachToCall).toHaveBeenCalledWith(expect.anything(), {
-      cohortId: COHORT,
-      mediaId: "m-1",
-      spaceId: SPACE_ID,
-    });
+    expect(attachToCall).toHaveBeenCalledWith(
+      expect.anything(),
+      { cohortId: COHORT, mediaId: "m-1", spaceId: SPACE_ID },
+      expect.any(AbortSignal),
+    );
+    expect(getChatDraft(COHORT)).toBe("");
     expect(send).toHaveBeenCalledExactlyOnceWith({
       type: "say",
       text: "Here it is",
@@ -123,11 +130,11 @@ describe("useSendChatFile", () => {
 
   it("sends a file with no caption", async () => {
     const send = connect();
-    enterRoom();
+    enterSpace();
     const { result } = renderHook(() => useSendChatFile(COHORT));
 
     await act(async () => {
-      await result.current.sendFile(pdf(), "");
+      await result.current.sendFile(pdf());
     });
 
     expect(send).toHaveBeenCalledExactlyOnceWith({
@@ -144,7 +151,7 @@ describe("useSendChatFile", () => {
 
     let sent = true;
     await act(async () => {
-      sent = await result.current.sendFile(pdf(), "");
+      sent = await result.current.sendFile(pdf());
     });
 
     expect(sent).toBe(false);
@@ -157,7 +164,7 @@ describe("useSendChatFile", () => {
     ["while it is tied to the call", "attach"],
   ] as const)("says nothing when the member walks out %s", async (_, when) => {
     const send = connect();
-    enterRoom();
+    enterSpace();
     const walkOut = () =>
       applyFrame(COHORT, {
         type: "spaceChanged",
@@ -178,7 +185,7 @@ describe("useSendChatFile", () => {
     const { result } = renderHook(() => useSendChatFile(COHORT));
 
     await act(async () => {
-      await result.current.sendFile(pdf(), "");
+      await result.current.sendFile(pdf());
     });
 
     expect(result.current.problem).toBe(MOVED_SPACE_MESSAGE);
@@ -188,7 +195,7 @@ describe("useSendChatFile", () => {
 
   it("sends nothing when cancelled after the upload finished", async () => {
     const send = connect();
-    enterRoom();
+    enterSpace();
     const { result } = renderHook(() => useSendChatFile(COHORT));
     vi.mocked(attachToCall).mockImplementation(async () => {
       result.current.cancel();
@@ -197,7 +204,7 @@ describe("useSendChatFile", () => {
 
     let sent = true;
     await act(async () => {
-      sent = await result.current.sendFile(pdf(), "");
+      sent = await result.current.sendFile(pdf());
     });
 
     expect(sent).toBe(false);
@@ -205,20 +212,54 @@ describe("useSendChatFile", () => {
     expect(result.current.problem).toBeUndefined();
   });
 
+  it("does not say they moved when only the call ended", async () => {
+    const send = connect();
+    enterSpace();
+    vi.mocked(uploadMedia).mockImplementation(async () => {
+      applyFrame(COHORT, { type: "call", call: null });
+      return { kind: "uploaded", mediaId: "m-1" };
+    });
+    const { result } = renderHook(() => useSendChatFile(COHORT));
+
+    await act(async () => {
+      await result.current.sendFile(pdf());
+    });
+
+    expect(result.current.problem).toBe(ATTACH_MESSAGES["no-call"]);
+    expect(attachToCall).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("does not say they moved when the socket reconnected under them", async () => {
+    connect();
+    enterSpace();
+    vi.mocked(uploadMedia).mockImplementation(async () => {
+      presenceFor(COHORT).getState().apply(serverFrames.snapshot);
+      return { kind: "uploaded", mediaId: "m-1" };
+    });
+    const { result } = renderHook(() => useSendChatFile(COHORT));
+
+    await act(async () => {
+      await result.current.sendFile(pdf());
+    });
+
+    expect(result.current.problem).not.toBe(MOVED_SPACE_MESSAGE);
+  });
+
   it("can attach once the space's call is known", () => {
-    enterRoom();
+    enterSpace();
     const { result } = renderHook(() => useSendChatFile(COHORT));
 
     expect(result.current.canAttach).toBe(true);
   });
 
   it("does no work while the socket is down", async () => {
-    enterRoom();
+    enterSpace();
     act(() => presenceFor(COHORT).getState().clearRemoteParticipants());
     const { result } = renderHook(() => useSendChatFile(COHORT));
 
     await act(async () => {
-      await result.current.sendFile(pdf(), "");
+      await result.current.sendFile(pdf());
     });
 
     expect(result.current.problem).toBe("Reconnecting…");
@@ -227,17 +268,17 @@ describe("useSendChatFile", () => {
 
   it("does no work when the next line could not go out", async () => {
     connect();
-    enterRoom();
+    enterSpace();
     const { result } = renderHook(() => useSendChatFile(COHORT));
     for (let line = 0; line < 5; line += 1) {
       await act(async () => {
-        await result.current.sendFile(pdf(), "");
+        await result.current.sendFile(pdf());
       });
     }
     vi.mocked(uploadMedia).mockClear();
 
     await act(async () => {
-      await result.current.sendFile(pdf(), "");
+      await result.current.sendFile(pdf());
     });
 
     expect(result.current.problem).toBe(
@@ -271,13 +312,13 @@ describe("useSendChatFile", () => {
     "explains an upload that %j",
     async (problem, message) => {
       const send = connect();
-      enterRoom();
+      enterSpace();
       vi.mocked(uploadMedia).mockResolvedValue({ kind: "problem", problem });
       const { result } = renderHook(() => useSendChatFile(COHORT));
 
       let sent = true;
       await act(async () => {
-        sent = await result.current.sendFile(pdf(), "kept");
+        sent = await result.current.sendFile(pdf());
       });
 
       expect(sent).toBe(false);
@@ -290,7 +331,7 @@ describe("useSendChatFile", () => {
 
   it("says nothing for an upload the member cancelled", async () => {
     connect();
-    enterRoom();
+    enterSpace();
     vi.mocked(uploadMedia).mockResolvedValue({
       kind: "problem",
       problem: { kind: "cancelled" },
@@ -298,7 +339,7 @@ describe("useSendChatFile", () => {
     const { result } = renderHook(() => useSendChatFile(COHORT));
 
     await act(async () => {
-      await result.current.sendFile(pdf(), "");
+      await result.current.sendFile(pdf());
     });
 
     expect(result.current.problem).toBeUndefined();
@@ -306,7 +347,7 @@ describe("useSendChatFile", () => {
 
   it("sends a signed-out member to sign in", async () => {
     connect();
-    enterRoom();
+    enterSpace();
     vi.mocked(uploadMedia).mockResolvedValue({
       kind: "problem",
       problem: { kind: "signed-out" },
@@ -314,41 +355,33 @@ describe("useSendChatFile", () => {
     const { result } = renderHook(() => useSendChatFile(COHORT));
 
     await act(async () => {
-      await result.current.sendFile(pdf(), "");
+      await result.current.sendFile(pdf());
     });
 
     expect(replaceDocument).toHaveBeenCalledOnce();
     expect(result.current.problem).toBeUndefined();
   });
 
-  it.each([
-    ["no-call", "Files can be sent while a call is going on in this space."],
-    ["not-allowed", "You can't send files in this space."],
-    ["not-sent", "Your file didn't finish uploading. Try again."],
-    [
-      "unavailable",
-      "We couldn't send your file. Check your connection and try again.",
-    ],
-  ] as const)(
+  it.each(["no-call", "not-allowed", "not-sent", "unavailable"] as const)(
     "explains a file the call would not take (%s)",
-    async (problem, message) => {
+    async (problem) => {
       const send = connect();
-      enterRoom();
+      enterSpace();
       vi.mocked(attachToCall).mockResolvedValue({ kind: "problem", problem });
       const { result } = renderHook(() => useSendChatFile(COHORT));
 
       await act(async () => {
-        await result.current.sendFile(pdf(), "");
+        await result.current.sendFile(pdf());
       });
 
-      expect(result.current.problem).toBe(message);
+      expect(result.current.problem).toBe(ATTACH_MESSAGES[problem]);
       expect(send).not.toHaveBeenCalled();
     },
   );
 
   it("sends a signed-out member to sign in when the call asks", async () => {
     connect();
-    enterRoom();
+    enterSpace();
     vi.mocked(attachToCall).mockResolvedValue({
       kind: "problem",
       problem: "signed-out",
@@ -356,7 +389,7 @@ describe("useSendChatFile", () => {
     const { result } = renderHook(() => useSendChatFile(COHORT));
 
     await act(async () => {
-      await result.current.sendFile(pdf(), "");
+      await result.current.sendFile(pdf());
     });
 
     expect(replaceDocument).toHaveBeenCalledOnce();
@@ -364,7 +397,7 @@ describe("useSendChatFile", () => {
 
   it("reports the upload's progress, then the wait for the call", async () => {
     connect();
-    enterRoom();
+    enterSpace();
     let report: (fraction: number) => void = () => {};
     let finish: (value: {
       kind: "uploaded";
@@ -388,7 +421,7 @@ describe("useSendChatFile", () => {
 
     let done: Promise<boolean> = Promise.resolve(false);
     act(() => {
-      done = result.current.sendFile(pdf(), "");
+      done = result.current.sendFile(pdf());
     });
     await waitFor(() =>
       expect(result.current.activity).toEqual({
@@ -418,7 +451,7 @@ describe("useSendChatFile", () => {
 
   it("can cancel the upload", async () => {
     connect();
-    enterRoom();
+    enterSpace();
     let signal: AbortSignal | undefined;
     vi.mocked(uploadMedia).mockImplementation(({ signal: given }) => {
       signal = given;
@@ -426,7 +459,7 @@ describe("useSendChatFile", () => {
     });
     const { result } = renderHook(() => useSendChatFile(COHORT));
     act(() => {
-      void result.current.sendFile(pdf(), "");
+      void result.current.sendFile(pdf());
     });
     await waitFor(() => expect(result.current.activity.kind).toBe("uploading"));
     expect(signal?.aborted).toBe(false);
@@ -438,17 +471,17 @@ describe("useSendChatFile", () => {
 
   it("does not start a second file while one is being sent", async () => {
     connect();
-    enterRoom();
+    enterSpace();
     vi.mocked(uploadMedia).mockReturnValue(new Promise(() => {}));
     const { result } = renderHook(() => useSendChatFile(COHORT));
     act(() => {
-      void result.current.sendFile(pdf(), "");
+      void result.current.sendFile(pdf());
     });
     await waitFor(() => expect(result.current.activity.kind).toBe("uploading"));
 
     let second = true;
     await act(async () => {
-      second = await result.current.sendFile(pdf(), "");
+      second = await result.current.sendFile(pdf());
     });
 
     expect(second).toBe(false);

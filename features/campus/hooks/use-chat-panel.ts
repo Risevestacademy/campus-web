@@ -45,7 +45,6 @@ export function useChatReadThrough(cohortId: string): string | null {
   );
 }
 
-// The files that answered 410 when opened.
 export function useGoneFileIds(): readonly string[] {
   return useSyncExternalStore(
     subscribeToChatPanel,

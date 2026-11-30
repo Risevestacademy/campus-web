@@ -16,7 +16,6 @@ const ICONS = {
   file: FileIcon,
 } as const satisfies Record<FileKind, unknown>;
 
-// A file's icon, chosen from the kinds that are known; the rest are plain.
 export function ChatFileIcon({ kind }: Readonly<{ kind: FileKind }>) {
   const Icon = ICONS[kind];
 

@@ -6,7 +6,11 @@ import { clearPresence, seedPresence } from "@/tests/fixtures/nearby-presence";
 import { serverFrames } from "@/tests/fixtures/world-frames";
 
 import { resetSendBudgets } from "../services/chat/send-budget";
-import { CHAT_LINE_MAX_LENGTH, useSendChat } from "./use-send-chat";
+import {
+  CHAT_LINE_MAX_LENGTH,
+  sendReadiness,
+} from "../services/chat/send-line";
+import { useSendChat } from "./use-send-chat";
 
 const COHORT = "send-chat-cohort";
 
@@ -105,18 +109,17 @@ describe("useSendChat", () => {
   it("reports whether a line could go out before anything is done for it", () => {
     connect();
     const { result } = renderHook(() => useSendChat(COHORT));
-    expect(result.current.readiness()).toBe("ready");
+    expect(sendReadiness(COHORT)).toBe("ready");
 
     for (let line = 0; line < 5; line += 1) result.current.send("hello");
 
-    expect(result.current.readiness()).toBe("too-fast");
+    expect(sendReadiness(COHORT)).toBe("too-fast");
   });
 
   it("is not ready while the socket is down", () => {
     clearPresence(COHORT);
-    const { result } = renderHook(() => useSendChat(COHORT));
 
-    expect(result.current.readiness()).toBe("not-ready");
+    expect(sendReadiness(COHORT)).toBe("not-ready");
   });
 
   it("reports a socket that is not ready, and spends nothing", () => {
