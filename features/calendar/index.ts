@@ -6,3 +6,7 @@ export {
   type ConnectOutcome,
   parseConnectOutcome,
 } from "./schemas/connect-outcome.schema";
+export {
+  CONNECT_RETURN_COOKIE,
+  parseConnectReturn,
+} from "./schemas/connect-return.schema";
