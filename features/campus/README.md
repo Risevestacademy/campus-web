@@ -164,6 +164,11 @@ browser media or `localStorage`.
   A person's tile names them, shows whether their microphone is on, and glows
   while the level meter hears them speak. It meters the microphone's track and
   never plays it.
+- `WalkStatus` offers Stop while the member's own walk is going, over the
+  control bar and on the Presence Dock, for pointer and touch members (a key
+  press already ends a walk). It reads presence's `walking` and sends
+  `stopWalking` once; World's `walkEnded` hides it, and says nothing for
+  `stopped`.
 - Load `livekit-client` only through `services/livekit/livekit-client.ts`.
 - The meeting view shows only whom world's `nearby` names. Never measure
   distance on the client to decide who is near.
