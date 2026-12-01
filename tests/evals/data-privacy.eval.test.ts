@@ -1117,10 +1117,38 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       expect(JSON.stringify(parsed)).not.toMatch(/meet\.google|spaceId|pod-a/);
     });
 
+    it("keeps Google's own event address", () => {
+      const url = "https://www.google.com/calendar/event?eid=abc";
+      const parsed = parseCalendarEvents(
+        answer([rawEvent({ room, url })]),
+        "c-1",
+      );
+
+      expect(JSON.stringify(parsed)).toContain(url);
+    });
+
+    it("still shows an event with a very long title and place as Busy, and keeps neither", () => {
+      const parsed = parseCalendarEvents(
+        answer([
+          rawEvent({ title: "T".repeat(301), location: "L".repeat(301) }),
+        ]),
+        "c-1",
+      );
+
+      expect(parsed?.events).toHaveLength(1);
+      expect(keyPaths(parsed)).toEqual(CALENDAR_BUSY_ALLOW_LIST);
+      expect(JSON.stringify(parsed)).not.toMatch(/TTTT|LLLL/);
+    });
+
     it.each([
       "http://www.google.com/calendar/event?eid=abc",
       "https://evil.example/calendar/event",
       "javascript:alert(1)",
+      "https://evilgoogle.com/calendar/event",
+      "https://www.google.com.evil.example/calendar/event",
+      "https://www.google.com@evil.example/calendar/event",
+      "https://sites.google.com/view/x",
+      "https://www.google.com/url?q=https://evil.example",
     ])("never keeps %s as a link to follow", (url) => {
       const parsed = parseCalendarEvents(
         answer([rawEvent({ room, url })]),

@@ -304,6 +304,51 @@ describe("CalendarPage", () => {
     expect(await screen.findByText("No events this week.")).toBeVisible();
   });
 
+  it("says Google did not answer, with no events to dim, and tries again on Retry", async () => {
+    renderPage({ kind: "unavailable" });
+
+    expect(
+      await screen.findByText("Google Calendar didn’t answer."),
+    ).toBeVisible();
+    adapter.readCalendarEvents.mockResolvedValue(connected([]));
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByText("No events this week.")).toBeVisible();
+  });
+
+  it("does not draw one month's events under the next when Google stops answering", async () => {
+    // September's last days are also the first row of October's grid.
+    renderPage(connected([campusEvent()]));
+    await screen.findByRole("button", { name: /^Design review/ });
+    fireEvent.click(screen.getByRole("button", { name: "Month" }));
+    await screen.findByRole("heading", {
+      name: /September 2026|2026.*September/,
+    });
+    expect(
+      screen.getByRole("button", { name: /^Design review/ }),
+    ).toBeVisible();
+
+    adapter.readCalendarEvents.mockResolvedValue({ kind: "unavailable" });
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+
+    expect(
+      await screen.findByText("Google Calendar didn’t answer."),
+    ).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^Design review/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeVisible();
+  });
+
+  it("says the calendar is not switched on, with no Retry that could change it", async () => {
+    renderPage({ kind: "not-available" });
+
+    expect(
+      await screen.findByText("Google Calendar isn't switched on yet."),
+    ).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+    expect(screen.queryByText(/didn.t answer/)).toBeNull();
+  });
+
   it("asks the member to sign in again when the session ended", async () => {
     renderPage({ kind: "signed-out" });
 

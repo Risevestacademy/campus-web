@@ -119,6 +119,21 @@ describe("CalendarPanel", () => {
   });
 });
 
+describe("a calendar that is not switched on", () => {
+  it("says so in the status line, and offers neither connect nor retry", async () => {
+    status({ kind: "not-available" });
+
+    renderPanel();
+
+    expect(
+      await screen.findByText("Google Calendar isn't switched on yet."),
+    ).toBeVisible();
+    expect(screen.queryByText(/Couldn.t reach Google/)).toBeNull();
+    expect(screen.queryByRole("link", { name: /Connect Google/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+  });
+});
+
 describe("the calendar settings", () => {
   async function openSettings() {
     status({ kind: "connected" });

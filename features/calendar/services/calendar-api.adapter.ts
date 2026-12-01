@@ -17,6 +17,9 @@ export type CalendarRead =
   // disconnected here, so it is not mistaken for Google ending the connection.
   | { kind: "not-connected"; by?: "member" }
   | { kind: "signed-out" }
+  // The calendar is switched off in campus-api (a 404). Asking again changes
+  // nothing, so unlike `unavailable` it offers no retry.
+  | { kind: "not-available" }
   | { kind: "unavailable" };
 
 // The member's events for a window, as this cohort may show them: an event
@@ -33,6 +36,7 @@ export async function readCalendarEvents(
       signal,
     });
     if (response.status === 401) return { kind: "signed-out" };
+    if (response.status === 404) return { kind: "not-available" };
 
     const read = response.ok ? parseCalendarEvents(data, cohortId) : undefined;
     if (!read) return { kind: "unavailable" };

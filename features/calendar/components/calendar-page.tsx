@@ -5,6 +5,7 @@ import { Button } from "@/shared/ui/button";
 import { useCalendarModel } from "../hooks/use-calendar-model";
 import { rangeTitle } from "../services/calendar-labels";
 import { daysOf } from "../services/calendar-window";
+import { noticeForOutcome } from "../services/connect-outcome-notice";
 import {
   openCalendarDay,
   setCalendarView,
@@ -33,6 +34,16 @@ export function CalendarPage({ cohortId }: Readonly<{ cohortId: string }>) {
       <div className="grid min-h-full place-items-center p-6">
         <p className="text-foreground-secondary" role="status">
           Checking Google Calendar…
+        </p>
+      </div>
+    );
+  }
+
+  if (read.kind === "not-available") {
+    return (
+      <div className="grid min-h-full place-items-center p-6">
+        <p role="status" className="text-foreground-secondary text-center">
+          {noticeForOutcome("not_available").message}
         </p>
       </div>
     );

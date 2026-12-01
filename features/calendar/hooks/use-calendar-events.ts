@@ -1,7 +1,8 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { browserApi } from "@/core/api/client/browser";
+import { useNow } from "@/shared/lib/use-now";
 
 import type { CalendarEvent } from "../schemas/calendar-events.schema";
 import {
@@ -15,11 +16,11 @@ import {
   windowOf,
 } from "../services/calendar-window";
 import { anchorOf, useCalendarView } from "../store/calendar-view-store";
-import { useNow } from "./use-now";
 
 export const CALENDAR_EVENTS_KEY = ["calendar", "events"] as const;
 
 const ONE_MINUTE = 60_000;
+const HALF_MINUTE = 30_000;
 
 type ConnectedRead = Extract<CalendarRead, { kind: "connected" }>;
 
@@ -48,8 +49,8 @@ function useCalendarRead(
 export type CalendarEventsState = Readonly<{
   // Null until the first answer.
   read: CalendarRead | undefined;
-  // The last events that did arrive, so a Google that stops answering dims
-  // them rather than emptying the page.
+  // The last events that did arrive for this range, so a Google that stops
+  // answering dims them rather than emptying the page. Never another range's.
   held: ConnectedRead | undefined;
   // The member had a calendar here and now has none, and did not ask for it.
   ended: boolean;
@@ -64,23 +65,35 @@ export function useCalendarEvents(
   range: CalendarRange,
 ): CalendarEventsState {
   const query = useCalendarRead(cohortId, range, true);
-  return useHeldRead(query);
+  const window = windowOf(range);
+  return useHeldRead(query, `${cohortId} ${window.from} ${window.to}`);
 }
 
+// `key` names the cohort and range being shown, so what is held is only ever
+// offered back for the range it was read for.
 function useHeldRead(
   query: ReturnType<typeof useCalendarRead>,
+  key: string,
 ): CalendarEventsState {
   const read = query.data;
-  const [held, setHeld] = useState<ConnectedRead>();
+  const [heldRead, setHeld] = useState<{ read: ConnectedRead; key: string }>();
   const [wasConnected, setWasConnected] = useState(false);
 
-  if (read?.kind === "connected" && held !== read) {
-    setHeld(read);
+  // While a new range loads, `read` is still the last range's. It is already
+  // held, under the range it came from, so only a real answer is kept.
+  if (
+    read?.kind === "connected" &&
+    !query.isPlaceholderData &&
+    heldRead?.read !== read
+  ) {
+    setHeld({ read, key });
     setWasConnected(true);
   }
   if (read?.kind === "not-connected" && read.by === "member" && wasConnected) {
     setWasConnected(false);
   }
+
+  const held = heldRead?.key === key ? heldRead.read : undefined;
 
   return {
     read,
@@ -96,7 +109,8 @@ function useHeldRead(
 // The range the grid is showing, from what the panel and the page share.
 export function useVisibleRange() {
   const current = useCalendarView();
-  const now = useNow();
+  const tick = useNow(HALF_MINUTE);
+  const now = useMemo(() => new Date(tick), [tick]);
   const anchor = anchorOf(current, now);
   return {
     now,

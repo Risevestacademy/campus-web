@@ -59,10 +59,16 @@ export function segmentsOf(
     const startMinute = wallMinute(start);
     const endMinute =
       end.getTime() === next.getTime() ? DAY_MINUTES : wallMinute(end);
+    // A short event is stretched to the minimum height, but never past the
+    // end of the day: it starts earlier instead.
+    const drawnEnd = Math.min(
+      DAY_MINUTES,
+      Math.max(endMinute, startMinute + MIN_MINUTES),
+    );
     segments.push({
       dayIndex,
-      startMinute,
-      endMinute: Math.max(endMinute, startMinute + MIN_MINUTES),
+      startMinute: Math.min(startMinute, drawnEnd - MIN_MINUTES),
+      endMinute: drawnEnd,
     });
   });
   return segments;
