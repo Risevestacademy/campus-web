@@ -107,9 +107,9 @@ shown to students or guests.
   because campus-api refuses the rest.
 - **Professors and mentors make a link for the space they stand in.** campus-api
   gives them no list of spaces, and the web app learns a space's id only from
-  World's `call` for it (`core/presence` keeps its room as `spaceRoom`;
-  `spaceIdOfRoom` reads the id). So the button is disabled, with a line saying
-  so, until that call has arrived, and in the corridors, which take no link.
+  World's `call` for it (`core/presence` keeps it as `spaceId`). So the button
+  is disabled, with a line saying so, until that call has arrived, and in the
+  corridors, which take no link.
   The space follows them as they walk.
 - The link is for the whole cohort. Who is expected (a track or a pod) is not
   asked yet.

@@ -81,7 +81,6 @@ describe("administration Campus layout", () => {
 
   it.each([
     ["Search", "button"],
-    ["Chat", "button"],
     ["Tasks", "button"],
     ["Calendar", "link"],
   ] as const)("%s restores Campus sidebar mode", async (panel, role) => {

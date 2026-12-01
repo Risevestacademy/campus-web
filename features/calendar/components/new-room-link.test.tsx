@@ -52,6 +52,16 @@ function renderPanel(props: { administrator?: boolean; role?: Role } = {}) {
   );
 }
 
+// campus-api's space ids are UUIDs, and presence reads nothing else as one.
+const LIBRARY_ID = "33333333-3333-4333-8333-333333333333";
+
+function libraryCall() {
+  const frame = callFrame("room");
+  return frame.type === "call" && frame.call
+    ? { ...frame, call: { ...frame.call, room: `space:c-1:${LIBRARY_ID}` } }
+    : frame;
+}
+
 function standInLibrary() {
   seedPresence("c-1");
   applyFrame("c-1", spaceChangedFrame(ADA, "library"));
@@ -59,7 +69,7 @@ function standInLibrary() {
     type: "spaces",
     spaces: [{ spaceKey: "library", name: "Library" }],
   });
-  applyFrame("c-1", callFrame("room"));
+  applyFrame("c-1", libraryCall());
 }
 
 const button = () => screen.findByRole("button", { name: "New room link" });
@@ -273,7 +283,7 @@ describe("New room link", () => {
       expect(links.createRoomLink).toHaveBeenCalledWith(
         expect.anything(),
         "c-1",
-        "s-library",
+        LIBRARY_ID,
         "Stand-up",
       ),
     );

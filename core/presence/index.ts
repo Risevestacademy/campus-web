@@ -1,5 +1,6 @@
 export {
   applyServerMessage,
+  chatInOwnSpace,
   DEFAULT_SPACE_KEY,
   EMPTY_PRESENCE,
   type Hearing,
@@ -7,7 +8,6 @@ export {
   type Participant,
   type Position,
   type Presence,
-  spaceIdOfRoom,
   spaceNameOf,
   withoutRemoteParticipants,
   type WorldMap,

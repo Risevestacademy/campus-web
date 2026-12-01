@@ -5,7 +5,6 @@ import {
   DEFAULT_SPACE_KEY,
   ownSpaceKeyOf,
   presenceFor,
-  spaceIdOfRoom,
   spaceNameOf,
 } from "@/core/presence";
 
@@ -19,7 +18,7 @@ export function useOwnSpace(cohortId: string): OwnSpace | null {
     presenceFor(cohortId),
     useShallow((presence) => {
       const spaceKey = ownSpaceKeyOf(presence);
-      const id = spaceIdOfRoom(presence.spaceRoom, cohortId);
+      const id = presence.spaceId;
       if (!presence.synced || spaceKey === null || id === null) return null;
       if (spaceKey === DEFAULT_SPACE_KEY) return null;
       return { id, name: spaceNameOf(presence, spaceKey) };

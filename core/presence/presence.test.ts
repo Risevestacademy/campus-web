@@ -9,7 +9,6 @@ import {
   applyServerMessage,
   EMPTY_PRESENCE,
   type Presence,
-  spaceIdOfRoom,
   spaceNameOf,
   withoutRemoteParticipants,
   withOwnStatus,
@@ -616,33 +615,6 @@ describe("meeting roster", () => {
     },
   );
 
-  describe("the space they stand in, named by its call's room", () => {
-    it("keeps the room of the call for their space, and nothing else of it", () => {
-      const called = presenceAfter([inLibrary(ADA)], callFrame("room"));
-
-      expect(called.spaceRoom).toBe("space:c-1:s-library");
-      expect(JSON.stringify(called)).not.toContain(MEDIA_TOKEN);
-    });
-
-    it.each([
-      ["a call of none", { type: "call", call: null } satisfies ServerMessage],
-      ["their own step into another space", stepInto("ada", "_default")],
-      [
-        "a reconnect snapshot",
-        {
-          type: "snapshot",
-          map: MAP,
-          players: [ADA],
-          spaces: [],
-        } satisfies ServerMessage,
-      ],
-    ])("forgets it after %s", (_case, message) => {
-      const called = presenceAfter([inLibrary(ADA)], callFrame("room"));
-
-      expect(applyServerMessage(called, message).spaceRoom).toBeNull();
-    });
-  });
-
   it("opens a new encounter in a room even before World empties the corridor's nearby", () => {
     const inCorridor = presenceAfter(
       [ADA, GRACE, inLibrary(LIN)],
@@ -738,6 +710,103 @@ describe("meeting roster", () => {
   });
 });
 
+describe("the space whose call you are in", () => {
+  const COHORT = "11111111-1111-4111-8111-111111111111";
+  const LIBRARY = "7c2f0a64-93d1-4a52-a5d7-0b6c9f4c2e11";
+
+  function callIn(room: string): ServerMessage {
+    return {
+      type: "call",
+      call: {
+        url: "wss://media.example.test",
+        token: "media-token",
+        hearing: "room",
+        audibleRadius: 6,
+        room,
+      },
+    };
+  }
+
+  function placed(...messages: ServerMessage[]) {
+    return [
+      {
+        type: "welcome",
+        userId: "ada",
+        connectionId: "c",
+        heartbeatSeconds: 30,
+        stepMs: 100,
+        tickMs: 50,
+        awayAfterSeconds: 300,
+        displayName: "Ada",
+        spriteKey: null,
+      } satisfies ServerMessage,
+      {
+        type: "snapshot",
+        map: { id: "campus", version: "v1", width: 5, height: 4 },
+        players: [ADA],
+        spaces: [],
+      } satisfies ServerMessage,
+      ...messages,
+    ].reduce(applyServerMessage, EMPTY_PRESENCE);
+  }
+
+  it("is read from a space's call room name", () => {
+    const presence = placed(callIn(`space:${COHORT}:${LIBRARY}`));
+
+    expect(presence.spaceId).toBe(LIBRARY);
+  });
+
+  it.each([
+    ["a room that names no space id", "cohort-1:library"],
+    ["a corridor room", `space:${COHORT}:_default`],
+    ["a room with a malformed id", `space:${COHORT}:not-a-uuid`],
+  ])("is none for %s", (_, room) => {
+    expect(placed(callIn(room)).spaceId).toBeNull();
+  });
+
+  it("is none after the call ends", () => {
+    const presence = placed(callIn(`space:${COHORT}:${LIBRARY}`), {
+      type: "call",
+      call: null,
+    });
+
+    expect(presence.spaceId).toBeNull();
+  });
+
+  it("is none from the member's own crossing until world sends the new call", () => {
+    const inLibrary = placed(callIn(`space:${COHORT}:${LIBRARY}`));
+
+    const crossed = applyServerMessage(inLibrary, {
+      type: "spaceChanged",
+      userId: "ada",
+      spaceKey: "courtyard",
+    });
+
+    expect(crossed.spaceId).toBeNull();
+  });
+
+  it("is none after a snapshot, until the call comes again", () => {
+    const inLibrary = placed(callIn(`space:${COHORT}:${LIBRARY}`));
+
+    const reconnected = applyServerMessage(inLibrary, {
+      type: "snapshot",
+      map: { id: "campus", version: "v1", width: 5, height: 4 },
+      players: [ADA],
+      spaces: [],
+    });
+
+    expect(reconnected.spaceId).toBeNull();
+  });
+
+  it("keeps the same presence when the same call arrives again", () => {
+    const first = placed(callIn(`space:${COHORT}:${LIBRARY}`));
+
+    expect(
+      applyServerMessage(first, callIn(`space:${COHORT}:${LIBRARY}`)),
+    ).toBe(first);
+  });
+});
+
 describe("space names", () => {
   function namedSnapshot(...spaces: { spaceKey: string; name: string }[]) {
     return applyServerMessage(EMPTY_PRESENCE, {
@@ -774,21 +843,5 @@ describe("space names", () => {
 
   it("shows the key for a space world has not named", () => {
     expect(spaceNameOf(EMPTY_PRESENCE, "pod-9")).toBe("pod-9");
-  });
-});
-
-describe("spaceIdOfRoom", () => {
-  it("reads the space's id from a room of this cohort", () => {
-    expect(spaceIdOfRoom("space:c-1:s-library", "c-1")).toBe("s-library");
-  });
-
-  it.each([
-    ["another cohort's room", "space:c-2:s-library"],
-    ["a broadcast room", "broadcast:c-1"],
-    ["a room with more parts", "space:c-1:s-library:extra"],
-    ["no id", "space:c-1:"],
-    ["nothing", null],
-  ])("is null for %s", (_case, room) => {
-    expect(spaceIdOfRoom(room, "c-1")).toBeNull();
   });
 });
