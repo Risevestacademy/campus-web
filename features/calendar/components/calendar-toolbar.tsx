@@ -14,6 +14,11 @@ const VIEWS: readonly { value: CalendarView; label: string }[] = [
   { value: "month", label: "Month" },
 ];
 
+// A pill on a soft track. The chosen one is dark in light mode and blue in
+// dark mode, and stays that way under the pointer.
+const SEGMENT =
+  "text-foreground-secondary hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:bg-foreground aria-pressed:hover:text-background dark:aria-pressed:bg-primary dark:aria-pressed:text-primary-foreground dark:aria-pressed:hover:bg-primary dark:aria-pressed:hover:text-primary-foreground rounded-full px-3.5 hover:bg-transparent aria-pressed:font-semibold";
+
 // Today, back and forward, the range's title and the Day, Week and Month
 // switch.
 export function CalendarToolbar({
@@ -64,11 +69,17 @@ export function CalendarToolbar({
           const chosen = VIEWS.find((item) => item.value === next[0]);
           if (chosen) onView(chosen.value);
         }}
-        variant="outline"
-        spacing={0}
+        // Any spacing above 0 keeps each segment its own pill.
+        spacing={0.5}
+        className="bg-shell-hover rounded-full p-[3px]"
       >
         {VIEWS.map(({ value, label }) => (
-          <ToggleGroupItem key={value} value={value}>
+          <ToggleGroupItem
+            key={value}
+            value={value}
+            size="sm"
+            className={SEGMENT}
+          >
             {label}
           </ToggleGroupItem>
         ))}

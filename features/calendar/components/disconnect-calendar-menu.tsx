@@ -1,6 +1,6 @@
 "use client";
 
-import { GearSixIcon } from "@phosphor-icons/react/dist/ssr/GearSix";
+import { PlugsIcon } from "@phosphor-icons/react/dist/ssr/Plugs";
 import { useState } from "react";
 
 import { Button } from "@/shared/ui/button";
@@ -13,7 +13,7 @@ import {
 
 import { useDisconnectCalendar } from "../hooks/use-disconnect-calendar";
 
-// The gear in the panel header. It holds the one setting there is, with the
+// The plug in the panel header. It holds the one setting there is, with the
 // words that say what it does, so pressing Disconnect is already the
 // confirmation.
 export function DisconnectCalendarMenu() {
@@ -27,7 +27,7 @@ export function DisconnectCalendarMenu() {
         render={<Button variant="ghost" size="icon-sm" />}
         className="text-icon-muted hover:text-icon shrink-0"
       >
-        <GearSixIcon aria-hidden size={18} weight="regular" />
+        <PlugsIcon aria-hidden size={18} weight="regular" />
       </PopoverTrigger>
       <PopoverContent align="end" className="grid w-72 gap-3">
         <PopoverTitle>Google Calendar</PopoverTitle>

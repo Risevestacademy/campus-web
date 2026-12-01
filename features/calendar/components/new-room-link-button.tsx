@@ -30,7 +30,7 @@ export function NewRoomLinkButton({
         <DialogTrigger
           disabled={unavailable}
           aria-describedby={unavailable ? hintId : undefined}
-          render={<Button variant="outline" size="sm" className="w-full" />}
+          render={<Button size="sm" className="w-full" />}
         >
           <LinkIcon aria-hidden data-icon="inline-start" />
           New room link

@@ -124,7 +124,7 @@ shown to students or guests.
   device last loaded.
 - **A failed read is not kept.** The next look asks again, so a Google that
   was slow comes back without a reload.
-- **Disconnecting asks once.** The gear opens a short note on what it does,
+- **Disconnecting asks once.** The plug button opens a short note on what it does,
   and its button is the confirmation.
 
 ## Modules
@@ -135,7 +135,7 @@ shown to students or guests.
 | `services/`   | the events and disconnect calls, ranges, placement, labels, words  | `@/core/api/client` |
 | `store/`      | the view, the day shown and the filters, shared by panel and page  | none                |
 | `hooks/`      | the events query, the model, the clock, disconnecting, connecting  | `@/core/session`    |
-| `components/` | the panel, the page, the grids, event blocks and details, the gear | none                |
+| `components/` | the panel, the page, the grids, event blocks and details, the menu | none                |
 
 ## Contributing
 

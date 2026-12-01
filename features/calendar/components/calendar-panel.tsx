@@ -14,7 +14,7 @@ import { ConnectCalendarLink } from "./connect-calendar-link";
 import { DisconnectCalendarMenu } from "./disconnect-calendar-menu";
 import { NewRoomLinkButton } from "./new-room-link-button";
 
-// The Calendar panel in the sidebar: its status line, the gear that
+// The Calendar panel in the sidebar: its status line, the plug that
 // disconnects, and, once connected, the month, today's rooms and the filters.
 // Not connected, it says what connecting gives.
 export function CalendarPanel({
@@ -44,7 +44,7 @@ export function CalendarPanel({
         : "other";
 
   return (
-    <div className="flex h-full flex-col gap-4 overflow-y-auto p-4">
+    <div className="flex h-full [scrollbar-width:none] flex-col gap-4 overflow-y-auto p-4 [&::-webkit-scrollbar]:hidden">
       <div className="flex shrink-0 items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 className="text-foreground text-xl font-semibold">Calendar</h2>
@@ -59,9 +59,12 @@ export function CalendarPanel({
       </div>
 
       {kind === "not-connected" ? (
-        <div className="bg-surface-hover grid gap-3 rounded-xl p-4 text-sm">
-          <p>Classes and meetings show up here once you connect.</p>
-          <ConnectCalendarLink className="w-full" />
+        <div className="bg-shell-hover grid grid-cols-1 gap-3 rounded-xl p-4 text-center text-sm">
+          <p className="text-pretty">
+            Classes and meetings show up here once you connect.
+          </p>
+          {/* Narrower than the card in the page, so its words must fit. */}
+          <ConnectCalendarLink className="h-auto min-h-11 w-full px-3 py-2 text-sm whitespace-normal" />
         </div>
       ) : null}
 

@@ -79,7 +79,7 @@ export function TimeGrid({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div
-        className="border-shell-line grid shrink-0 border-b pr-[var(--scrollbar-gap,0px)]"
+        className="border-shell-line grid shrink-0 border-b"
         style={{ gridTemplateColumns: columns }}
       >
         <div />
@@ -127,7 +127,10 @@ export function TimeGrid({
         </ul>
       ) : null}
 
-      <div ref={scrollTo} className="min-h-0 flex-1 overflow-y-auto">
+      <div
+        ref={scrollTo}
+        className="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto [&::-webkit-scrollbar]:hidden"
+      >
         <div
           className="relative grid"
           style={{

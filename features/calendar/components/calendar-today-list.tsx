@@ -23,7 +23,7 @@ export function CalendarTodayList({
             event.kind === "campus" ? (
               <li
                 key={event.id}
-                className="bg-surface-hover flex items-center gap-2 rounded-lg p-2"
+                className="bg-shell-hover flex items-center gap-2 rounded-lg p-2"
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">
