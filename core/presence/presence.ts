@@ -1,9 +1,10 @@
-import type {
-  Avatar,
-  Call,
-  Player,
-  ServerMessage,
-  SnapshotMessage,
+import {
+  type Avatar,
+  type Call,
+  type Player,
+  type ServerMessage,
+  type SnapshotMessage,
+  spaceIdOfRoom,
 } from "@/core/realtime";
 
 import {
@@ -40,6 +41,13 @@ export interface Presence extends Social {
   meetingRoster: readonly string[];
   // A view opened for one encounter must not reopen by itself for the next.
   encounter: number;
+  // When, by this device's clock, the member came into the space they stand
+  // in. Chat starts over then, so its lines begin from here.
+  spaceEnteredAt: number | null;
+  // The campus-api space whose call you are in, read from the call's room, for
+  // routes keyed by it. Null where the space has no call (the corridors), and
+  // until world sends the call after a crossing or a snapshot.
+  spaceId: string | null;
 }
 
 export const EMPTY_PRESENCE: Presence = {
@@ -53,6 +61,8 @@ export const EMPTY_PRESENCE: Presence = {
   hearing: null,
   meetingRoster: [],
   encounter: 0,
+  spaceEnteredAt: null,
+  spaceId: null,
   ...EMPTY_SOCIAL,
 };
 
@@ -171,9 +181,45 @@ function withHearing(presence: Presence, hearing: PresenceHearing): Presence {
   return hearing === presence.hearing ? presence : { ...presence, hearing };
 }
 
+function withSpaceId(presence: Presence, spaceId: string | null): Presence {
+  return spaceId === presence.spaceId ? presence : { ...presence, spaceId };
+}
+
 // A World without media never sends a call, so only a held call is awaited.
 function awaitingCall(hearing: PresenceHearing): PresenceHearing {
   return hearing === null ? null : "awaiting";
+}
+
+function ownSpaceOf({
+  selfId,
+  participants,
+}: Pick<Presence, "selfId" | "participants">): string | undefined {
+  return selfId === null ? undefined : participants.get(selfId)?.spaceKey;
+}
+
+// The lines said in the space the member is in.
+export function chatInOwnSpace(
+  presence: Pick<Presence, "chat" | "selfId" | "participants">,
+): Presence["chat"] {
+  const space = ownSpaceOf(presence);
+  return space === undefined
+    ? []
+    : presence.chat.filter(({ spaceKey }) => spaceKey === space);
+}
+
+// World keeps no chat and will not send it again, so leaving a space leaves
+// its lines behind: the member's chat begins in the space they came into.
+function withSpaceEntry(previous: Presence, next: Presence): Presence {
+  const space = ownSpaceOf(next);
+  if (space === undefined) return next;
+  if (space === ownSpaceOf(previous) && next.spaceEnteredAt !== null) {
+    return next;
+  }
+  return {
+    ...next,
+    spaceEnteredAt: Date.now(),
+    chat: chatInOwnSpace(next),
+  };
 }
 
 function withSpaceChange(
@@ -185,7 +231,12 @@ function withSpaceChange(
     userId === presence.selfId &&
     presence.participants.get(userId)?.spaceKey !== spaceKey;
   const next = withParticipantChange(presence, userId, { spaceKey });
-  return crossed ? withHearing(next, awaitingCall(presence.hearing)) : next;
+  return crossed
+    ? withSpaceEntry(
+        presence,
+        withSpaceId(withHearing(next, awaitingCall(presence.hearing)), null),
+      )
+    : next;
 }
 
 function roomMateIds({ selfId, participants }: Presence): string[] {
@@ -247,7 +298,11 @@ export function applyServerMessage(
 }
 
 function applyFrame(presence: Presence, message: ServerMessage): Presence {
-  const social = socialChangeOf(presence, message);
+  const social = socialChangeOf(
+    presence,
+    message,
+    (userId) => presence.participants.get(userId)?.displayName ?? null,
+  );
   if (social) return { ...presence, ...social };
 
   switch (message.type) {
@@ -256,7 +311,7 @@ function applyFrame(presence: Presence, message: ServerMessage): Presence {
     // A snapshot replaces who is here, where, and who is near: after a
     // reconnect, patching would keep whoever left while the socket was down.
     case "snapshot":
-      return {
+      return withSpaceEntry(presence, {
         ...presence,
         map: message.map,
         synced: true,
@@ -264,8 +319,9 @@ function applyFrame(presence: Presence, message: ServerMessage): Presence {
         spaceNames: namesBySpaceKey(message.spaces),
         nearby: [],
         hearing: awaitingCall(presence.hearing),
+        spaceId: null,
         ...socialOfSnapshot(message),
-      };
+      });
     case "spaces":
       return { ...presence, spaceNames: namesBySpaceKey(message.spaces) };
     case "joined":
@@ -314,7 +370,10 @@ function applyFrame(presence: Presence, message: ServerMessage): Presence {
     case "nearby":
       return withNearby(presence, message.userIds);
     case "call":
-      return withHearing(presence, hearingOf(message.call));
+      return withSpaceId(
+        withHearing(presence, hearingOf(message.call)),
+        message.call?.room ? spaceIdOfRoom(message.call.room) : null,
+      );
     default:
       return presence;
   }
