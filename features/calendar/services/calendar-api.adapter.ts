@@ -9,6 +9,9 @@ export type CalendarStatusRead =
   // `connected: false` for both.
   | { kind: "not-connected" }
   | { kind: "signed-out" }
+  // The calendar is switched off in campus-api (a 404). Asking again changes
+  // nothing, so unlike `unavailable` it offers no retry.
+  | { kind: "not-available" }
   | { kind: "unavailable" };
 
 export async function readCalendarStatus(
@@ -22,6 +25,7 @@ export async function readCalendarStatus(
       signal,
     });
     if (response.status === 401) return { kind: "signed-out" };
+    if (response.status === 404) return { kind: "not-available" };
 
     const status = response.ok ? parseCalendarStatus(data) : undefined;
     if (!status) return { kind: "unavailable" };

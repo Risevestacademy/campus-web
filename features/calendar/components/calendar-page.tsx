@@ -5,6 +5,7 @@ import { CalendarCheckIcon } from "@phosphor-icons/react/dist/ssr/CalendarCheck"
 import { Button } from "@/shared/ui/button";
 
 import { useCalendarStatus } from "../hooks/use-calendar-status";
+import { noticeForOutcome } from "../services/connect-outcome-notice";
 import { CalendarConnectCard } from "./calendar-connect-card";
 
 // The calendar's main area. Until the week arrives it shows where the member
@@ -32,6 +33,10 @@ export function CalendarPage() {
             Your week shows here soon, with the rooms to join.
           </p>
         </div>
+      ) : data?.kind === "not-available" ? (
+        <p role="status" className="text-foreground-secondary text-center">
+          {noticeForOutcome("not_available").message}
+        </p>
       ) : (
         <div
           role="alert"

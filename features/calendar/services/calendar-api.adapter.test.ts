@@ -88,12 +88,18 @@ describe("readCalendarStatus", () => {
     });
   });
 
+  it("says the calendar is not switched on after a 404, which no retry changes", async () => {
+    mockApi.server.use(
+      http.get(EVENTS_URL, () => new Response(null, { status: 404 })),
+    );
+
+    await expect(readCalendarStatus(api(), WINDOW)).resolves.toEqual({
+      kind: "not-available",
+    });
+  });
+
   it.each([
     ["Google not answering", () => new Response(null, { status: 503 })],
-    [
-      "the calendar being switched off",
-      () => new Response(null, { status: 404 }),
-    ],
     ["a network failure", () => HttpResponse.error()],
     ["an answer that is not a status", () => HttpResponse.json({ ok: true })],
   ])("is unavailable after %s", async (_, reply) => {

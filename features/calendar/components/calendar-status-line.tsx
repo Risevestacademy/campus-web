@@ -1,6 +1,7 @@
 "use client";
 
 import { useCalendarStatus } from "../hooks/use-calendar-status";
+import { noticeForOutcome } from "../services/connect-outcome-notice";
 import { formatLoadedTime } from "../services/loaded-time";
 
 // "Connected to Google · loaded 14:20". Campus-api reads Google when asked and
@@ -18,5 +19,8 @@ export function CalendarStatusLine() {
   }
   if (data?.kind === "not-connected")
     return <span>Not connected to Google</span>;
+  if (data?.kind === "not-available") {
+    return <span>{noticeForOutcome("not_available").message}</span>;
+  }
   return <span>Couldn&rsquo;t reach Google</span>;
 }

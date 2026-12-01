@@ -64,6 +64,10 @@ that carries no room the member may open is kept only as a time.
 - **No sync time.** campus-api reads Google on each request and keeps no sync
   time, so the panel says "Connected to Google · loaded 14:20", the time this
   device last loaded.
+- **A calendar that is switched off is told, not retried.** campus-api answers
+  the events route with a 404 when `FF_GOOGLE_CALENDAR_ENABLED` is off, so the
+  page and the panel say "Google Calendar isn't switched on yet.", the same words
+  as the `not_available` outcome, and offer no Retry, which could not change it.
 - **A failed read is not kept.** The next look asks again, so a Google that
   was slow comes back without a reload.
 - **Disconnecting asks once.** The gear opens a short note on what it does,

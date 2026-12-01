@@ -80,6 +80,16 @@ describe("CalendarPage", () => {
     ).toBeVisible();
   });
 
+  it("says the calendar is not switched on, with no Retry that could change it", async () => {
+    renderPage({ kind: "not-available" });
+
+    expect(
+      await screen.findByText("Google Calendar isn't switched on yet."),
+    ).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+    expect(screen.queryByText(/didn.t answer/)).toBeNull();
+  });
+
   it("asks the member to sign in again when the session ended", async () => {
     renderPage({ kind: "signed-out" });
 
