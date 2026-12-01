@@ -323,6 +323,30 @@ test("a member with several cohorts is told how it went on the chooser, once", a
   await expect(page).toHaveURL("/campus");
 });
 
+test("a member with several cohorts comes back from Google to the one they connected from", async ({
+  baseURL,
+  context,
+  fakeApi,
+  page,
+}) => {
+  await fakeApi.scriptSession(
+    sessions.member(
+      membership("c-1", "Cohort 1"),
+      membership("c-2", "Cohort 2"),
+    ),
+  );
+  // What pressing connect on a c-1 page leaves behind.
+  await context.addCookies([
+    { name: "campus_calendar_cohort", value: "c-1", url: `${baseURL}/campus` },
+  ]);
+
+  await page.goto("/campus?calendar=connected");
+
+  await expect(page).toHaveURL(
+    `/campus/c-1/join?returnTo=${encodeURIComponent(`${CALENDAR}?calendar=connected`)}`,
+  );
+});
+
 test("an outcome campus-api does not send is ignored", async ({
   fakeApi,
   page,
