@@ -42,7 +42,9 @@ const roomSchema = z.toZod<RawRoom>()(
 const rawEventSchema = z.toZod<RawEvent>()(
   z.object({
     id: z.string().min(1).max(1024),
-    title: z.string().max(MAX_TEXT).nullable(),
+    // campus-api sets no limit on these. They are cut in `toEvent`, after the
+    // room check, so an event with a long one still shows as Busy.
+    title: z.string().nullable(),
     start: instantSchema,
     end: instantSchema,
     allDay: z.boolean(),
@@ -50,7 +52,7 @@ const rawEventSchema = z.toZod<RawEvent>()(
     response: z
       .enum(["accepted", "tentative", "declined", "needsAction"])
       .nullable(),
-    location: z.string().max(MAX_TEXT).nullable(),
+    location: z.string().nullable(),
     url: z.string().max(2048).nullable(),
     room: roomSchema.nullable(),
   }),
@@ -101,16 +103,31 @@ export type CalendarEvents = Readonly<{
   events: readonly CalendarEvent[];
 }>;
 
+const GOOGLE_CALENDAR_HOSTS = new Set([
+  "www.google.com",
+  "calendar.google.com",
+]);
+
 function googleAddress(value: string | null): string | null {
   if (value === null) return null;
   try {
     const url = new URL(value);
-    const google =
-      url.hostname === "google.com" || url.hostname.endsWith(".google.com");
-    return url.protocol === "https:" && google ? url.href : null;
+    // Google's link to an event is on one of two hosts, under /calendar/. Any
+    // other Google host holds a member's own pages or redirects elsewhere.
+    const own =
+      url.protocol === "https:" &&
+      GOOGLE_CALENDAR_HOSTS.has(url.hostname) &&
+      url.pathname.startsWith("/calendar/") &&
+      url.username === "" &&
+      url.password === "";
+    return own ? url.href : null;
   } catch {
     return null;
   }
+}
+
+function cut(value: string | null): string | null {
+  return value === null ? null : value.slice(0, MAX_TEXT);
 }
 
 function toEvent(raw: RawEvent, cohortId: string): CalendarEvent {
@@ -129,8 +146,8 @@ function toEvent(raw: RawEvent, cohortId: string): CalendarEvent {
   return {
     ...times,
     kind: "campus",
-    title: raw.title,
-    location: raw.location,
+    title: cut(raw.title),
+    location: cut(raw.location),
     googleUrl: googleAddress(raw.url),
     room: { code: raw.room.code, spaceName: raw.room.spaceName },
   };

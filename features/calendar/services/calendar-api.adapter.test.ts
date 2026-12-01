@@ -226,12 +226,50 @@ describe("readCalendarEvents", () => {
     });
   });
 
+  it("keeps an event with a very long title and place as Busy when it has no room", async () => {
+    mockApi.server.use(
+      http.get(EVENTS_URL, () =>
+        HttpResponse.json({
+          connected: true,
+          truncated: false,
+          events: [
+            {
+              id: "e-1",
+              title: "T".repeat(301),
+              start: "2026-09-30T10:00:00+01:00",
+              end: "2026-09-30T11:00:00+01:00",
+              allDay: false,
+              status: "confirmed",
+              response: null,
+              location: "L".repeat(301),
+              meetingUrl: null,
+              url: null,
+              room: null,
+            },
+          ],
+        }),
+      ),
+    );
+
+    const read = await readCalendarEvents(api(), WINDOW, "c-1");
+
+    expect(read).toMatchObject({ kind: "connected" });
+    expect(read.kind === "connected" && read.events).toHaveLength(1);
+    expect(read.kind === "connected" && read.events[0]?.kind).toBe("busy");
+  });
+
+  it("says the calendar is not switched on after a 404, which no retry changes", async () => {
+    mockApi.server.use(
+      http.get(EVENTS_URL, () => new Response(null, { status: 404 })),
+    );
+
+    await expect(readCalendarEvents(api(), WINDOW, "c-1")).resolves.toEqual({
+      kind: "not-available",
+    });
+  });
+
   it.each([
     ["Google not answering", () => new Response(null, { status: 503 })],
-    [
-      "the calendar being switched off",
-      () => new Response(null, { status: 404 }),
-    ],
     ["a network failure", () => HttpResponse.error()],
     ["an answer that is not a status", () => HttpResponse.json({ ok: true })],
   ])("is unavailable after %s", async (_, reply) => {

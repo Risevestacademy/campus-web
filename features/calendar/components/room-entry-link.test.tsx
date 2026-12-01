@@ -16,8 +16,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../services/room-entry-api.adapter", () => ({
   enterRoom: mocks.enterRoom,
 }));
-// The real Link only calls onNavigate under a running Next router, so this
-// stands in for it; the calendar e2e spec covers the real one.
+// The real Link only calls onNavigate under a running Next router, and not for
+// a click with a modifier key or on another button, which the browser keeps. This
+// stands in for it the same way; the calendar e2e spec covers the real one.
 vi.mock("next/link", () => ({
   default: ({
     onNavigate,
@@ -28,6 +29,10 @@ vi.mock("next/link", () => ({
       {...props}
       href={String(props.href)}
       onClick={(event) => {
+        const own =
+          event.button === 0 &&
+          !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+        if (!own) return;
         event.preventDefault();
         onNavigate?.({ preventDefault: () => undefined });
       }}
@@ -66,6 +71,23 @@ describe("RoomEntryLink", () => {
       "/join/k3F9xQ2pLm",
     );
   });
+
+  it.each([
+    ["a command click", { metaKey: true }],
+    ["a control click", { ctrlKey: true }],
+    ["a middle click", { button: 1 }],
+  ])(
+    "leaves %s to the browser: it enters nothing and walks nowhere",
+    (_, init) => {
+      render(<RoomEntryLink code="k3F9xQ2pLm">Go to room</RoomEntryLink>);
+
+      fireEvent.click(screen.getByRole("link", { name: "Go to room" }), init);
+
+      expect(mocks.enterRoom).not.toHaveBeenCalled();
+      expect(mocks.sendGoToSpace).not.toHaveBeenCalled();
+      expect(mocks.push).not.toHaveBeenCalled();
+    },
+  );
 
   it("enters, walks to the room and shows the map", async () => {
     press();

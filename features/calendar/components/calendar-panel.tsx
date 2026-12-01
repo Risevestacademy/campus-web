@@ -41,7 +41,9 @@ export function CalendarPanel({
       ? "connected"
       : read.kind === "not-connected"
         ? "not-connected"
-        : "other";
+        : read.kind === "not-available"
+          ? "not-available"
+          : "other";
 
   return (
     <div className="flex h-full [scrollbar-width:none] flex-col gap-4 overflow-y-auto p-4 [&::-webkit-scrollbar]:hidden">

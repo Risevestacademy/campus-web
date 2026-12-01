@@ -122,6 +122,12 @@ function MakeLink({
                 ))
               : null}
           </NativeSelect>
+          {spaces.data?.kind === "loaded" && spaces.data.spaces.length === 0 ? (
+            <p className="text-foreground-secondary text-sm">
+              No space can take a link yet. Sync the map and set up its spaces
+              first.
+            </p>
+          ) : null}
           {spaces.data && spaces.data.kind !== "loaded" ? (
             <p role="alert" className="text-error-foreground text-sm">
               {spaces.data.kind === "forbidden"

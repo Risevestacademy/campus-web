@@ -46,6 +46,7 @@ import { parseRoster } from "@/features/admin/people/schemas/roster.schema";
 import { parseReturnTo } from "@/features/auth/schemas/return-to";
 import { parseSessionBody } from "@/features/auth/schemas/session.schema";
 import { parseCalendarEvents } from "@/features/calendar/schemas/calendar-events.schema";
+import { parseRoomEntry } from "@/features/calendar/schemas/room-entry.schema";
 import {
   parseCreatedRoomLink,
   parseLinkableSpacePage,
@@ -288,6 +289,7 @@ const CALENDAR_CAMPUS_ALLOW_LIST = [
 ];
 
 const ROOM_LINK_ALLOW_LIST = ["code", "spaceName", "title", "url"];
+const ROOM_ENTRY_ALLOW_LIST = ["cohortId", "spaceKey"];
 const LINKABLE_SPACES_ALLOW_LIST = [
   "page",
   "spaces[].id",
@@ -1129,10 +1131,38 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       expect(JSON.stringify(parsed)).not.toMatch(/meet\.google|spaceId|pod-a/);
     });
 
+    it("keeps Google's own event address", () => {
+      const url = "https://www.google.com/calendar/event?eid=abc";
+      const parsed = parseCalendarEvents(
+        answer([rawEvent({ room, url })]),
+        "c-1",
+      );
+
+      expect(JSON.stringify(parsed)).toContain(url);
+    });
+
+    it("still shows an event with a very long title and place as Busy, and keeps neither", () => {
+      const parsed = parseCalendarEvents(
+        answer([
+          rawEvent({ title: "T".repeat(301), location: "L".repeat(301) }),
+        ]),
+        "c-1",
+      );
+
+      expect(parsed?.events).toHaveLength(1);
+      expect(keyPaths(parsed)).toEqual(CALENDAR_BUSY_ALLOW_LIST);
+      expect(JSON.stringify(parsed)).not.toMatch(/TTTT|LLLL/);
+    });
+
     it.each([
       "http://www.google.com/calendar/event?eid=abc",
       "https://evil.example/calendar/event",
       "javascript:alert(1)",
+      "https://evilgoogle.com/calendar/event",
+      "https://www.google.com.evil.example/calendar/event",
+      "https://www.google.com@evil.example/calendar/event",
+      "https://sites.google.com/view/x",
+      "https://www.google.com/url?q=https://evil.example",
     ])("never keeps %s as a link to follow", (url) => {
       const parsed = parseCalendarEvents(
         answer([rawEvent({ room, url })]),
@@ -1161,6 +1191,24 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       });
 
       expect(keyPaths(link)).toEqual(ROOM_LINK_ALLOW_LIST);
+    });
+
+    it("keeps only the cohort and space of a room link entered, and nothing it is sent beside", () => {
+      const entry = parseRoomEntry({
+        cohortId: "c-1",
+        spaceKey: "pod-a",
+        code: "k3F9xQ2pLm",
+        title: "Design review",
+        spaceName: "Pod A",
+        startsAt: "2026-09-30T09:00:00.000Z",
+        admitted: true,
+        ...UNEXPECTED,
+      });
+
+      expect(keyPaths(entry)).toEqual(ROOM_ENTRY_ALLOW_LIST);
+      expect(JSON.stringify(entry)).not.toMatch(
+        /Design review|Pod A|admitted|k3F9|startsAt|phone|internalNote/,
+      );
     });
 
     it("keeps only the id and name of a space, and drops one that takes no link", () => {

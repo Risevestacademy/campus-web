@@ -66,6 +66,16 @@ describe("segmentsOf", () => {
     ]);
   });
 
+  it("keeps a short late event inside its day, starting earlier to keep its height", () => {
+    const bounds = boundsOf(
+      busy("2026-09-30T23:50:00+01:00", "2026-09-30T23:55:00+01:00"),
+    );
+
+    expect(segmentsOf(bounds, WEEK)).toEqual([
+      { dayIndex: 2, startMinute: 24 * 60 - 20, endMinute: 24 * 60 },
+    ]);
+  });
+
   it("does not draw an event that ends exactly at midnight on the next day", () => {
     const bounds = boundsOf(
       busy("2026-09-30T22:00:00+01:00", "2026-10-01T00:00:00+01:00"),

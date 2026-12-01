@@ -69,7 +69,7 @@ that overlap share the column.
   saved. `hooks/use-calendar-model` joins it to the read for both.
 - **LIVE and Join.** An event with a room is live from ten minutes before it
   starts until it ends, and shows LIVE in words (not colour alone) with a Join
-  link. The clock is a hook (`use-now`, every 30 seconds) and
+  link. The clock is the shared `useNow`, every 30 seconds, and
   every rule takes `now`, so tests do not depend on the time.
 - **Details** open in a popover: the room, the member's own answer, Copy room
   link, Go to room, and Open in Google Calendar. The time sits on its own line
@@ -91,9 +91,12 @@ Only an event whose room belongs to the cohort being viewed keeps its words:
 title, place, a Google link and the room's code and name. Every other event,
 whether it has no room or a room in another cohort, is reduced to its times
 and answer when the answer is parsed, and shows as Busy. The meeting link is
-never kept. The Google link is kept only if it is `https` on a Google host,
-and is opened with `rel="noopener noreferrer"`. A single event campus cannot
-read is skipped, not the whole answer.
+never kept. The Google link is kept only if it is `https` on `www.google.com` or
+`calendar.google.com`, under `/calendar/`, with no user name in it, and is
+opened with `rel="noopener noreferrer"`. A title or place of any length is
+accepted, then cut to 300 characters once the event is known to carry a room,
+so a long one never makes an event vanish. A single event campus cannot read
+is skipped, not the whole answer.
 
 ### New room link
 
@@ -111,6 +114,17 @@ shown to students or guests.
   is disabled, with a line saying so, until that call has arrived, and in the
   corridors, which take no link.
   The space follows them as they walk.
+- **A World with no media never sends a `call`**, so a professor or mentor
+  there never learns their space's id and the button stays off, even inside a
+  set-up space. This is a limit of where the id comes from, not a fault. A
+  space id on the snapshot or on `spaceChanged` would remove it.
+- **Admins may be offered a space campus-api then refuses.** It makes a link
+  only for a space on the entry map, and `GET /v1/spaces` lists every live
+  map's. With one published map this cannot happen. Once there are two, a space
+  on the second is offered and refused with "That space can't take a link".
+  campus-server#197 adds `GET /v1/spaces?linkable=true` for this; when it
+  ships, `readLinkableSpaces` passes it and drops its own `kind` and
+  `isMapDefault` checks.
 - The link is for the whole cohort. Who is expected (a track or a pod) is not
   asked yet.
 - After making one, the dialog shows the link with Copy and what to do next.
@@ -122,6 +136,13 @@ shown to students or guests.
 - **No sync time.** campus-api reads Google on each request and keeps no sync
   time, so the panel says "Connected to Google · loaded 14:20", the time this
   device last loaded.
+- **A calendar that is switched off is told, not retried.** campus-api answers
+  the events route with a 404 when `FF_GOOGLE_CALENDAR_ENABLED` is off, so the
+  page and the panel say "Google Calendar isn't switched on yet.", the same words
+  as the `not_available` outcome, and offer no Retry, which could not change it.
+- **What is held is held for its range.** When Google stops answering, the
+  last events that did arrive are dimmed only for the range they were read for.
+  Another range shows the error and Retry, never the previous range's events.
 - **A failed read is not kept.** The next look asks again, so a Google that
   was slow comes back without a reload.
 - **Disconnecting asks once.** The plug button opens a short note on what it does,

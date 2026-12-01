@@ -1,4 +1,3 @@
-import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
@@ -45,7 +44,7 @@ export function useEnterRoom() {
     }
 
     const map = campusHref(entry.cohortId);
-    if (pathname !== map) router.push(map as Route);
+    if (pathname !== map) router.push(map);
   }
 
   return { enter, entering };

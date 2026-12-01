@@ -13,6 +13,7 @@ import {
   applyFrame,
   callFrame,
   clearPresence,
+  LIBRARY_ID,
   seedPresence,
   spaceChangedFrame,
 } from "@/tests/fixtures/nearby-presence";
@@ -52,16 +53,6 @@ function renderPanel(props: { administrator?: boolean; role?: Role } = {}) {
   );
 }
 
-// campus-api's space ids are UUIDs, and presence reads nothing else as one.
-const LIBRARY_ID = "33333333-3333-4333-8333-333333333333";
-
-function libraryCall() {
-  const frame = callFrame("room");
-  return frame.type === "call" && frame.call
-    ? { ...frame, call: { ...frame.call, room: `space:c-1:${LIBRARY_ID}` } }
-    : frame;
-}
-
 function standInLibrary() {
   seedPresence("c-1");
   applyFrame("c-1", spaceChangedFrame(ADA, "library"));
@@ -69,7 +60,7 @@ function standInLibrary() {
     type: "spaces",
     spaces: [{ spaceKey: "library", name: "Library" }],
   });
-  applyFrame("c-1", libraryCall());
+  applyFrame("c-1", callFrame("room"));
 }
 
 const button = () => screen.findByRole("button", { name: "New room link" });
@@ -132,6 +123,18 @@ describe("New room link", () => {
         .getAllByRole("option")
         .map((option) => option.textContent),
     ).toEqual(["Choose a space", "Pod A", "Town Hall"]);
+  });
+
+  it("says so when no space can take a link, rather than offering an empty choice", async () => {
+    links.readLinkableSpaces.mockResolvedValue({ kind: "loaded", spaces: [] });
+    renderPanel({ administrator: true });
+
+    fireEvent.click(await button());
+
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      await within(dialog).findByText(/No space can take a link yet/),
+    ).toBeVisible();
   });
 
   it("makes the link for the chosen space and says what to do with it", async () => {
