@@ -1023,7 +1023,7 @@ export interface paths {
     };
     /**
      * A fresh link to an attachment
-     * @description For refreshing an attachment link that has expired or answered 403. The link lasts 15 minutes. Images open in the browser; anything else downloads. Only for someone who can see what the file is attached to: a notice they can see, or feedback an admin may read.
+     * @description For refreshing an attachment link that has expired or answered 403. The link lasts 15 minutes. Images open in the browser; anything else downloads. Only for someone who can see what the file is attached to: a notice they can see, feedback an admin may read, or a call in a space they may enter.
      */
     get: operations["MediaController_url"];
     put?: never;
@@ -1288,9 +1288,9 @@ export interface paths {
      * View a member’s profile card
      * @description What one member sees of another: names, photo, bio, address and the cohorts the two share. The phone number is never on a card.
      *
-     *     A member can open the card of anybody they share a live cohort with, and sees only the shared cohorts. An admin can open any card and sees every live cohort, as does a person opening their own.
+     *     A member can open the card of anybody they share a live cohort with, and sees only the shared cohorts. Any member can open an admin’s card, also seeing only the shared cohorts, which may be none. An admin can open any card and sees every live cohort, as does a person opening their own.
      *
-     *     Anything else answers 404 — no such account, a suspended one, or one the caller shares no cohort with — so a card cannot be used to find out who has an account.
+     *     Anything else answers 404 — no such account, a suspended one, or a non-admin the caller shares no cohort with — so a card cannot be used to find out who has an account.
      */
     get: operations["ProfileController_getCard"];
     put?: never;
@@ -1310,7 +1310,7 @@ export interface paths {
     };
     /**
      * List a cohort's people
-     * @description Everybody with a live place in the cohort, with their display name and sprite, for the sidebar: the whole cohort in one response, sorted by display name with unnamed people last. Who of them is online, and where, comes from the world socket.
+     * @description Everybody with a live place in the cohort, plus every admin, who counts as in every cohort, with their display name and sprite, for the sidebar: the whole cohort in one response, sorted by display name with unnamed people last. Who of them is online, and where, comes from the world socket.
      *
      *     For the cohort's live members and for admins. Suspended accounts are listed for admins only.
      */
@@ -1364,7 +1364,7 @@ export interface paths {
      *
      *     Send `table` to sweep one table only, and `retentionDays` with it for a one-off period. No period may be under 30 days.
      *
-     *     Each table is swept in a transaction of its own, which also writes a `retention_swept` audit entry. Nothing runs this on a timer: call it daily or weekly from an external scheduler.
+     *     Each table is swept in a transaction of its own, which also writes a `retention_swept` audit entry. The same sweep already runs once a day on its own; call this for one now.
      */
     post: operations["RetentionController_sweep"];
     delete?: never;
@@ -1466,6 +1466,30 @@ export interface paths {
      * @description Sets the status and keeps the correction, with who made it and why, for good. The tally then leaves the status alone, while still measuring the time. Admins see every class of the cohort. A professor sees the classes aimed at their track, a mentor those aimed at their pod; whole-cohort classes are for admins only.
      */
     put: operations["AttendanceController_correct"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/maps": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the maps (admin only)
+     * @description Every map the database knows of, retired ones included, with the entry map first and the rest by key. Not paginated: a campus has a handful of maps.
+     *
+     *     `syncedVersion` is the Sanity version the last sync read, and `publishedVersion` the synced version when an admin last published. When they differ, the latest sync is not live yet. Compare `syncedVersion` with the manifest in Sanity to tell whether there is something newer to sync.
+     *
+     *     World loads the current map from Sanity when told, not `publishedVersion`: if Sanity changed between the sync and the publish, world serves the newer one.
+     */
+    get: operations["MapsController_list"];
+    put?: never;
     post?: never;
     delete?: never;
     options?: never;
@@ -1742,6 +1766,28 @@ export interface paths {
      * @description Stops the recording going on in the space, including one started as its call ended and began again. The video is saved once LiveKit finishes uploading it; `status` turns `complete` then.
      */
     delete: operations["RecordingsController_stop"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/cohorts/{cohortId}/spaces/{spaceId}/call/attachments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send a file in a space's call chat
+     * @description Ties an uploaded file to the call going on in the space. Then send the chat line through world with this `attachment` (`mediaId`, `fileName`, `contentType`, `sizeBytes`); world passes it on unchecked, and whoever gets it opens the file with `GET /v1/media/{id}/url`.
+     *
+     *     Anyone who may enter the space can open it while the call goes on. Once the call ends it answers 410 (`MEDIA_GONE`), and the file is deleted a week later.
+     */
+    post: operations["CallChatController_attach"];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -2065,6 +2111,7 @@ export interface components {
       | "UPLOAD_TOO_LARGE"
       | "UPLOAD_TYPE_NOT_ALLOWED"
       | "UPLOAD_MISMATCH"
+      | "MEDIA_GONE"
       | "SERVICE_UNAVAILABLE"
       | "INTERNAL_ERROR";
     ApiErrorBodyDto: {
@@ -3514,7 +3561,11 @@ export interface components {
       marked: number;
     };
     /** @enum {string} */
-    MediaKind: "avatar" | "notice_attachment" | "feedback_attachment";
+    MediaKind:
+      | "avatar"
+      | "notice_attachment"
+      | "feedback_attachment"
+      | "call_chat_attachment";
     CreateUploadDto: {
       kind: components["schemas"]["MediaKind"];
       /**
@@ -4327,6 +4378,46 @@ export interface components {
       spaces: components["schemas"]["MapSyncSpacesDto"];
       desks: components["schemas"]["MapSyncDesksDto"];
     };
+    MapResponseDto: {
+      /** Format: uuid */
+      id: string;
+      /**
+       * @description The map's ID in Sanity.
+       * @example campus
+       */
+      key: string;
+      /** @example Campus */
+      name: string;
+      /** @description Whether this is the map people enter on: the only one that can be published. */
+      isEntry: boolean;
+      /**
+       * Format: date-time
+       * @description Null while the map is still published in Sanity.
+       */
+      retiredAt: string | null;
+      /**
+       * @description The Sanity version the last sync read. Null until a sync has run since
+       *     versions were recorded.
+       * @example 3f9c2a
+       */
+      syncedVersion: string | null;
+      /**
+       * Format: date-time
+       * @description When a sync first read `syncedVersion`.
+       */
+      syncedAt: string | null;
+      /**
+       * Format: date-time
+       * @description When an admin last published the map. Null if never.
+       */
+      publishedAt: string | null;
+      /**
+       * @description The synced version at the last publish. When it differs from
+       *     `syncedVersion`, the latest sync has not been published.
+       * @example 3f9c2a
+       */
+      publishedVersion: string | null;
+    };
     MapSyncResultDto: {
       /** @description True when nothing was kept: this was a look, not a sync. */
       dryRun: boolean;
@@ -4350,6 +4441,12 @@ export interface components {
        * @example campus
        */
       key: string;
+      /**
+       * @description The synced version this publish recorded. Null when no sync has recorded
+       *     one yet.
+       * @example 3f9c2a
+       */
+      publishedVersion: string | null;
     };
     GrantSpaceMembershipDto: {
       /**
@@ -4802,6 +4899,13 @@ export interface components {
       endedAt: string | null;
       /** @example 3600000 */
       durationMs: number | null;
+    };
+    AttachToCallDto: {
+      /**
+       * Format: uuid
+       * @description From `POST /v1/uploads` with kind `call_chat_attachment`, after the file was PUT.
+       */
+      mediaId: string;
     };
     CalendarAppConnectDto: {
       /**
@@ -8160,6 +8264,15 @@ export interface operations {
           "application/json": components["schemas"]["ApiErrorResponseDto"];
         };
       };
+      /** @description A file you could read, since let go by its owner, such as one sent in a call that has ended (`MEDIA_GONE`). Show it as no longer available. */
+      410: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
       /** @description Uploads are not configured here. */
       503: {
         headers: {
@@ -9373,6 +9486,43 @@ export interface operations {
       };
     };
   };
+  MapsController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MapResponseDto"][];
+        };
+      };
+      /** @description No usable session: none sent, unparseable, expired, provisional, or its account is gone or suspended. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description Signed in, but not an admin. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+    };
+  };
   MapsController_sync: {
     parameters: {
       query?: {
@@ -9717,6 +9867,8 @@ export interface operations {
          *     up.
          */
         needsKind?: boolean;
+        /** @description Only the spaces of this map. */
+        mapId?: string;
       };
       header?: never;
       path?: never;
@@ -10318,6 +10470,95 @@ export interface operations {
         };
       };
       /** @description Recording is not configured here. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+    };
+  };
+  CallChatController_attach: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        cohortId: string;
+        spaceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AttachToCallDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttachmentDto"];
+        };
+      };
+      /** @description An id is not a UUID. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description No usable full-access session. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description The caller may not enter the space. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description No space with that id, or no `call_chat_attachment` upload of the caller’s is waiting under `mediaId`. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description No call is going on in the space. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description Nothing was uploaded, or the file is not what its upload was signed for (`UPLOAD_MISMATCH`). Upload it again. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorResponseDto"];
+        };
+      };
+      /** @description Uploads are not configured here. */
       503: {
         headers: {
           [name: string]: unknown;
