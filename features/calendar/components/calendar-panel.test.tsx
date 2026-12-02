@@ -17,6 +17,11 @@ import type {
 import { resetCalendarView } from "../store/calendar-view-store";
 import { CalendarPanel } from "./calendar-panel";
 
+// Its events carry London's offset: the zone is set before the imports run.
+vi.hoisted(() => {
+  process.env.TZ = "Europe/London";
+});
+
 const adapter = vi.hoisted(() => ({
   disconnectCalendar: vi.fn(),
   readCalendarEvents: vi.fn(),

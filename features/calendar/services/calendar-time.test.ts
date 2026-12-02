@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { CalendarEvent } from "../schemas/calendar-events.schema";
 import {
@@ -14,7 +14,10 @@ import {
 } from "./calendar-time";
 import { daysOf, rangeOf } from "./calendar-window";
 
-process.env.TZ = "Europe/London";
+// Before the imports run: the label formatters keep the zone they are made in.
+vi.hoisted(() => {
+  process.env.TZ = "Europe/London";
+});
 
 const BASE = {
   id: "e-1",

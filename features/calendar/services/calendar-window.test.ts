@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   addDays,
@@ -9,7 +9,10 @@ import {
   windowOf,
 } from "./calendar-window";
 
-process.env.TZ = "Europe/London";
+// Before the imports run: the label formatters keep the zone they are made in.
+vi.hoisted(() => {
+  process.env.TZ = "Europe/London";
+});
 
 // Wednesday 30 September 2026.
 const WEDNESDAY = new Date(2026, 8, 30, 14, 20);
