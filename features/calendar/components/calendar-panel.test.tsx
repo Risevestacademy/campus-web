@@ -14,7 +14,10 @@ import type {
   CalendarDisconnect,
   CalendarRead,
 } from "../services/calendar-api.adapter";
-import { resetCalendarView } from "../store/calendar-view-store";
+import {
+  resetCalendarView,
+  setCalendarView,
+} from "../store/calendar-view-store";
 import { CalendarPanel } from "./calendar-panel";
 
 // Its events carry London's offset: the zone is set before the imports run.
@@ -29,6 +32,10 @@ const adapter = vi.hoisted(() => ({
 const toasts = vi.hoisted(() => ({ add: vi.fn() }));
 
 vi.mock("../services/calendar-api.adapter", () => adapter);
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/campus/c-1/calendar",
+  useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock("@/shared/ui/toast", () => ({ toast: toasts }));
 
 function status(read: CalendarRead | { kind: "connected" }) {
@@ -44,6 +51,7 @@ function renderPanel() {
     withQueryClient(
       <RefreshSessionContext value={async () => ({ kind: "refreshed" })}>
         <CalendarPanel
+          administrator={false}
           cohortId="c-1"
           collapseButton={<button type="button">Collapse sidebar</button>}
         />
@@ -86,7 +94,7 @@ describe("CalendarPanel", () => {
     expect(screen.queryByRole("link", { name: /Connect Google/ })).toBeNull();
   });
 
-  it("offers to connect when no calendar is connected, and no gear", async () => {
+  it("offers to connect when no calendar is connected, and no disconnect menu", async () => {
     status({ kind: "not-connected" });
 
     renderPanel();
@@ -225,6 +233,23 @@ describe("the connected panel", () => {
   function connected(events: readonly unknown[]) {
     status({ kind: "connected", events, truncated: false } as CalendarRead);
   }
+
+  it("tints only the month's own days in month view", async () => {
+    status({ kind: "connected" });
+    setCalendarView("month");
+
+    renderPanel();
+
+    const month = await screen.findByRole("region", { name: "Month" });
+    const tinted = within(month)
+      .getAllByRole("button")
+      .filter((button) => button.className.includes("bg-shell-hover"));
+    // September 2026 less the 30th, which is chosen and filled instead. The
+    // days of August and October on screen are left alone.
+    expect(tinted.map((button) => button.textContent)).toEqual(
+      Array.from({ length: 29 }, (_, index) => String(index + 1)),
+    );
+  });
 
   it("lists today's rooms, with Join on the one that is open", async () => {
     connected([today, busy]);

@@ -10,14 +10,14 @@ routes; the page that opens one (`/join/{code}`) belongs to `room-link`.
 
 `index.ts` is the only entry point.
 
-| Export                       | Composed by                                                |
-| ---------------------------- | ---------------------------------------------------------- |
-| `CalendarPanel`              | the three `app/campus/[id]` layouts, through `CampusShell` |
-| `CalendarPage`               | `app/campus/[id]/(calendar)/calendar/page.tsx`             |
-| `CalendarOutcomeNotice`      | `app/campus/page.tsx` and the calendar page                |
-| `parseConnectOutcome`        | the same two pages, to read `?calendar=`                   |
-| `CALENDAR_OUTCOME_PARAMETER` | the same two pages                                         |
-| `ConnectOutcome`             | the same two pages (type)                                  |
+| Export                       | Composed by                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `CalendarPanel`              | the three `app/campus/[id]` layouts, through `CampusShell`, which passes it `administrator` and the member's `role` |
+| `CalendarPage`               | `app/campus/[id]/(calendar)/calendar/page.tsx`                                                                      |
+| `CalendarOutcomeNotice`      | `app/campus/page.tsx` and the calendar page                                                                         |
+| `parseConnectOutcome`        | the same two pages, to read `?calendar=`                                                                            |
+| `CALENDAR_OUTCOME_PARAMETER` | the same two pages                                                                                                  |
+| `ConnectOutcome`             | the same two pages (type)                                                                                           |
 
 ### The page
 
@@ -69,10 +69,18 @@ that overlap share the column.
   saved. `hooks/use-calendar-model` joins it to the read for both.
 - **LIVE and Join.** An event with a room is live from ten minutes before it
   starts until it ends, and shows LIVE in words (not colour alone) with a Join
-  link to `/join/{code}`. The clock is the shared `useNow`, every 30 seconds, and
+  link. The clock is the shared `useNow`, every 30 seconds, and
   every rule takes `now`, so tests do not depend on the time.
 - **Details** open in a popover: the room, the member's own answer, Copy room
-  link, Go to room, and Open in Google Calendar.
+  link, Go to room, and Open in Google Calendar. The time sits on its own line
+  with the viewer's zone, "10:00 – 11:00 (GMT+1)", since an event made in
+  another zone reads differently here.
+- **Join and Go to room stay inside the session** (`RoomEntryLink`). A plain
+  press tells campus-api the member is entering
+  (`POST /v1/room-links/{code}/enter`), asks world to walk them to the space
+  and shows the map, so nothing reloads and a call stays up. The link's address
+  is still `/join/{code}`, which is what a new tab or a copied link opens. It
+  is never prefetched, because opening that page enters the room.
 - **States.** Not answering (dims what was shown, with Retry), connection ended
   (told once, then the connect card), more than 1,000 events, and nothing in
   the range.
@@ -90,6 +98,39 @@ accepted, then cut to 300 characters once the event is known to carry a room,
 so a long one never makes an event vanish. A single event campus cannot read
 is skipped, not the whole answer.
 
+### New room link
+
+Staff make a link for an event here and paste it into an event in their own
+Google Calendar. Campus never creates the event, and the dialog says so. The
+"New room link" button is in the panel once the calendar is connected, and not
+shown to students or guests.
+
+- **Admins choose any space** from a select. `GET /v1/spaces` is admin-only;
+  only spaces that are set up and are not the map's corridors are offered,
+  because campus-api refuses the rest.
+- **Professors and mentors make a link for the space they stand in.** campus-api
+  gives them no list of spaces, and the web app learns a space's id only from
+  World's `call` for it (`core/presence` keeps it as `spaceId`). So the button
+  is disabled, with a line saying so, until that call has arrived, and in the
+  corridors, which take no link.
+  The space follows them as they walk.
+- **A World with no media never sends a `call`**, so a professor or mentor
+  there never learns their space's id and the button stays off, even inside a
+  set-up space. This is a limit of where the id comes from, not a fault. A
+  space id on the snapshot or on `spaceChanged` would remove it.
+- **Admins may be offered a space campus-api then refuses.** It makes a link
+  only for a space on the entry map, and `GET /v1/spaces` lists every live
+  map's. With one published map this cannot happen. Once there are two, a space
+  on the second is offered and refused with "That space can't take a link".
+  campus-server#197 adds `GET /v1/spaces?linkable=true` for this; when it
+  ships, `readLinkableSpaces` passes it and drops its own `kind` and
+  `isMapDefault` checks.
+- The link is for the whole cohort. Who is expected (a track or a pod) is not
+  asked yet.
+- After making one, the dialog shows the link with Copy and what to do next.
+  The address is checked to be the join page of that very code before it is
+  shown.
+
 ### Decisions
 
 - **No sync time.** campus-api reads Google on each request and keeps no sync
@@ -104,7 +145,7 @@ is skipped, not the whole answer.
   Another range shows the error and Retry, never the previous range's events.
 - **A failed read is not kept.** The next look asks again, so a Google that
   was slow comes back without a reload.
-- **Disconnecting asks once.** The gear opens a short note on what it does,
+- **Disconnecting asks once.** The plug button opens a short note on what it does,
   and its button is the confirmation.
 
 ## Modules
@@ -115,7 +156,7 @@ is skipped, not the whole answer.
 | `services/`   | the events and disconnect calls, ranges, placement, labels, words  | `@/core/api/client` |
 | `store/`      | the view, the day shown and the filters, shared by panel and page  | none                |
 | `hooks/`      | the events query, the model, the clock, disconnecting, connecting  | `@/core/session`    |
-| `components/` | the panel, the page, the grids, event blocks and details, the gear | none                |
+| `components/` | the panel, the page, the grids, event blocks and details, the menu | none                |
 
 ## Contributing
 

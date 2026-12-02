@@ -41,13 +41,13 @@ export function MonthGrid({
           </span>
         ))}
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-7 grid-rows-6 overflow-y-auto">
+      <div className="grid min-h-0 flex-1 [scrollbar-width:none] grid-cols-7 grid-rows-6 overflow-y-auto [&::-webkit-scrollbar]:hidden">
         {cells.map(({ day, inMonth, isToday, shown, more }) => (
           <div
             key={day.getTime()}
             className={cn(
               "border-shell-line grid min-h-24 min-w-0 content-start gap-0.5 border-r border-b p-1",
-              !inMonth && "bg-surface-hover/50",
+              !inMonth && "bg-shell-hover/50",
             )}
           >
             <span

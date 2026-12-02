@@ -60,6 +60,21 @@ export function eventTimeLabel(event: CalendarEvent): string {
   return `${formatClock(start)} – ${formatClock(end)}`;
 }
 
+// The viewer's own zone at that moment, as "GMT+1" or its short name.
+function zoneName(date: Date): string | undefined {
+  return new Intl.DateTimeFormat(undefined, { timeZoneName: "short" })
+    .formatToParts(date)
+    .find((part) => part.type === "timeZoneName")?.value;
+}
+
+// "10:00 – 10:30 (GMT+1)". An all-day event is days, so it has no zone.
+export function eventZonedTimeLabel(event: CalendarEvent): string {
+  const label = eventTimeLabel(event);
+  if (event.allDay) return label;
+  const zone = zoneName(boundsOf(event).start);
+  return zone ? `${label} (${zone})` : label;
+}
+
 // What a screen reader hears for an event: its title, the day and the time.
 export function eventAccessibleName(event: CalendarEvent): string {
   const title =

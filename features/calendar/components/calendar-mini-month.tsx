@@ -21,13 +21,16 @@ import {
 import { showCalendarDay } from "../store/calendar-view-store";
 
 // A small month beside the grid. Pressing a day moves the grid to it, and the
-// arrows move a month; the days the grid shows are tinted.
+// arrows move a month; the day, week or month the grid shows is tinted.
 export function CalendarMiniMonth({
   anchor,
   visible,
   now,
 }: Readonly<{ anchor: Date; visible: CalendarRange; now: Date }>) {
   const days = daysOf(rangeOf("month", anchor));
+  // The month grid also shows days of the months either side. Only the month's
+  // own days are tinted.
+  const monthShown = daysOf(visible).length > 7;
 
   return (
     <section aria-label="Month" className="grid gap-2">
@@ -52,7 +55,7 @@ export function CalendarMiniMonth({
           </Button>
         </div>
       </div>
-      <div className="grid grid-cols-7 text-center text-xs">
+      <div className="grid grid-cols-7 gap-y-0.5 text-center text-xs">
         {days.slice(0, 7).map((day) => (
           <span
             key={day.getTime()}
@@ -64,7 +67,10 @@ export function CalendarMiniMonth({
         ))}
         {days.map((day) => {
           const today = isSameDay(day, now);
-          const shown = day >= visible.start && day < visible.end;
+          const shown =
+            day >= visible.start &&
+            day < visible.end &&
+            (!monthShown || day.getMonth() === anchor.getMonth());
           return (
             <button
               key={day.getTime()}
@@ -75,12 +81,12 @@ export function CalendarMiniMonth({
               onClick={() => showCalendarDay(day)}
               className={cn(
                 "focus-visible:ring-ring grid h-8 cursor-pointer place-items-center text-xs outline-none focus-visible:ring-2",
-                shown && "bg-surface-hover",
+                shown && "bg-shell-hover rounded-full",
                 day.getMonth() !== anchor.getMonth() &&
                   "text-foreground-secondary",
-                today && "text-primary font-bold",
+                today && "text-primary dark:text-cobalt-300 font-bold",
                 isSameDay(day, anchor) &&
-                  "bg-primary text-primary-foreground rounded-full",
+                  "bg-primary text-primary-foreground dark:text-primary-foreground rounded-full",
               )}
             >
               {day.getDate()}

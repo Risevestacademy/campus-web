@@ -46,6 +46,11 @@ import { parseRoster } from "@/features/admin/people/schemas/roster.schema";
 import { parseReturnTo } from "@/features/auth/schemas/return-to";
 import { parseSessionBody } from "@/features/auth/schemas/session.schema";
 import { parseCalendarEvents } from "@/features/calendar/schemas/calendar-events.schema";
+import { parseRoomEntry } from "@/features/calendar/schemas/room-entry.schema";
+import {
+  parseCreatedRoomLink,
+  parseLinkableSpacePage,
+} from "@/features/calendar/schemas/room-link.schema";
 import {
   parseAttachedFile,
   parseFileLink,
@@ -281,6 +286,15 @@ const CALENDAR_CAMPUS_ALLOW_LIST = [
   "events[].status",
   "events[].title",
   "truncated",
+];
+
+const ROOM_LINK_ALLOW_LIST = ["code", "spaceName", "title", "url"];
+const ROOM_ENTRY_ALLOW_LIST = ["cohortId", "spaceKey"];
+const LINKABLE_SPACES_ALLOW_LIST = [
+  "page",
+  "spaces[].id",
+  "spaces[].name",
+  "totalPages",
 ];
 
 const ANALYTICS_ALLOW_LIST: Record<string, string[]> = {
@@ -1159,6 +1173,69 @@ describe("Data privacy eval (threshold: every case holds)", () => {
     });
   });
 
+  describe("a room link and the spaces offered for one carry only what the dialog shows", () => {
+    it("keeps only the words to paste, never who the link is for or its runs", () => {
+      const link = parseCreatedRoomLink({
+        audience: "mentorship-group",
+        code: "k3F9xQ2pLm",
+        url: "https://campus.example/join/k3F9xQ2pLm",
+        title: "Design review",
+        cohortId: "c-1",
+        spaceId: "s-1",
+        spaceKey: "pod-a",
+        spaceName: "Pod A",
+        cohortTrackId: null,
+        mentorshipGroupId: "g-1",
+        startsAt: "2026-11-05T10:00:00.000Z",
+        ...UNEXPECTED,
+      });
+
+      expect(keyPaths(link)).toEqual(ROOM_LINK_ALLOW_LIST);
+    });
+
+    it("keeps only the cohort and space of a room link entered, and nothing it is sent beside", () => {
+      const entry = parseRoomEntry({
+        cohortId: "c-1",
+        spaceKey: "pod-a",
+        code: "k3F9xQ2pLm",
+        title: "Design review",
+        spaceName: "Pod A",
+        startsAt: "2026-09-30T09:00:00.000Z",
+        admitted: true,
+        ...UNEXPECTED,
+      });
+
+      expect(keyPaths(entry)).toEqual(ROOM_ENTRY_ALLOW_LIST);
+      expect(JSON.stringify(entry)).not.toMatch(
+        /Design review|Pod A|admitted|k3F9|startsAt|phone|internalNote/,
+      );
+    });
+
+    it("keeps only the id and name of a space, and drops one that takes no link", () => {
+      const page = parseLinkableSpacePage({
+        items: [
+          {
+            id: "s-1",
+            mapId: "m-1",
+            kind: "classroom",
+            access: "designated",
+            key: "pod-a",
+            name: "Pod A",
+            isMapDefault: false,
+            capacity: 25,
+            ...UNEXPECTED,
+          },
+          { id: "s-2", name: "Corridors", kind: "open", isMapDefault: true },
+          { id: "s-3", name: "Not set up", kind: null, isMapDefault: false },
+        ],
+        meta: { page: 1, perPage: 100, total: 3, totalPages: 1 },
+      });
+
+      expect(keyPaths(page)).toEqual(LINKABLE_SPACES_ALLOW_LIST);
+      expect(page?.spaces).toEqual([{ id: "s-1", name: "Pod A" }]);
+    });
+  });
+
   describe("world frames reach the client through an allow-list", () => {
     function parsedMessage(text: string): ServerMessage | undefined {
       const result = parseServerMessage(text);
@@ -1222,7 +1299,7 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       );
     });
 
-    it("keeps only the call grant fields proximity audio reads", () => {
+    it("keeps only the call grant fields proximity audio and the space id read", () => {
       const call = parsedMessage(
         JSON.stringify({
           ...serverFrames.call,
