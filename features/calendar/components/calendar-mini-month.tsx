@@ -3,9 +3,11 @@
 import { CaretLeftIcon } from "@phosphor-icons/react/dist/ssr/CaretLeft";
 import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr/CaretRight";
 import { cn } from "cn";
+import { useState } from "react";
 
 import { Button } from "@/shared/ui/button";
 
+import type { CalendarNavigation } from "../hooks/use-calendar-navigation";
 import {
   formatDayLong,
   formatMonthYear,
@@ -18,16 +20,33 @@ import {
   rangeOf,
   stepAnchor,
 } from "../services/calendar-window";
-import { showCalendarDay } from "../store/calendar-view-store";
 
 // A small month beside the grid. Pressing a day moves the grid to it, and the
-// arrows move a month; the day, week or month the grid shows is tinted.
+// arrows move a month; the day, week or month the grid shows is tinted. Off the
+// calendar page the arrows only turn this month's page, since there is no grid
+// to move, and pressing a day goes to the calendar on that day.
 export function CalendarMiniMonth({
   anchor,
   visible,
   now,
-}: Readonly<{ anchor: Date; visible: CalendarRange; now: Date }>) {
-  const days = daysOf(rangeOf("month", anchor));
+  navigation,
+}: Readonly<{
+  anchor: Date;
+  visible: CalendarRange;
+  now: Date;
+  navigation: CalendarNavigation;
+}>) {
+  // The month on show follows the day the grid is on, until the arrows turn it.
+  const [shown, setShown] = useState({ anchor, month: anchor });
+  const month =
+    shown.anchor.getTime() === anchor.getTime() ? shown.month : anchor;
+  const days = daysOf(rangeOf("month", month));
+
+  function turn(direction: 1 | -1) {
+    const next = stepAnchor("month", month, direction);
+    if (navigation.onCalendarPage) navigation.showDay(next);
+    else setShown({ anchor, month: next });
+  }
   // The month grid also shows days of the months either side. Only the month's
   // own days are tinted.
   const monthShown = daysOf(visible).length > 7;
@@ -35,13 +54,13 @@ export function CalendarMiniMonth({
   return (
     <section aria-label="Month" className="grid gap-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">{formatMonthYear(anchor)}</h3>
+        <h3 className="text-sm font-semibold">{formatMonthYear(month)}</h3>
         <div className="flex">
           <Button
             variant="ghost"
             size="icon-xs"
             aria-label="Previous month"
-            onClick={() => showCalendarDay(stepAnchor("month", anchor, -1))}
+            onClick={() => turn(-1)}
           >
             <CaretLeftIcon aria-hidden />
           </Button>
@@ -49,7 +68,7 @@ export function CalendarMiniMonth({
             variant="ghost"
             size="icon-xs"
             aria-label="Next month"
-            onClick={() => showCalendarDay(stepAnchor("month", anchor, 1))}
+            onClick={() => turn(1)}
           >
             <CaretRightIcon aria-hidden />
           </Button>
@@ -78,11 +97,11 @@ export function CalendarMiniMonth({
               aria-label={`${formatDayLong(day)} ${day.getFullYear()}`}
               aria-current={today ? "date" : undefined}
               aria-pressed={isSameDay(day, anchor)}
-              onClick={() => showCalendarDay(day)}
+              onClick={() => navigation.showDay(day)}
               className={cn(
                 "focus-visible:ring-ring grid h-8 cursor-pointer place-items-center text-xs outline-none focus-visible:ring-2",
                 shown && "bg-shell-hover rounded-full",
-                day.getMonth() !== anchor.getMonth() &&
+                day.getMonth() !== month.getMonth() &&
                   "text-foreground-secondary",
                 today && "text-primary dark:text-cobalt-300 font-bold",
                 isSameDay(day, anchor) &&

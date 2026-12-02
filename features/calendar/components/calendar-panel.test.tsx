@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -8,16 +9,19 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RefreshSessionContext } from "@/core/session";
+import {
+  address,
+  router,
+  setAddress,
+  startAt,
+} from "@/tests/fixtures/navigation";
 import { withQueryClient } from "@/tests/fixtures/query-client";
 
 import type {
   CalendarDisconnect,
   CalendarRead,
 } from "../services/calendar-api.adapter";
-import {
-  resetCalendarView,
-  setCalendarView,
-} from "../store/calendar-view-store";
+import { resetCalendarFilters } from "../store/calendar-filters-store";
 import { CalendarPanel } from "./calendar-panel";
 
 // Its events carry London's offset: the zone is set before the imports run.
@@ -32,10 +36,10 @@ const adapter = vi.hoisted(() => ({
 const toasts = vi.hoisted(() => ({ add: vi.fn() }));
 
 vi.mock("../services/calendar-api.adapter", () => adapter);
-vi.mock("next/navigation", () => ({
-  usePathname: () => "/campus/c-1/calendar",
-  useRouter: () => ({ push: vi.fn() }),
-}));
+vi.mock(
+  "next/navigation",
+  async () => (await import("@/tests/fixtures/navigation")).navigationModule,
+);
 vi.mock("@/shared/ui/toast", () => ({ toast: toasts }));
 
 function status(read: CalendarRead | { kind: "connected" }) {
@@ -60,13 +64,18 @@ function renderPanel() {
   );
 }
 
+const CALENDAR = "/campus/c-1/calendar";
+let stopAddress: () => void;
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 8, 30, 9, 55) });
-  resetCalendarView();
+  resetCalendarFilters();
+  stopAddress = startAt(CALENDAR);
 });
 
 afterEach(() => {
+  stopAddress();
   vi.useRealTimers();
 });
 
@@ -236,7 +245,7 @@ describe("the connected panel", () => {
 
   it("tints only the month's own days in month view", async () => {
     status({ kind: "connected" });
-    setCalendarView("month");
+    startAt(`${CALENDAR}?view=month`);
 
     renderPanel();
 
@@ -249,6 +258,78 @@ describe("the connected panel", () => {
     expect(tinted.map((button) => button.textContent)).toEqual(
       Array.from({ length: 29 }, (_, index) => String(index + 1)),
     );
+  });
+
+  describe("the small calendar and the address", () => {
+    const monthNamed = (name: RegExp) =>
+      within(screen.getByRole("region", { name: "Month" })).getByRole(
+        "heading",
+        { name },
+      );
+
+    it("moves the calendar a month when its arrow is pressed on the calendar page", async () => {
+      status({ kind: "connected" });
+      renderPanel();
+      await screen.findByRole("region", { name: "Month" });
+
+      fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+
+      expect(address()).toBe(`${CALENDAR}?date=2026-10-30`);
+      expect(monthNamed(/October 2026/)).toBeVisible();
+    });
+
+    it("moves the calendar to a day when it is pressed on the calendar page", async () => {
+      status({ kind: "connected" });
+      renderPanel();
+
+      fireEvent.click(
+        await screen.findByRole("button", {
+          name: /Saturday.*(5 September|September 5)/,
+        }),
+      );
+
+      expect(address()).toBe(`${CALENDAR}?date=2026-09-05`);
+    });
+
+    it("only turns its own page off the calendar page, where there is no grid to move", async () => {
+      stopAddress();
+      stopAddress = startAt("/campus/c-1");
+      status({ kind: "connected" });
+      renderPanel();
+      await screen.findByRole("region", { name: "Month" });
+
+      fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+
+      expect(monthNamed(/October 2026/)).toBeVisible();
+      expect(address()).toBe("/campus/c-1");
+      expect(router.push).not.toHaveBeenCalled();
+    });
+
+    it("goes to the calendar on that day when a day is pressed off the calendar page", async () => {
+      stopAddress();
+      stopAddress = startAt("/campus/c-1");
+      status({ kind: "connected" });
+      renderPanel();
+
+      fireEvent.click(
+        await screen.findByRole("button", {
+          name: /Saturday.*(5 September|September 5)/,
+        }),
+      );
+
+      expect(router.push).toHaveBeenCalledWith(`${CALENDAR}?date=2026-09-05`);
+    });
+
+    it("turns back to the day the calendar is on when the day changes", async () => {
+      status({ kind: "connected" });
+      renderPanel();
+      await screen.findByRole("region", { name: "Month" });
+      fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+
+      act(() => setAddress(`${CALENDAR}?date=2026-12-01`));
+
+      expect(await screen.findByText("December 2026")).toBeVisible();
+    });
   });
 
   it("lists today's rooms, with Join on the one that is open", async () => {

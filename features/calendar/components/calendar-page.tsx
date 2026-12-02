@@ -6,12 +6,6 @@ import { useCalendarModel } from "../hooks/use-calendar-model";
 import { rangeTitle } from "../services/calendar-labels";
 import { daysOf } from "../services/calendar-window";
 import { noticeForOutcome } from "../services/connect-outcome-notice";
-import {
-  openCalendarDay,
-  setCalendarView,
-  showToday,
-  stepCalendar,
-} from "../store/calendar-view-store";
 import { CalendarConnectCard } from "./calendar-connect-card";
 import { CalendarToolbar } from "./calendar-toolbar";
 import { MonthGrid } from "./month-grid";
@@ -27,7 +21,7 @@ const EMPTY = {
 // offers to connect; connected, it shows the days.
 export function CalendarPage({ cohortId }: Readonly<{ cohortId: string }>) {
   const model = useCalendarModel(cohortId);
-  const { read, view, anchor, range, now } = model;
+  const { read, view, anchor, range, now, navigation } = model;
 
   if (!read) {
     return (
@@ -107,9 +101,9 @@ export function CalendarPage({ cohortId }: Readonly<{ cohortId: string }>) {
       <CalendarToolbar
         title={rangeTitle(view, anchor, range)}
         view={view}
-        onToday={showToday}
-        onStep={(direction) => stepCalendar(direction, now)}
-        onView={setCalendarView}
+        onToday={navigation.showToday}
+        onStep={(direction) => navigation.step(direction, now)}
+        onView={navigation.setView}
       />
       <div role="status" className="shrink-0 empty:hidden">
         {notice ? (
@@ -136,7 +130,7 @@ export function CalendarPage({ cohortId }: Readonly<{ cohortId: string }>) {
             anchor={anchor}
             events={model.shown}
             now={now}
-            onOpenDay={openCalendarDay}
+            onOpenDay={navigation.openDay}
           />
         ) : (
           <TimeGrid key={view} days={days} events={model.shown} now={now} />
