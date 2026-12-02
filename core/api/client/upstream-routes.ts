@@ -56,21 +56,26 @@ const PUBLISHED_ROUTES = {
   "/v1/feedback": true,
   "/v1/feedback/{id}": true,
   "/v1/dashboard": true,
+  // The calendar page reads a member's events and disconnects. Connecting is
+  // a full-page navigation: the connect route answers 302 to Google, and the
+  // callback answers 302 back into the web app, so the proxy only passes the
+  // redirects and the session cookie through.
+  "/v1/calendar": true,
+  "/v1/calendar/connect": true,
+  "/v1/calendar/connect/callback": true,
+  "/v1/calendar/events": true,
   // Published, but no browser code calls them yet, so the proxy does not
   // forward them. Server code reaches them directly (a room link's page
   // enters through its code on the server). Forward one when a browser needs it.
   "/v1/maps": false,
-  "/v1/calendar": false,
-  "/v1/calendar/connect": false,
-  "/v1/calendar/connect/callback": false,
-  "/v1/calendar/events": false,
   "/v1/attendance/classes/{instanceId}": false,
   "/v1/attendance/{attendanceId}": false,
   "/v1/cohorts/{cohortId}/attendance/classes": false,
   "/v1/cohorts/{cohortId}/attendance/students": false,
   "/v1/cohorts/{cohortId}/attendance/students/{userId}": false,
   "/v1/cohorts/{cohortId}/spaces/{spaceId}/recording": false,
-  "/v1/media/{id}/url": false,
+  "/v1/media/{id}/url": true,
+  "/v1/cohorts/{cohortId}/spaces/{spaceId}/call/attachments": true,
   "/v1/notices/{id}/comments": false,
   "/v1/notifications": false,
   "/v1/notifications/read-all": false,
@@ -78,13 +83,13 @@ const PUBLISHED_ROUTES = {
   "/v1/cohorts/{cohortId}/desks": false,
   "/v1/cohorts/{cohortId}/desks/{key}/claim": false,
   "/v1/cohorts/{cohortId}/desks/{key}/release": false,
-  "/v1/cohorts/{cohortId}/spaces/{spaceId}/links": false,
+  "/v1/cohorts/{cohortId}/spaces/{spaceId}/links": true,
   "/v1/notices": false,
   "/v1/notices/{id}": false,
   "/v1/notices/{id}/pin": false,
   "/v1/room-links/{code}": false,
-  "/v1/room-links/{code}/enter": false,
-  "/v1/spaces": false,
+  "/v1/room-links/{code}/enter": true,
+  "/v1/spaces": true,
   "/v1/users/me/analytics-consent": false,
   // LiveKit calls campus-api directly; no browser sends it.
   "/v1/calls/webhook": false,
