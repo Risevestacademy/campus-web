@@ -16,7 +16,10 @@ import type { CalendarRead } from "../services/calendar-api.adapter";
 import { resetCalendarView } from "../store/calendar-view-store";
 import { CalendarPage } from "./calendar-page";
 
-process.env.TZ = "Europe/London";
+// Before the imports run: the label formatters keep the zone they are made in.
+vi.hoisted(() => {
+  process.env.TZ = "Europe/London";
+});
 
 const adapter = vi.hoisted(() => ({ readCalendarEvents: vi.fn() }));
 
