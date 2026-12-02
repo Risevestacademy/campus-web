@@ -33,6 +33,12 @@ type OverviewCohort = {
 
 type CampusShellProps = Readonly<{
   administrationPanel?: ReactNode;
+  CalendarPanel?: ComponentType<{
+    administrator: boolean;
+    cohortId: string;
+    collapseButton: ReactNode;
+    role?: components["schemas"]["CohortRole"];
+  }>;
   FeedbackPopup?: FeedbackPopupComponent;
   LogOutAction?: LogOutActionComponent;
   OwnProfileAction?: OwnProfileActionComponent;
@@ -44,6 +50,7 @@ type CampusShellProps = Readonly<{
   children: ReactNode;
   cohort?: OverviewCohort;
   cohortId: string;
+  initialPanel?: SidebarPanelId;
   initialSidebarMode?: SidebarMode;
   viewer?: CampusViewer;
 }>;
@@ -65,6 +72,7 @@ const comingSoonPanels = Object.fromEntries(
 ) as Record<Exclude<SidebarPanelId, "map">, ReactNode>;
 
 export function CampusShell({
+  CalendarPanel,
   LogOutAction,
   OwnProfileAction,
   administrationPanel,
@@ -73,6 +81,7 @@ export function CampusShell({
   children,
   cohort,
   cohortId,
+  initialPanel,
   initialSidebarMode,
   viewer,
 }: CampusShellProps) {
@@ -98,14 +107,26 @@ export function CampusShell({
               }
               cohortId={cohortId}
               hasAdministration={administrationPanel !== undefined}
+              initialPanel={initialPanel}
               initialSidebarMode={initialSidebarMode}
               LogOutAction={LogOutAction}
             />
             <CampusSidebar
               administrationPanel={administrationPanel}
               initialMode={initialSidebarMode}
+              initialPanel={initialPanel}
               panels={{
                 ...comingSoonPanels,
+                ...(CalendarPanel && {
+                  calendar: (
+                    <CalendarPanel
+                      administrator={administrationPanel !== undefined}
+                      cohortId={cohortId}
+                      collapseButton={collapseButton}
+                      role={cohort?.role}
+                    />
+                  ),
+                }),
                 map: (
                   <OverviewPanel
                     cohort={cohort}

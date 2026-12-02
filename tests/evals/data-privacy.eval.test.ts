@@ -45,6 +45,16 @@ import {
 import { parseRoster } from "@/features/admin/people/schemas/roster.schema";
 import { parseReturnTo } from "@/features/auth/schemas/return-to";
 import { parseSessionBody } from "@/features/auth/schemas/session.schema";
+import { parseCalendarEvents } from "@/features/calendar/schemas/calendar-events.schema";
+import { parseRoomEntry } from "@/features/calendar/schemas/room-entry.schema";
+import {
+  parseCreatedRoomLink,
+  parseLinkableSpacePage,
+} from "@/features/calendar/schemas/room-link.schema";
+import {
+  parseAttachedFile,
+  parseFileLink,
+} from "@/features/campus/schemas/chat-attachment.schema";
 import { checkConnection } from "@/features/campus/services/connection-check/check-connection";
 import {
   type ConnectionCheckAccess,
@@ -250,6 +260,43 @@ const PENDING_INVITE_ALLOW_LIST = [
   "user.lastName",
 ];
 
+const CALENDAR_BUSY_ALLOW_LIST = [
+  "connected",
+  "events[].allDay",
+  "events[].end",
+  "events[].id",
+  "events[].kind",
+  "events[].response",
+  "events[].start",
+  "events[].status",
+  "truncated",
+];
+const CALENDAR_CAMPUS_ALLOW_LIST = [
+  "connected",
+  "events[].allDay",
+  "events[].end",
+  "events[].googleUrl",
+  "events[].id",
+  "events[].kind",
+  "events[].location",
+  "events[].response",
+  "events[].room.code",
+  "events[].room.spaceName",
+  "events[].start",
+  "events[].status",
+  "events[].title",
+  "truncated",
+];
+
+const ROOM_LINK_ALLOW_LIST = ["code", "spaceName", "title", "url"];
+const ROOM_ENTRY_ALLOW_LIST = ["cohortId", "spaceKey"];
+const LINKABLE_SPACES_ALLOW_LIST = [
+  "page",
+  "spaces[].id",
+  "spaces[].name",
+  "totalPages",
+];
+
 const ANALYTICS_ALLOW_LIST: Record<string, string[]> = {
   "auth.login_failed": ["auth_method", "error_code"],
   "auth.login_submitted": ["auth_method", "entry_source", "platform"],
@@ -335,6 +382,7 @@ const WORLD_FRAME_ALLOW_LIST: Record<ServerMessage["type"], string[]> = {
   call: [
     "call.audibleRadius",
     "call.hearing",
+    "call.room",
     "call.token",
     "call.url",
     "type",
@@ -703,6 +751,39 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       expect(keyPaths(card)).toEqual(PERSON_CARD_ALLOW_LIST);
     });
 
+    it("keeps only what a chat line carries of a file campus-api tied to the call, never its link", () => {
+      const file = parseAttachedFile({
+        id: "9a0b8f10-1b64-4a3e-bf1a-2f5a58a0f4de",
+        fileName: "onboarding-flow.pdf",
+        contentType: "application/pdf",
+        sizeBytes: 1_234_567,
+        url: "https://storage.example.test/signed?token=secret",
+        urlExpiresAt: "2026-11-17T15:15:00.000Z",
+        ...UNEXPECTED,
+      });
+
+      expect(keyPaths(file)).toEqual([
+        "contentType",
+        "fileName",
+        "mediaId",
+        "sizeBytes",
+      ]);
+    });
+
+    it("keeps only the address of a fresh file link, and only over https", () => {
+      const body = {
+        id: "9a0b8f10-1b64-4a3e-bf1a-2f5a58a0f4de",
+        fileName: "onboarding-flow.pdf",
+        url: "https://storage.example.test/signed?token=secret",
+        ...UNEXPECTED,
+      };
+
+      expect(parseFileLink(body)).toBe(body.url);
+      expect(
+        parseFileLink({ ...body, url: "http://storage.example.test/x" }),
+      ).toBeUndefined();
+    });
+
     it("keeps only the own-profile fields the account menu and editor read, never consent or the system role", () => {
       const profile = parseOwnProfile({
         id: "u-1",
@@ -991,6 +1072,171 @@ describe("Data privacy eval (threshold: every case holds)", () => {
     });
   });
 
+  describe("a member's calendar never reaches a screen beyond what it shows", () => {
+    const room = {
+      code: "k3F9xQ2pLm",
+      cohortId: "c-1",
+      spaceId: "s-1",
+      spaceKey: "pod-a",
+      spaceName: "Pod A",
+      title: "Design review",
+    };
+    const rawEvent = (overrides: Record<string, unknown> = {}) => ({
+      id: "e-1",
+      title: "Private dentist appointment",
+      start: "2026-09-30T14:00:00+01:00",
+      end: "2026-09-30T15:00:00+01:00",
+      allDay: false,
+      status: "confirmed",
+      response: "accepted",
+      location: "12 Hospital Road",
+      meetingUrl: "https://meet.google.com/abc-defg-hij",
+      url: "https://www.google.com/calendar/event?eid=abc",
+      room: null,
+      ...UNEXPECTED,
+      ...overrides,
+    });
+    const answer = (events: unknown[]) => ({
+      connected: true,
+      truncated: false,
+      events,
+      ...UNEXPECTED,
+    });
+
+    it("keeps only the times of an event with no room", () => {
+      const parsed = parseCalendarEvents(answer([rawEvent()]), "c-1");
+
+      expect(keyPaths(parsed)).toEqual(CALENDAR_BUSY_ALLOW_LIST);
+      expect(JSON.stringify(parsed)).not.toMatch(
+        /dentist|Hospital|meet\.google|calendar\/event/,
+      );
+    });
+
+    it("keeps only the times of an event whose room is in another cohort", () => {
+      const parsed = parseCalendarEvents(
+        answer([rawEvent({ room: { ...room, cohortId: "c-2" } })]),
+        "c-1",
+      );
+
+      expect(keyPaths(parsed)).toEqual(CALENDAR_BUSY_ALLOW_LIST);
+      expect(JSON.stringify(parsed)).not.toMatch(/dentist|Hospital|Pod A|k3F9/);
+    });
+
+    it("keeps only the fields shown for an event in this cohort's room, and never the meeting link", () => {
+      const parsed = parseCalendarEvents(
+        answer([rawEvent({ room: { ...room, ...UNEXPECTED } })]),
+        "c-1",
+      );
+
+      expect(keyPaths(parsed)).toEqual(CALENDAR_CAMPUS_ALLOW_LIST);
+      expect(JSON.stringify(parsed)).not.toMatch(/meet\.google|spaceId|pod-a/);
+    });
+
+    it("keeps Google's own event address", () => {
+      const url = "https://www.google.com/calendar/event?eid=abc";
+      const parsed = parseCalendarEvents(
+        answer([rawEvent({ room, url })]),
+        "c-1",
+      );
+
+      expect(JSON.stringify(parsed)).toContain(url);
+    });
+
+    it("still shows an event with a very long title and place as Busy, and keeps neither", () => {
+      const parsed = parseCalendarEvents(
+        answer([
+          rawEvent({ title: "T".repeat(301), location: "L".repeat(301) }),
+        ]),
+        "c-1",
+      );
+
+      expect(parsed?.events).toHaveLength(1);
+      expect(keyPaths(parsed)).toEqual(CALENDAR_BUSY_ALLOW_LIST);
+      expect(JSON.stringify(parsed)).not.toMatch(/TTTT|LLLL/);
+    });
+
+    it.each([
+      "http://www.google.com/calendar/event?eid=abc",
+      "https://evil.example/calendar/event",
+      "javascript:alert(1)",
+      "https://evilgoogle.com/calendar/event",
+      "https://www.google.com.evil.example/calendar/event",
+      "https://www.google.com@evil.example/calendar/event",
+      "https://sites.google.com/view/x",
+      "https://www.google.com/url?q=https://evil.example",
+    ])("never keeps %s as a link to follow", (url) => {
+      const parsed = parseCalendarEvents(
+        answer([rawEvent({ room, url })]),
+        "c-1",
+      );
+
+      expect(JSON.stringify(parsed)).not.toContain(url);
+    });
+  });
+
+  describe("a room link and the spaces offered for one carry only what the dialog shows", () => {
+    it("keeps only the words to paste, never who the link is for or its runs", () => {
+      const link = parseCreatedRoomLink({
+        audience: "mentorship-group",
+        code: "k3F9xQ2pLm",
+        url: "https://campus.example/join/k3F9xQ2pLm",
+        title: "Design review",
+        cohortId: "c-1",
+        spaceId: "s-1",
+        spaceKey: "pod-a",
+        spaceName: "Pod A",
+        cohortTrackId: null,
+        mentorshipGroupId: "g-1",
+        startsAt: "2026-11-05T10:00:00.000Z",
+        ...UNEXPECTED,
+      });
+
+      expect(keyPaths(link)).toEqual(ROOM_LINK_ALLOW_LIST);
+    });
+
+    it("keeps only the cohort and space of a room link entered, and nothing it is sent beside", () => {
+      const entry = parseRoomEntry({
+        cohortId: "c-1",
+        spaceKey: "pod-a",
+        code: "k3F9xQ2pLm",
+        title: "Design review",
+        spaceName: "Pod A",
+        startsAt: "2026-09-30T09:00:00.000Z",
+        admitted: true,
+        ...UNEXPECTED,
+      });
+
+      expect(keyPaths(entry)).toEqual(ROOM_ENTRY_ALLOW_LIST);
+      expect(JSON.stringify(entry)).not.toMatch(
+        /Design review|Pod A|admitted|k3F9|startsAt|phone|internalNote/,
+      );
+    });
+
+    it("keeps only the id and name of a space, and drops one that takes no link", () => {
+      const page = parseLinkableSpacePage({
+        items: [
+          {
+            id: "s-1",
+            mapId: "m-1",
+            kind: "classroom",
+            access: "designated",
+            key: "pod-a",
+            name: "Pod A",
+            isMapDefault: false,
+            capacity: 25,
+            ...UNEXPECTED,
+          },
+          { id: "s-2", name: "Corridors", kind: "open", isMapDefault: true },
+          { id: "s-3", name: "Not set up", kind: null, isMapDefault: false },
+        ],
+        meta: { page: 1, perPage: 100, total: 3, totalPages: 1 },
+      });
+
+      expect(keyPaths(page)).toEqual(LINKABLE_SPACES_ALLOW_LIST);
+      expect(page?.spaces).toEqual([{ id: "s-1", name: "Pod A" }]);
+    });
+  });
+
   describe("world frames reach the client through an allow-list", () => {
     function parsedMessage(text: string): ServerMessage | undefined {
       const result = parseServerMessage(text);
@@ -1054,7 +1300,7 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       );
     });
 
-    it("keeps only the call grant fields proximity audio reads", () => {
+    it("keeps only the call grant fields proximity audio and the space id read", () => {
       const call = parsedMessage(
         JSON.stringify({
           ...serverFrames.call,
@@ -1066,11 +1312,8 @@ describe("Data privacy eval (threshold: every case holds)", () => {
         }),
       );
 
-      const {
-        room: _room,
-        subscribeRadius: _subscribeRadius,
-        ...expectedCall
-      } = serverFrames.call.call!;
+      const { subscribeRadius: _subscribeRadius, ...expectedCall } =
+        serverFrames.call.call!;
       expect(call).toEqual({
         type: "call",
         call: { ...expectedCall, token: TOKEN },
