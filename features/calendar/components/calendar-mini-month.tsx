@@ -18,6 +18,7 @@ import {
   daysOf,
   isSameDay,
   rangeOf,
+  stepAnchor,
 } from "../services/calendar-window";
 
 // A small month beside the grid. Pressing a day moves the grid to it, and the
@@ -42,7 +43,9 @@ export function CalendarMiniMonth({
   const days = daysOf(rangeOf("month", month));
 
   function turn(direction: 1 | -1) {
-    setTurned({ anchor, month: navigation.turnMonth(month, direction) });
+    const next = stepAnchor("month", month, direction);
+    navigation.turnMonth(next);
+    setTurned({ anchor, month: next });
   }
   // The month grid also shows days of the months either side. Only the month's
   // own days are tinted.

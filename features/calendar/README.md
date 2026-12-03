@@ -160,6 +160,28 @@ shown to students or guests.
   was slow comes back without a reload.
 - **Disconnecting asks once.** The plug button opens a short note on what it does,
   and its button is the confirmation.
+- **The place is in the address, and the hook reads it.** `docs/architectural-plan.md`
+  puts navigation state in the URL and has a page parse its params once
+  (Validation rule 8). The calendar's day and view
+  (`?view=month&date=2026-10-01`) differ from that in three ways, because the
+  panel sits in the campus layout, which receives no `searchParams`, and a
+  `replaceState` change can only be read on the client:
+  - `useCalendarNavigation` parses the address, with the Zod schema in
+    `parseCalendarLocation`. It runs from both the page and the panel, so
+    neither parses URL text and nothing below the hook does.
+  - A change on the calendar page uses `window.history.replaceState`, so Back
+    and Forward do not step through calendar moves. A `router.replace` would
+    ask the server for the page on every arrow press. From another page,
+    choosing a day uses `router.push` to the calendar.
+  - The two filters (campus, busy) stay in memory in
+    `store/calendar-filters-store.ts`. They are a view over the events already
+    fetched, not a place a link should open on.
+- **What that means for a link.** A reload or a shared link opens the same day
+  and view, and a wrong value opens this week, never an error. A day that is
+  today is left out of the address, so a tab left open overnight keeps following
+  the day it is. If the panel moves somewhere that receives `searchParams`, the
+  hook can give way to the plan's rule: parse at the page and pass the place
+  down.
 
 ## Modules
 

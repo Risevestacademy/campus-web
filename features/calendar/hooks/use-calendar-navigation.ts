@@ -24,8 +24,9 @@ export type CalendarNavigation = Readonly<{
   showDay: (day: Date) => void;
   openDay: (day: Date) => void;
   showToday: () => void;
-  // Moves the grid a month on the calendar page, and returns the month to show.
-  turnMonth: (month: Date, direction: 1 | -1) => Date;
+  // Moves the grid to a month on the calendar page. Elsewhere there is no grid,
+  // so it does nothing.
+  turnMonth: (month: Date) => void;
   step: (direction: 1 | -1, now: Date) => void;
 }>;
 
@@ -60,10 +61,8 @@ export function useCalendarNavigation(cohortId: string): CalendarNavigation {
     showDay: (day) => go({ ...location, anchor: startOfDay(day) }),
     openDay: (day) => go({ view: "day", anchor: startOfDay(day) }),
     showToday: () => go({ ...location, anchor: null }),
-    turnMonth: (month, direction) => {
-      const next = stepAnchor("month", month, direction);
-      if (onCalendarPage) go({ ...location, anchor: startOfDay(next) });
-      return next;
+    turnMonth: (month) => {
+      if (onCalendarPage) go({ ...location, anchor: startOfDay(month) });
     },
     step: (direction, now) =>
       go({
