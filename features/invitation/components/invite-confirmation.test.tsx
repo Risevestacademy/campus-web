@@ -96,6 +96,25 @@ function goToCampus() {
   fireEvent.click(screen.getByRole("button", { name: "Go to Campus" }));
 }
 
+async function openDeclineDialog() {
+  await renderConfirmation();
+  fireEvent.click(screen.getByRole("button", { name: "Decline invitation" }));
+  return screen.findByRole("dialog");
+}
+
+function declineConfirmIn(dialog: HTMLElement) {
+  return within(dialog).getByRole("button", { name: "Decline invitation" });
+}
+
+async function goToCampusButton() {
+  await renderConfirmation();
+  return screen.getByRole("button", { name: "Go to Campus" });
+}
+
+async function declineConfirmButton() {
+  return declineConfirmIn(await openDeclineDialog());
+}
+
 function details() {
   return screen
     .getAllByRole("term")
@@ -245,20 +264,6 @@ describe("InviteConfirmation: accepting", () => {
     ).toBeDisabled();
   });
 
-  it("accepts once however many times Go to Campus is pressed", async () => {
-    decisionReplies(json(acceptedDecision("c-1")));
-    await renderConfirmation();
-    const button = screen.getByRole("button", { name: "Go to Campus" });
-
-    fireEvent.click(button);
-    fireEvent.click(button);
-
-    await waitFor(() => {
-      expect(sideEffects).toContain("replace document /campus/c-1");
-    });
-    expect(decisionPosts()).toHaveLength(1);
-  });
-
   it.each([
     ["a server error", failure(503, "INTERNAL_ERROR")],
     ["a network failure", () => HttpResponse.error()],
@@ -289,16 +294,8 @@ describe("InviteConfirmation: declining", () => {
     pendingInviteReplies(json(pendingInvite()));
   });
 
-  async function openDeclineDialog() {
-    await renderConfirmation();
-    fireEvent.click(screen.getByRole("button", { name: "Decline invitation" }));
-    return screen.findByRole("dialog");
-  }
-
   function confirmDecline(dialog: HTMLElement) {
-    fireEvent.click(
-      within(dialog).getByRole("button", { name: "Decline invitation" }),
-    );
+    fireEvent.click(declineConfirmIn(dialog));
   }
 
   it("declines the invite on screen once confirmed, records it, then signs the visitor out with a message", async () => {
@@ -363,7 +360,7 @@ describe("InviteConfirmation: declining", () => {
     ).toBeDisabled();
   });
 
-  it("keeps every answer disabled after declining, so a second click sends nothing", async () => {
+  it("keeps every answer disabled after declining", async () => {
     decisionReplies(json(declinedDecision()));
     const dialog = await openDeclineDialog();
 
@@ -371,32 +368,13 @@ describe("InviteConfirmation: declining", () => {
     await waitFor(() => {
       expect(sideEffects).toContain(DECLINED_SIGN_IN);
     });
-    const declining = within(dialog).getByRole("button", {
-      name: "Declining…",
-    });
-    fireEvent.click(declining);
 
-    expect(declining).toBeDisabled();
+    expect(
+      within(dialog).getByRole("button", { name: "Declining…" }),
+    ).toBeDisabled();
     expect(
       screen.getByRole("button", { name: "Go to Campus", hidden: true }),
     ).toBeDisabled();
-    expect(decisionPosts()).toHaveLength(1);
-  });
-
-  it("declines once however many times the confirm is pressed", async () => {
-    decisionReplies(json(declinedDecision()));
-    const dialog = await openDeclineDialog();
-    const confirm = within(dialog).getByRole("button", {
-      name: "Decline invitation",
-    });
-
-    fireEvent.click(confirm);
-    fireEvent.click(confirm);
-
-    await waitFor(() => {
-      expect(sideEffects).toContain(DECLINED_SIGN_IN);
-    });
-    expect(decisionPosts()).toHaveLength(1);
   });
 
   it.each([
@@ -420,6 +398,41 @@ describe("InviteConfirmation: declining", () => {
         expect(sideEffects).toContain(DECLINED_SIGN_IN);
       });
       expect(decisionPosts()).toHaveLength(2);
+    },
+  );
+});
+
+describe("InviteConfirmation: pressing an answer twice", () => {
+  beforeEach(() => {
+    pendingInviteReplies(json(pendingInvite()));
+  });
+
+  it.each([
+    [
+      "Go to Campus",
+      acceptedDecision("c-1"),
+      goToCampusButton,
+      "replace document /campus/c-1",
+    ],
+    [
+      "the decline confirm",
+      declinedDecision(),
+      declineConfirmButton,
+      DECLINED_SIGN_IN,
+    ],
+  ])(
+    "answers once however many times %s is pressed",
+    async (_, decision, findAnswer, landing) => {
+      decisionReplies(json(decision));
+      const answer = await findAnswer();
+
+      fireEvent.click(answer);
+      fireEvent.click(answer);
+
+      await waitFor(() => {
+        expect(sideEffects).toContain(landing);
+      });
+      expect(decisionPosts()).toHaveLength(1);
     },
   );
 });

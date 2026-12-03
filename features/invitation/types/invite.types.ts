@@ -42,18 +42,17 @@ export type InviteProblem =
 // Problems a screen explains. "signed-out" becomes a navigation to sign-in.
 export type ExplainedInviteProblem = Exclude<InviteProblem, "signed-out">;
 
+type InviteProblemOutcome = { kind: "problem"; problem: InviteProblem };
+
 export type InviteRead<Invite> =
-  | { kind: "loaded"; invite: Invite }
-  | { kind: "problem"; problem: InviteProblem };
+  { kind: "loaded"; invite: Invite } | InviteProblemOutcome;
 
 export type InviteDecision = Schemas["InviteDecision"];
 
 export type InviteAcceptance =
-  | { kind: "accepted"; destination: string }
-  | { kind: "problem"; problem: InviteProblem };
+  { kind: "accepted"; destination: string } | InviteProblemOutcome;
 
-export type InviteDeclining =
-  { kind: "declined" } | { kind: "problem"; problem: InviteProblem };
+export type InviteDeclining = { kind: "declined" } | InviteProblemOutcome;
 
 // What POST /v1/invites/flag takes. inviteId is always sent, as for the
 // decision, so a replacement is never flagged unseen.
@@ -61,5 +60,4 @@ export type InviteFlag = Required<
   Pick<Schemas["InviteFlagDto"], "message" | "inviteId">
 >;
 
-export type InviteFlagging =
-  { kind: "flagged" } | { kind: "problem"; problem: InviteProblem };
+export type InviteFlagging = { kind: "flagged" } | InviteProblemOutcome;

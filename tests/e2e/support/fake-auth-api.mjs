@@ -180,6 +180,15 @@ function replyToDecline(response, reply) {
 
 // A successful accept upgrades the session, as campus-api does: full-access
 // cookies, and from then on the session read answers with sessionAfterAccept.
+function replyToAccept(response, reply) {
+  if (sessionAfterAccept) sessionReply = sessionAfterAccept;
+  response.writeHead(200, {
+    "content-type": "application/json",
+    "set-cookie": FULL_ACCESS_COOKIES,
+  });
+  response.end(JSON.stringify(reply.body));
+}
+
 function replyToDecision(response, body) {
   const reply = decisionReplies.shift();
   if (!reply) {
@@ -190,17 +199,8 @@ function replyToDecision(response, body) {
     sendScripted(response, reply);
     return;
   }
-  if (JSON.parse(body).decision === "decline") {
-    replyToDecline(response, reply);
-    return;
-  }
-
-  if (sessionAfterAccept) sessionReply = sessionAfterAccept;
-  response.writeHead(200, {
-    "content-type": "application/json",
-    "set-cookie": FULL_ACCESS_COOKIES,
-  });
-  response.end(JSON.stringify(reply.body));
+  if (JSON.parse(body).decision === "decline") replyToDecline(response, reply);
+  else replyToAccept(response, reply);
 }
 
 // Each key present in the body replaces that part of the scenario, so tests

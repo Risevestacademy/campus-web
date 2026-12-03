@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { INVITE_DECLINED_ERROR } from "@/core/navigation";
+
 const authErrorCodeSchema = z.enum([
   "account_suspended",
   "denied",
@@ -8,7 +10,7 @@ const authErrorCodeSchema = z.enum([
   "incomplete_profile",
   "invalid_request",
   "invalid_state",
-  "invite_declined",
+  INVITE_DECLINED_ERROR,
   "invite_required",
   "missing_code",
   "rate_limited",
@@ -27,7 +29,7 @@ const AUTH_ERROR_MESSAGES: Readonly<Record<AuthErrorCode, string>> = {
   invalid_request: "The sign-in request was invalid. Please try again.",
   invalid_state:
     "Your sign-in attempt could not be verified. Please try again.",
-  invite_declined:
+  [INVITE_DECLINED_ERROR]:
     "You declined your invitation. If you change your mind, ask your Campus admin to send you a new one.",
   invite_required: "You need an invitation to access Campus.",
   missing_code: "Google did not return a sign-in code. Please try again.",

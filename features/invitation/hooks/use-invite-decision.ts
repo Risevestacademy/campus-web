@@ -18,7 +18,7 @@ import type {
 
 type InviteAnswer = InviteAcceptance | InviteDeclining;
 
-const DECIDE = { accept: acceptInvite, decline: declineInvite } as const;
+const SEND_ANSWER = { accept: acceptInvite, decline: declineInvite } as const;
 
 const UNAVAILABLE_TITLE: Readonly<Record<InviteDecision, string>> = {
   accept: "We couldn't accept your invitation",
@@ -77,7 +77,7 @@ export function useInviteDecision(inviteId: string) {
   // second answer to a settled invite is a 409, not a recovery.
   const mutation = useMutation({
     mutationFn: (answer: InviteDecision): Promise<InviteAnswer> =>
-      DECIDE[answer](browserApi, inviteId),
+      SEND_ANSWER[answer](browserApi, inviteId),
     retry: false,
     onSuccess: settle,
     onSettled: (outcome) => {
