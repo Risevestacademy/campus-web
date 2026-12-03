@@ -1,6 +1,10 @@
 import type { Route } from "next";
 
-import { campusJoinHref, SIGN_IN_PATH } from "@/core/navigation";
+import {
+  campusJoinHref,
+  campusPreJoinHref,
+  SIGN_IN_PATH,
+} from "@/core/navigation";
 
 import { normalizeReturnTo } from "../schemas/return-to";
 import type {
@@ -61,15 +65,34 @@ function usesCohortChooser(session: Session): boolean {
   );
 }
 
-function decideCampusIndex(session: Session): RouteAuthorizationDecision {
+// A member on the way back to a cohort they were in goes there, chooser or
+// not, as long as they may still enter it.
+function decideCampusIndex(
+  session: Session,
+  destination: ((cohortId: string) => string) | undefined,
+  returningTo: string | undefined,
+): RouteAuthorizationDecision {
+  if (
+    destination &&
+    returningTo &&
+    decideCohort(session, returningTo).kind === "allow"
+  ) {
+    return {
+      kind: "redirect",
+      href: campusPreJoinHref(returningTo, destination(returningTo)),
+    };
+  }
   if (usesCohortChooser(session)) return { kind: "allow", session };
 
   const [onlyMembership] = session.memberships;
   if (!onlyMembership) return { kind: "forbidden" };
 
+  const { cohortId } = onlyMembership;
   return {
     kind: "redirect",
-    href: campusJoinHref(onlyMembership.cohortId),
+    href: destination
+      ? campusPreJoinHref(cohortId, destination(cohortId))
+      : campusJoinHref(cohortId),
   };
 }
 
@@ -89,7 +112,11 @@ function decideFullAccess(
 ): RouteAuthorizationDecision {
   switch (request.kind) {
     case "campus-index":
-      return decideCampusIndex(session);
+      return decideCampusIndex(
+        session,
+        request.destination,
+        request.returningTo,
+      );
     case "cohort":
       return decideCohort(session, request.cohortId);
     // Which cohort a link is for is only known by entering it, and campus-api
