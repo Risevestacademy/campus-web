@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import {
   afterAll,
@@ -14,6 +20,7 @@ import { createApiClient } from "@/core/api/client";
 import { toast, Toaster } from "@/shared/ui/toast";
 import {
   acceptedDecision,
+  declinedDecision,
   inviteFlagged,
   pendingInvite,
 } from "@/tests/fixtures/invites";
@@ -45,6 +52,8 @@ const VALIDATE_URL = `${API_ORIGIN}/v1/invites/validate-user-invite`;
 const DECISION_URL = `${TEST_ORIGIN}/api/v1/invites/decision`;
 const FLAG_URL = `${TEST_ORIGIN}/api/v1/invites/flag`;
 const ACCEPT_FAILURE = "We couldn't accept your invitation";
+const DECLINE_FAILURE = "We couldn't decline your invitation";
+const DECLINED_SIGN_IN = "replace document /sign-in?error=invite_declined";
 const FLAG_FAILURE =
   "We couldn't send your message. Check your connection and try again.";
 
@@ -85,6 +94,25 @@ async function renderConfirmation() {
 
 function goToCampus() {
   fireEvent.click(screen.getByRole("button", { name: "Go to Campus" }));
+}
+
+async function openDeclineDialog() {
+  await renderConfirmation();
+  fireEvent.click(screen.getByRole("button", { name: "Decline invitation" }));
+  return screen.findByRole("dialog");
+}
+
+function declineConfirmIn(dialog: HTMLElement) {
+  return within(dialog).getByRole("button", { name: "Decline invitation" });
+}
+
+async function goToCampusButton() {
+  await renderConfirmation();
+  return screen.getByRole("button", { name: "Go to Campus" });
+}
+
+async function declineConfirmButton() {
+  return declineConfirmIn(await openDeclineDialog());
 }
 
 function details() {
@@ -257,6 +285,154 @@ describe("InviteConfirmation: accepting", () => {
         expect(sideEffects).toContain("replace document /campus/c-1");
       });
       expect(decisionPosts()).toHaveLength(2);
+    },
+  );
+});
+
+describe("InviteConfirmation: declining", () => {
+  beforeEach(() => {
+    pendingInviteReplies(json(pendingInvite()));
+  });
+
+  function confirmDecline(dialog: HTMLElement) {
+    fireEvent.click(declineConfirmIn(dialog));
+  }
+
+  it("declines the invite on screen once confirmed, records it, then signs the visitor out with a message", async () => {
+    const sent: unknown[] = [];
+    mockApi.server.use(
+      http.post(DECISION_URL, async ({ request }) => {
+        sent.push(await request.json());
+        return Response.json(declinedDecision());
+      }),
+    );
+
+    confirmDecline(await openDeclineDialog());
+
+    await waitFor(() => {
+      expect(sideEffects).toEqual([
+        "capture invitation.declined {}",
+        DECLINED_SIGN_IN,
+      ]);
+    });
+    expect(sent).toEqual([
+      { decision: "decline", inviteId: pendingInvite().id },
+    ]);
+  });
+
+  it("sends nothing when the visitor cancels", async () => {
+    const dialog = await openDeclineDialog();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(decisionPosts()).toEqual([]);
+  });
+
+  it("disables every answer while the decline is in flight, so accept and decline never both run", async () => {
+    decisionReplies(neverAnswers);
+    const dialog = await openDeclineDialog();
+
+    confirmDecline(dialog);
+
+    expect(
+      await within(dialog).findByRole("button", { name: "Declining…" }),
+    ).toBeDisabled();
+    expect(
+      within(dialog).getByRole("button", { name: "Cancel" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Go to Campus", hidden: true }),
+    ).toBeDisabled();
+  });
+
+  it("disables Decline while the accept is in flight", async () => {
+    decisionReplies(neverAnswers);
+    await renderConfirmation();
+
+    goToCampus();
+
+    await screen.findByRole("button", { name: "Joining Campus…" });
+    expect(
+      screen.getByRole("button", { name: "Decline invitation" }),
+    ).toBeDisabled();
+  });
+
+  it("keeps every answer disabled after declining", async () => {
+    decisionReplies(json(declinedDecision()));
+    const dialog = await openDeclineDialog();
+
+    confirmDecline(dialog);
+    await waitFor(() => {
+      expect(sideEffects).toContain(DECLINED_SIGN_IN);
+    });
+
+    expect(
+      within(dialog).getByRole("button", { name: "Declining…" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Go to Campus", hidden: true }),
+    ).toBeDisabled();
+  });
+
+  it.each([
+    ["a server error", failure(503, "INTERNAL_ERROR")],
+    ["a network failure", () => HttpResponse.error()],
+  ])(
+    "explains %s, keeps the visitor here, and lets them try again by hand",
+    async (_, reply) => {
+      decisionReplies(reply, json(declinedDecision()));
+      const dialog = await openDeclineDialog();
+
+      confirmDecline(dialog);
+
+      expect(await screen.findByText(DECLINE_FAILURE)).toBeInTheDocument();
+      expect(decisionPosts()).toHaveLength(1);
+      expect(sideEffects).toEqual([]);
+
+      confirmDecline(dialog);
+
+      await waitFor(() => {
+        expect(sideEffects).toContain(DECLINED_SIGN_IN);
+      });
+      expect(decisionPosts()).toHaveLength(2);
+    },
+  );
+});
+
+describe("InviteConfirmation: pressing an answer twice", () => {
+  beforeEach(() => {
+    pendingInviteReplies(json(pendingInvite()));
+  });
+
+  it.each([
+    [
+      "Go to Campus",
+      acceptedDecision("c-1"),
+      goToCampusButton,
+      "replace document /campus/c-1",
+    ],
+    [
+      "the decline confirm",
+      declinedDecision(),
+      declineConfirmButton,
+      DECLINED_SIGN_IN,
+    ],
+  ])(
+    "answers once however many times %s is pressed",
+    async (_, decision, findAnswer, landing) => {
+      decisionReplies(json(decision));
+      const answer = await findAnswer();
+
+      fireEvent.click(answer);
+      fireEvent.click(answer);
+
+      await waitFor(() => {
+        expect(sideEffects).toContain(landing);
+      });
+      expect(decisionPosts()).toHaveLength(1);
     },
   );
 });

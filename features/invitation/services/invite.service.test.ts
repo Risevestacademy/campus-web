@@ -6,6 +6,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { createApiClient } from "@/core/api/client";
 import {
   acceptedDecision,
+  declinedDecision,
   inviteFlagged,
   invitePreview,
   pendingInvite,
@@ -14,6 +15,7 @@ import type { Reply } from "@/tests/fixtures/mock-api";
 
 import {
   acceptInvite,
+  declineInvite,
   flagInvite,
   previewInvite,
   readPendingInvite,
@@ -205,6 +207,26 @@ describe("acceptInvite", () => {
     );
 
     await expect(acceptInvite(api, INVITE_ID)).resolves.toEqual({
+      kind: "problem",
+      problem: "unavailable",
+    });
+  });
+});
+
+describe("declineInvite", () => {
+  it("declines the invite the visitor saw, by id", async () => {
+    const sent = capturingBody(DECISION_URL, declinedDecision());
+
+    await expect(declineInvite(api, INVITE_ID)).resolves.toEqual({
+      kind: "declined",
+    });
+    expect(sent).toEqual([{ decision: "decline", inviteId: INVITE_ID }]);
+  });
+
+  it("does not treat an accept answer as a decline", async () => {
+    mockApi.server.use(http.post(DECISION_URL, json(acceptedDecision("c-1"))));
+
+    await expect(declineInvite(api, INVITE_ID)).resolves.toEqual({
       kind: "problem",
       problem: "unavailable",
     });
