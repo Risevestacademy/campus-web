@@ -114,6 +114,49 @@ test("a member who has not connected is offered Google Calendar, promising only 
   ).toHaveAttribute("href", "/api/v1/calendar/connect");
 });
 
+test("in dark mode the connect screens are the shell's blue, not grey, and their contents are centred", async ({
+  fakeApi,
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("campus-theme", "dark"));
+  await fakeApi.scriptRoutes({ [EVENTS]: notConnected });
+  await openCalendar(page);
+
+  const note = page.getByText(
+    "Classes and meetings show up here once you connect.",
+  );
+  const panelCard = note.locator("..");
+  const connectCard = page
+    .getByText(/Campus only reads your calendar/)
+    .locator("..");
+  // The shell's hover blue, as Quick transport uses it. Read from the token, so
+  // the test follows a change of the token and fails only if the card stops
+  // using it.
+  const shellBlue = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.style.backgroundColor = "var(--color-shell-hover)";
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return colour;
+  });
+  expect(shellBlue).not.toBe("rgba(0, 0, 0, 0)");
+  await expect(panelCard).toHaveCSS("background-color", shellBlue);
+  await expect(connectCard).toHaveCSS("background-color", shellBlue);
+
+  // Equal room either side of everything in the panel's card.
+  const card = (await panelCard.boundingBox())!;
+  for (const target of [
+    note,
+    panelCard.getByRole("link", { name: "Connect Google Calendar" }),
+  ]) {
+    const box = (await target.boundingBox())!;
+    const left = box.x - card.x;
+    const right = card.x + card.width - (box.x + box.width);
+    expect(Math.abs(left - right)).toBeLessThanOrEqual(2);
+  }
+});
+
 test("a connected member sees their week, with Busy for what has no room of this cohort", async ({
   fakeApi,
   page,
