@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { CalendarView } from "../services/calendar-window";
+import { CALENDAR_VIEWS, type CalendarView } from "../services/calendar-window";
 
 export const CALENDAR_VIEW_PARAMETER = "view";
 export const CALENDAR_DATE_PARAMETER = "date";
@@ -15,7 +15,12 @@ export type CalendarLocation = Readonly<{
 
 export const DEFAULT_CALENDAR_VIEW: CalendarView = "week";
 
-const viewSchema = z.enum(["day", "week", "month"]);
+export const DEFAULT_CALENDAR_LOCATION: CalendarLocation = {
+  view: DEFAULT_CALENDAR_VIEW,
+  anchor: null,
+};
+
+const viewSchema = z.enum(CALENDAR_VIEWS);
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 const FIRST_YEAR = 2000;
@@ -42,14 +47,7 @@ export function parseCalendarLocation(params: {
 }): CalendarLocation {
   const view = viewSchema.safeParse(params.get(CALENDAR_VIEW_PARAMETER));
   return {
-    view: view.success ? view.data : DEFAULT_CALENDAR_VIEW,
+    view: view.success ? view.data : DEFAULT_CALENDAR_LOCATION.view,
     anchor: parseDay(params.get(CALENDAR_DATE_PARAMETER)),
   };
-}
-
-// The day as the address spells it, in the member's own zone.
-export function formatCalendarDate(day: Date): string {
-  const month = String(day.getMonth() + 1).padStart(2, "0");
-  const date = String(day.getDate()).padStart(2, "0");
-  return `${day.getFullYear()}-${month}-${date}`;
 }

@@ -5,7 +5,7 @@ import { calendarHref } from "@/core/navigation";
 
 import {
   type CalendarLocation,
-  DEFAULT_CALENDAR_VIEW,
+  DEFAULT_CALENDAR_LOCATION,
   parseCalendarLocation,
 } from "../schemas/calendar-location.schema";
 import { anchorOf, searchFor } from "../services/calendar-location";
@@ -14,11 +14,6 @@ import {
   startOfDay,
   stepAnchor,
 } from "../services/calendar-window";
-
-const HERE_BY_DEFAULT: CalendarLocation = {
-  view: DEFAULT_CALENDAR_VIEW,
-  anchor: null,
-};
 
 export type CalendarNavigation = Readonly<{
   // Whether the member is on the calendar page, where the address is the
@@ -29,6 +24,8 @@ export type CalendarNavigation = Readonly<{
   showDay: (day: Date) => void;
   openDay: (day: Date) => void;
   showToday: () => void;
+  // Moves the grid a month on the calendar page, and returns the month to show.
+  turnMonth: (month: Date, direction: 1 | -1) => Date;
   step: (direction: 1 | -1, now: Date) => void;
 }>;
 
@@ -43,14 +40,13 @@ export function useCalendarNavigation(cohortId: string): CalendarNavigation {
   const router = useRouter();
   const page = calendarHref(cohortId);
   const onCalendarPage = pathname === page;
-  const current = params ?? new URLSearchParams();
   const location = onCalendarPage
-    ? parseCalendarLocation(current)
-    : HERE_BY_DEFAULT;
+    ? parseCalendarLocation(params)
+    : DEFAULT_CALENDAR_LOCATION;
 
   function go(next: CalendarLocation) {
     if (onCalendarPage) {
-      const search = searchFor(next, new URLSearchParams(current));
+      const search = searchFor(next, new URLSearchParams(params));
       window.history.replaceState(null, "", `${page}${search}`);
     } else {
       router.push(`${page}${searchFor(next)}` as Route);
@@ -64,6 +60,11 @@ export function useCalendarNavigation(cohortId: string): CalendarNavigation {
     showDay: (day) => go({ ...location, anchor: startOfDay(day) }),
     openDay: (day) => go({ view: "day", anchor: startOfDay(day) }),
     showToday: () => go({ ...location, anchor: null }),
+    turnMonth: (month, direction) => {
+      const next = stepAnchor("month", month, direction);
+      if (onCalendarPage) go({ ...location, anchor: startOfDay(next) });
+      return next;
+    },
     step: (direction, now) =>
       go({
         ...location,

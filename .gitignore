@@ -48,3 +48,4 @@ next-env.d.ts
 # Others
 docs/*
 !docs/architectural-plan.md
+!docs/adr/

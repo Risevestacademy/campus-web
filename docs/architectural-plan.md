@@ -593,7 +593,8 @@ variables, and content published to Sanity.
 8. **One parse per page for params.** A page parses its search params once,
    at the page or the one feature component it renders (`parsePageNumber`, a
    page query schema), and passes typed values down. Nothing below that
-   parses URL text.
+   parses URL text. The calendar's place is the one exception, read in
+   `useCalendarNavigation` (see `docs/adr/0001-calendar-place-in-the-address.md`).
 9. **Forms go through `parseForm`.** One schema returns typed data or field
    errors.
 10. **Storage is untrusted.** Read JSON from `localStorage` with

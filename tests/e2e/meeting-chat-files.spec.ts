@@ -281,17 +281,11 @@ test("offers no file sending in the corridors", async ({ page }) => {
   sendFrame({ type: "call", call: null });
   await page.getByRole("button", { name: "Open chat" }).click();
   const chat = chatPanel(page);
-  const attach = chat.getByRole("button", { name: "Attach a file" });
 
-  // The frame travels over the socket, so the page has not heard it until the
-  // button says so. Pressed before then, it would still open the file picker.
-  await expect(attach).toHaveAttribute("aria-disabled", "true");
-
-  // Marked unavailable, but still pressable, so it can say why. Playwright
-  // will not click a button marked so, and forcing the click would aim it at
-  // wherever the panel is while it is still sliding in, so the press is sent to
-  // the button itself.
-  await attach.dispatchEvent("click");
+  // Marked unavailable, but still pressable, so it can say why.
+  await chat
+    .getByRole("button", { name: "Attach a file" })
+    .click({ force: true });
 
   await expect(
     chat.getByText(

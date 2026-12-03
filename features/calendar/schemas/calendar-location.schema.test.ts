@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  formatCalendarDate,
-  parseCalendarLocation,
-} from "./calendar-location.schema";
+import { parseCalendarLocation } from "./calendar-location.schema";
 
 function parse(query: string) {
   return parseCalendarLocation(new URLSearchParams(query));
@@ -61,14 +58,5 @@ describe("parseCalendarLocation", () => {
   it("reads a leap day", () => {
     expect(parse("date=2028-02-29").anchor).toEqual(new Date(2028, 1, 29));
     expect(parse("date=2026-02-29").anchor).toBeNull();
-  });
-});
-
-describe("formatCalendarDate", () => {
-  it("spells a day as the address does, with its own zeros", () => {
-    expect(formatCalendarDate(new Date(2026, 0, 5))).toBe("2026-01-05");
-    expect(formatCalendarDate(new Date(2026, 11, 31, 23, 59))).toBe(
-      "2026-12-31",
-    );
   });
 });

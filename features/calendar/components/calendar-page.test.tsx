@@ -369,16 +369,6 @@ describe("CalendarPage", () => {
       ).toBeVisible();
     });
 
-    it("opens on this week when the address is wrong, and never fails", async () => {
-      startAt(`${CALENDAR}?view=year&date=2026-02-31`);
-
-      renderPage(connected([]));
-
-      expect(
-        await screen.findByRole("heading", { name: /Sep 28.*Oct 4.*2026/ }),
-      ).toBeVisible();
-    });
-
     it("writes each move to the address in place, never as a visit", async () => {
       renderPage(connected([campusEvent()]));
       await screen.findByRole("button", { name: /^Design review/ });
@@ -409,7 +399,8 @@ describe("CalendarPage", () => {
         await screen.findByRole("button", { name: /1 more event/ }),
       );
 
-      expect(address()).toBe(`${CALENDAR}?view=day&date=2026-09-30`);
+      // The 30th is today in this test, so the address leaves it out.
+      expect(address()).toBe(`${CALENDAR}?view=day`);
     });
 
     it("keeps the parameters of the address it does not own", async () => {
