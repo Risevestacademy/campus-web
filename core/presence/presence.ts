@@ -39,6 +39,9 @@ export interface Presence extends Social {
   nearby: readonly string[];
   hearing: PresenceHearing;
   meetingRoster: readonly string[];
+  // Your own walk, from World's `walking` until its `walkEnded`. World sends
+  // no `walkEnded` when the socket closes, so a close ends it here too.
+  walking: boolean;
   // A view opened for one encounter must not reopen by itself for the next.
   encounter: number;
   // When, by this device's clock, the member came into the space they stand
@@ -60,6 +63,7 @@ export const EMPTY_PRESENCE: Presence = {
   nearby: [],
   hearing: null,
   meetingRoster: [],
+  walking: false,
   encounter: 0,
   spaceEnteredAt: null,
   spaceId: null,
@@ -175,6 +179,16 @@ function withNearby(presence: Presence, userIds: readonly string[]): Presence {
   const nearby = inArrivalOrder(presence.nearby, userIds);
   if (sameIds(nearby, presence.nearby)) return presence;
   return { ...presence, nearby };
+}
+
+function withOwnStep(
+  presence: Presence,
+  player: Player,
+  walking: boolean,
+): Presence {
+  if (player.userId !== presence.selfId) return presence;
+  const moved = moveKnown(presence, [player]);
+  return walking === moved.walking ? moved : { ...moved, walking };
 }
 
 function withHearing(presence: Presence, hearing: PresenceHearing): Presence {
@@ -318,6 +332,7 @@ function applyFrame(presence: Presence, message: ServerMessage): Presence {
         ...rebuild(message.players, message.map),
         spaceNames: namesBySpaceKey(message.spaces),
         nearby: [],
+        walking: false,
         hearing: awaitingCall(presence.hearing),
         spaceId: null,
         ...socialOfSnapshot(message),
@@ -360,9 +375,11 @@ function applyFrame(presence: Presence, message: ServerMessage): Presence {
       };
     case "moved":
       return moveKnown(presence, message.players);
-    case "moveResult":
     case "walking":
+      return withOwnStep(presence, message.player, true);
     case "walkEnded":
+      return withOwnStep(presence, message.player, false);
+    case "moveResult":
     case "positionCorrected":
       return message.player.userId === presence.selfId
         ? moveKnown(presence, [message.player])
@@ -414,6 +431,7 @@ export function withoutRemoteParticipants(presence: Presence): Presence {
       selfId && participant ? new Map([[selfId, participant]]) : new Map(),
     positions: selfId && position ? new Map([[selfId, position]]) : new Map(),
     nearby: [],
+    walking: false,
     ...withoutSocketState(),
   });
 }

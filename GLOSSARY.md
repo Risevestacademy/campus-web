@@ -227,8 +227,9 @@ World gives each space a name.
 _Avoid_: Room (a Call's media room), zone, area
 
 **Walk**:
-World moving a member step by step to somebody they chose with Go to, stopping
-beside them. Walls and closed spaces hold, and any key press ends it.
+World moving a member step by step to somebody, a space or a tile they chose
+with Go to, stopping beside them or on it. Walls and closed spaces hold, and
+Stop or any key press ends it.
 _Avoid_: Teleport, follow, transport
 
 **Call**:
