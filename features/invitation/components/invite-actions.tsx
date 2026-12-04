@@ -4,8 +4,9 @@ import { useState } from "react";
 
 import { Button } from "@/shared/ui/button";
 
-import { useAcceptInvite } from "../hooks/use-accept-invite";
+import { useInviteDecision } from "../hooks/use-invite-decision";
 import type { ExplainedInviteProblem } from "../types/invite.types";
+import { DeclineInviteDialog } from "./decline-invite-dialog";
 import { FlagInviteDialog } from "./flag-invite-dialog";
 import { InviteProblemNotice } from "./invite-problem-notice";
 
@@ -16,7 +17,7 @@ export function InviteActions({
   inviteId: string;
   flagged: boolean;
 }) {
-  const { accept, isPending, problem } = useAcceptInvite(inviteId);
+  const { accept, decline, answering, problem } = useInviteDecision(inviteId);
   const [flagged, setFlagged] = useState(flaggedOnLoad);
   const [flagProblem, setFlagProblem] = useState<ExplainedInviteProblem>();
 
@@ -32,10 +33,11 @@ export function InviteActions({
           onFlagged={() => setFlagged(true)}
           onSettled={setFlagProblem}
         />
-        <Button size="lg" disabled={isPending} onClick={accept}>
-          {isPending ? "Joining Campus…" : "Go to Campus"}
+        <Button size="lg" disabled={answering !== undefined} onClick={accept}>
+          {answering === "accept" ? "Joining Campus…" : "Go to Campus"}
         </Button>
       </div>
+      <DeclineInviteDialog answering={answering} onDecline={decline} />
       {flagged ? (
         <p role="status" className="text-foreground-secondary max-w-124">
           Your Campus admin has your message. They can send you a corrected

@@ -46,10 +46,23 @@ const flaggedSchema = z.toZod<
   Simplify<Pick<components["schemas"]["InviteFlagResponseDto"], "flaggedAt">>
 >()(z.object({ flaggedAt: z.string().min(1) }));
 
-const acceptedSchema = z.object({
-  status: z.literal("accepted"),
-  membership: z.object({ cohortId: z.string().min(1) }).nullish(),
-});
+type InviteDecisionDto = components["schemas"]["InviteDecisionResponseDto"];
+
+const acceptedSchema = z.toZod<{
+  status: Extract<InviteDecisionDto["status"], "accepted">;
+  membership?: Simplify<
+    Pick<components["schemas"]["MembershipGrantedDto"], "cohortId">
+  > | null;
+}>()(
+  z.object({
+    status: z.literal("accepted"),
+    membership: z.object({ cohortId: z.string().min(1) }).nullish(),
+  }),
+);
+
+const declinedSchema = z.toZod<{
+  status: Extract<InviteDecisionDto["status"], "declined">;
+}>()(z.object({ status: z.literal("declined") }));
 
 export function parseInvitePreview(value: unknown): InvitePreview | undefined {
   return invitePreviewSchema.safeParse(value).data;
@@ -64,6 +77,11 @@ export function parseAcceptedCohort(value: unknown): string | null | undefined {
   const parsed = acceptedSchema.safeParse(value);
   if (!parsed.success) return undefined;
   return parsed.data.membership?.cohortId ?? null;
+}
+
+// Only that the invite closed is read.
+export function parseDeclined(value: unknown): "declined" | undefined {
+  return declinedSchema.safeParse(value).data?.status;
 }
 
 // When the flag was recorded; only its presence is read.
