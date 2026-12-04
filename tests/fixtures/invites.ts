@@ -103,6 +103,16 @@ export function acceptedDecision(
   };
 }
 
+export function declinedDecision(): Schemas["InviteDecisionResponseDto"] {
+  return {
+    inviteId: pendingInvite().id,
+    status: "declined",
+    decidedAt: "2026-10-03T12:00:00.000Z",
+    membership: null,
+    systemRole: null,
+  };
+}
+
 export function inviteFlagged(
   flaggedAt = "2026-10-03T12:00:00.000Z",
 ): InviteFlagResponseDto {
