@@ -8,6 +8,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RefreshSessionContext } from "@/core/session";
+import { startAt } from "@/tests/fixtures/navigation";
 import {
   ADA,
   applyFrame,
@@ -19,13 +20,14 @@ import {
 } from "@/tests/fixtures/nearby-presence";
 import { withQueryClient } from "@/tests/fixtures/query-client";
 
-import { resetCalendarView } from "../store/calendar-view-store";
+import { resetCalendarFilters } from "../store/calendar-filters-store";
 import { CalendarPanel } from "./calendar-panel";
 
 const adapter = vi.hoisted(() => ({
   disconnectCalendar: vi.fn(),
   readCalendarEvents: vi.fn(),
 }));
+let stopAddress: () => void;
 const links = vi.hoisted(() => ({
   createRoomLink: vi.fn(),
   readLinkableSpaces: vi.fn(),
@@ -35,6 +37,10 @@ const toasts = vi.hoisted(() => ({ add: vi.fn() }));
 vi.mock("../services/calendar-api.adapter", () => adapter);
 vi.mock("../services/room-link-api.adapter", () => links);
 vi.mock("@/shared/ui/toast", () => ({ toast: toasts }));
+vi.mock(
+  "next/navigation",
+  async () => (await import("@/tests/fixtures/navigation")).navigationModule,
+);
 
 type Role = "student" | "professor" | "mentor" | "guest";
 
@@ -67,7 +73,8 @@ const button = () => screen.findByRole("button", { name: "New room link" });
 
 beforeEach(() => {
   vi.clearAllMocks();
-  resetCalendarView();
+  resetCalendarFilters();
+  stopAddress = startAt("/campus/c-1/calendar");
   adapter.readCalendarEvents.mockResolvedValue({
     kind: "connected",
     events: [],
@@ -83,6 +90,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  stopAddress();
   clearPresence("c-1");
 });
 
