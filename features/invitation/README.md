@@ -2,7 +2,7 @@
 
 Owns what an invitee sees and does between opening the emailed Invite Link
 and entering Campus: the public Invite Preview, the signed-in confirmation,
-the accept, and flagging a mistake on the invite. `auth` decides who may reach each route; this feature decides
+the accept, the decline, and flagging a mistake on the invite. `auth` decides who may reach each route; this feature decides
 what renders there. Invitation administration will belong to `admin`.
 
 ## Interface
@@ -46,23 +46,24 @@ forwards the visitor's address, which campus-api rate-limits on.
 
 ## Modules
 
-| Module                                   | Owns                                                                                                                 | Seam          |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `services/invite.service.ts`             | preview, validate, decision, and flag calls; one outcome mapping                                                     | `ApiClient`   |
-| `services/invite-token-proxy.service.ts` | token-to-cookie redirect for the root proxy                                                                          | `NextRequest` |
-| `services/invite-token.service.ts`       | reads the token cookie for the page                                                                                  | `cookies()`   |
-| `schemas/invite.schema.ts`               | strips responses to the fields screens render                                                                        | none          |
-| `schemas/invite-token.schema.ts`         | token bounds, checked on the way in and on every read                                                                | none          |
-| `schemas/invite-flag.schema.ts`          | the flag message, trimmed and bounded as campus-api checks it                                                        | `FormData`    |
-| `types/invite.types.ts`                  | the rendered picks of the generated DTOs, and `InviteProblem`                                                        | none          |
-| `hooks/use-accept-invite.ts`             | the accept mutation, analytics, full-load navigation                                                                 | `browserApi`  |
-| `hooks/use-flag-invite.ts`               | the flag mutation and where each answer leads                                                                        | `browserApi`  |
-| `hooks/use-missing-invite-link-shown.ts` | counts each missing-link notice shown                                                                                | none          |
-| `components/`                            | offer, confirmation, actions, flag dialog, details, one notice per problem, Google sign-in link, missing-link notice | none          |
+| Module                                   | Owns                                                                                                                              | Seam          |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `services/invite.service.ts`             | preview, validate, decision, and flag calls; one outcome mapping                                                                  | `ApiClient`   |
+| `services/invite-token-proxy.service.ts` | token-to-cookie redirect for the root proxy                                                                                       | `NextRequest` |
+| `services/invite-token.service.ts`       | reads the token cookie for the page                                                                                               | `cookies()`   |
+| `schemas/invite.schema.ts`               | strips responses to the fields screens render                                                                                     | none          |
+| `schemas/invite-token.schema.ts`         | token bounds, checked on the way in and on every read                                                                             | none          |
+| `schemas/invite-flag.schema.ts`          | the flag message, trimmed and bounded as campus-api checks it                                                                     | `FormData`    |
+| `types/invite.types.ts`                  | the rendered picks of the generated DTOs, and `InviteProblem`                                                                     | none          |
+| `hooks/use-invite-decision.ts`           | the accept and decline mutation, analytics, full-load navigation                                                                  | `browserApi`  |
+| `hooks/use-flag-invite.ts`               | the flag mutation and where each answer leads                                                                                     | `browserApi`  |
+| `hooks/use-missing-invite-link-shown.ts` | counts each missing-link notice shown                                                                                             | none          |
+| `components/`                            | offer, confirmation, actions, flag and decline dialogs, details, one notice per problem, Google sign-in link, missing-link notice | none          |
 
 Reads run in Server Components and call the service directly: nothing
 refetches them, so a query layer would add only a loading state. The accept
-runs in the browser through `/api`, because only the proxy sets auth cookies;
+and decline run in the browser through `/api`, because only the proxy sets and
+clears auth cookies;
 the flag goes the same way, since the browser holds the session.
 
 ## Contributing
@@ -76,8 +77,9 @@ the flag goes the same way, since the browser holds the session.
 
 ### Rules
 
-- The accept never retries: a lost response is indistinguishable from a
-  second answer. The button stays disabled after success.
+- An answer (accept or decline) never retries: a lost response is
+  indistinguishable from a second answer. Both share one mutation, so only one
+  runs at a time, and every answer control stays disabled after success.
 - `already-accepted` links to Google, never `/sign-in` (sign-in would loop
   back to `/preview`).
 - The token never reaches client JavaScript or a rendered URL: the proxy moves
@@ -90,6 +92,11 @@ the flag goes the same way, since the browser holds the session.
   holds the invitee's email. Widen a schema in `invite.schema.ts` and in
   `tests/evals/data-privacy.eval.test.ts` together.
 - A successful accept captures `auth.verification_completed` once.
+- Decline asks to confirm first, captures `invitation.declined` once, then
+  full-loads `/sign-in?error=invite_declined` (`INVITE_DECLINED_PATH`). A
+  provisional session has just been cleared, so sign-in explains the decline;
+  a full-access member keeps their session and sign-in sends them on to
+  `/campus`.
 - "Flag an Issue" sends one note per invite, with the `inviteId` on screen,
   and never retries: campus-api emails the admin on the first, and a second is
   a 409. On the flag route a plain `CONFLICT` means already flagged, so it
@@ -103,7 +110,6 @@ the flag goes the same way, since the browser holds the session.
 
 ### Known gaps
 
-- Decline is not wired.
 - A flag reaches the admin by email only: the admin Invites page does not yet
   read `flaggedAt` or `flagMessage`, or filter with
   `GET /v1/invites?flagged=true`. To be covered in a future pass.
@@ -120,5 +126,5 @@ pnpm build && pnpm playwright test tests/e2e/invitation.spec.ts
 ```
 
 `eval:invitation` walks every backend answer on the preview, validate,
-decision, and flag routes and fails on a mismatched screen or a second accept
-or flag per click.
+decision, and flag routes and fails on a mismatched screen or a second accept,
+decline, or flag per click.

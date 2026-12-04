@@ -12,6 +12,7 @@ import { SIDEBAR_WIDTH } from "./campus-shell/sidebar-width";
 import { MeetingMediaControls } from "./meeting-media-controls";
 import { ScreenShareStatus } from "./screen-share-status";
 import { StatusDock } from "./status-dock";
+import { WalkStatus } from "./walk-status";
 
 // Centred over the sidebar, which starts at left-19, as far in from its sides
 // as bottom-3 is from the bottom.
@@ -31,6 +32,7 @@ export function PresenceDock({ cohortId, viewer }: PresenceDockProps) {
     >
       <BroadcastStatus cohortId={cohortId} />
       <ScreenShareStatus cohortId={cohortId} />
+      <WalkStatus cohortId={cohortId} />
       <Link
         href={campusHref(cohortId)}
         className="text-foreground-secondary hover:text-foreground flex w-fit items-center gap-1 px-1.5 text-xs"
