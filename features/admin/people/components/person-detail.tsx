@@ -5,40 +5,61 @@ import Link from "next/link";
 
 import { avatarToneOf, initialOf } from "@/shared/lib/avatar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
-import { Button, buttonVariants } from "@/shared/ui/button";
+import { buttonVariants } from "@/shared/ui/button";
 
 import { RoleBadge } from "../../role-badge";
 import { ROLE_LABELS } from "../../role-labels";
 import { firstNameOf, personName } from "../people-format";
 import { peopleHref } from "../people-href";
 import {
-  SAMPLE_HISTORY,
-  SAMPLE_ON_CAMPUS,
-  SAMPLE_STATS,
-  type SampleOutcome,
-} from "../person-detail-sample";
+  attendanceStats,
+  classMinutes,
+  minutesInClass,
+  recentRuns,
+} from "../services/person-attendance-view";
 import type { Person } from "../types/people.types";
+import type {
+  AttendanceRun,
+  PersonAttendanceRead,
+} from "../types/person-attendance.types";
+import { LocalClassTime } from "./local-class-time";
 import { PersonStatus } from "./person-status";
 
 const PANEL = "border-border rounded-3xl border p-6 dark:border-[#2B3B5F]";
 
-const OUTCOME_CLASS_NAMES: Readonly<Record<SampleOutcome, string>> = {
-  Absent: "text-error-700 dark:text-error-300",
-  Partial: "text-lemon-800 dark:text-lemon-300",
-  Present: "text-success-700 dark:text-success-300",
+const OUTCOMES: Readonly<
+  Record<AttendanceRun["status"], { label: string; className: string }>
+> = {
+  absent: {
+    label: "Absent",
+    className: "text-error-700 dark:text-error-300",
+  },
+  partial: {
+    label: "Partial",
+    className: "text-lemon-800 dark:text-lemon-300",
+  },
+  present: {
+    label: "Present",
+    className: "text-success-700 dark:text-success-300",
+  },
 };
 
 export function PersonDetail({
   cohortId,
   cohortName,
   person,
+  attendance,
 }: {
   cohortId: string;
   cohortName: string;
   person: Person;
+  attendance: PersonAttendanceRead;
 }) {
   const name = personName(person);
   const firstName = firstNameOf(person);
+  const figures = attendanceStats(attendance);
+  const stats = [figures.attendance, figures.time, figures.missed];
+  const runs = attendance.kind === "loaded" ? recentRuns(attendance) : [];
 
   return (
     <section
@@ -103,8 +124,8 @@ export function PersonDetail({
         </div>
       </div>
 
-      <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {SAMPLE_STATS.map(({ label, value, unit, note }) => (
+      <dl className="grid gap-4 sm:grid-cols-3">
+        {stats.map(({ label, value, unit, note }) => (
           <div key={label} className={PANEL}>
             <dt className="text-foreground-secondary">{label}</dt>
             <dd className="mt-3">
@@ -118,73 +139,50 @@ export function PersonDetail({
         ))}
       </dl>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-        <div className={PANEL}>
-          <h2 className="text-xl font-semibold">Attendance history</h2>
+      <div className={PANEL}>
+        <h2 className="text-xl font-semibold">Attendance history</h2>
+        {attendance.kind === "unavailable" ? (
+          <p className="text-foreground-secondary mt-4">
+            We couldn&apos;t load this person&apos;s attendance. Try again.
+          </p>
+        ) : runs.length === 0 ? (
+          <p className="text-foreground-secondary mt-4">
+            No class has been tallied for {firstName} yet. A class is tallied
+            once it has ended.
+          </p>
+        ) : (
           <ul className="mt-4 grid">
-            {SAMPLE_HISTORY.map((row, index) => (
-              <li
-                key={index}
-                className="border-border flex items-center justify-between gap-4 border-b py-4 last:border-b-0 dark:border-[#2B3B5F]"
-              >
-                <div className="flex gap-6">
-                  <p className="w-28 shrink-0">
-                    {row.day}
-                    <span className="text-foreground-secondary block text-sm">
-                      {row.time}
-                    </span>
-                  </p>
-                  <p>
-                    {row.session}
-                    <span className="text-foreground-secondary block text-sm">
-                      {row.detail}
-                    </span>
-                  </p>
-                </div>
-                <span
-                  className={cn(
-                    "font-medium",
-                    OUTCOME_CLASS_NAMES[row.outcome],
-                  )}
+            {runs.map((run) => {
+              const outcome = OUTCOMES[run.status];
+
+              return (
+                <li
+                  key={run.id}
+                  className="border-border flex items-center justify-between gap-4 border-b py-4 last:border-b-0 dark:border-[#2B3B5F]"
                 >
-                  {row.outcome}
-                </span>
-              </li>
-            ))}
+                  <div className="flex gap-6">
+                    <p className="w-28 shrink-0">
+                      <LocalClassTime
+                        startsAt={run.startsAt}
+                        endsAt={run.endsAt}
+                      />
+                    </p>
+                    <p>
+                      {run.title}
+                      <span className="text-foreground-secondary block text-sm">
+                        Time in class {minutesInClass(run)} of{" "}
+                        {classMinutes(run)} min
+                      </span>
+                    </p>
+                  </div>
+                  <span className={cn("font-medium", outcome.className)}>
+                    {outcome.label}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
-        </div>
-
-        <div className="grid gap-6">
-          <div className={PANEL}>
-            <h2 className="text-xl font-semibold">On campus</h2>
-            <dl className="mt-4 grid gap-4">
-              {SAMPLE_ON_CAMPUS.map(({ label, value }) => (
-                <div key={label}>
-                  <dt className="text-foreground-secondary text-sm">{label}</dt>
-                  <dd className="font-medium">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          <div className={PANEL}>
-            <h2 className="text-xl font-semibold">Suggested next step</h2>
-            <p className="text-foreground-secondary mt-4">
-              {firstName} has missed 3 Design Foundations classes in a row, so a
-              mentor check-in or an email works best.
-            </p>
-            <div className="mt-4 grid gap-3">
-              <Button disabled>Ask mentor to check in</Button>
-              <a
-                href={`mailto:${person.email}`}
-                className={buttonVariants({ variant: "outline" })}
-              >
-                <EnvelopeSimpleIcon aria-hidden size={18} />
-                Email {firstName}
-              </a>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
     </section>
   );

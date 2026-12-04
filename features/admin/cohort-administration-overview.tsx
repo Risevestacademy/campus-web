@@ -18,15 +18,21 @@ import {
   loadOpenFeedback,
   openCounts,
 } from "./feedback";
+import { OnlineNowValue } from "./overview/components/online-now-value";
 import {
   type AttentionItem,
   NeedsAttentionCard,
 } from "./overview/needs-attention-card";
-import { mockOverview, type OverviewStat } from "./overview/overview-data";
+import type { OverviewStat } from "./overview/overview-data";
 import { OverviewGreeting } from "./overview/overview-greeting";
 import { OverviewStatCards } from "./overview/overview-stat-cards";
 import { ProgrammeTracksLink } from "./overview/programme-tracks-link";
-import { TodayScheduleCard } from "./overview/today-schedule-card";
+import {
+  readDashboard,
+  readWeekAttendance,
+} from "./overview/services/overview-api.adapter";
+import { weekOf } from "./overview/services/overview-week";
+import type { WeekAttendanceRead } from "./overview/types/overview.types";
 
 function firstNameOf(
   displayName: string | null | undefined,
@@ -38,6 +44,24 @@ function countText(count: number | undefined): string {
   return count === undefined ? "—" : String(count);
 }
 
+function attendanceStat(attendance: WeekAttendanceRead): OverviewStat {
+  const base = { id: "attendance", label: "Attendance" } as const;
+
+  if (attendance.kind === "unavailable") {
+    return { ...base, value: "—", caption: "Couldn't load this week" };
+  }
+  if (attendance.percentage === undefined) {
+    return { ...base, value: "—", caption: "No classes finished this week" };
+  }
+
+  const classes = attendance.classes === 1 ? "class" : "classes";
+  return {
+    ...base,
+    value: `${attendance.percentage}%`,
+    caption: `avg this week · ${attendance.classes} ${classes}`,
+  };
+}
+
 export async function CohortAdministrationOverview({
   cohortId,
   adminName,
@@ -45,13 +69,38 @@ export async function CohortAdministrationOverview({
   cohortId: string;
   adminName?: string | null;
 }) {
-  const open = await loadOpenFeedback(await getServerApi());
+  const api = await getServerApi();
+  const week = weekOf(new Date());
+  const [open, dashboard, attendance] = await Promise.all([
+    loadOpenFeedback(api),
+    readDashboard(api, cohortId),
+    readWeekAttendance(api, cohortId, week),
+  ]);
   const counts = openCounts(open);
   const reviewStat: OverviewStat = {
     id: "review",
     label: "Needs review",
     value: countText(counts.all),
     caption: `Reports: ${countText(counts.reports)} · Feedback: ${countText(counts.feedback)}`,
+  };
+  const onlineStat: OverviewStat = {
+    id: "online",
+    label: "Online now",
+    value: <OnlineNowValue cohortId={cohortId} />,
+    caption:
+      dashboard.kind === "unavailable"
+        ? "in this cohort"
+        : `of ${dashboard.enrolled} enrolled`,
+  };
+  const invitesStat: OverviewStat = {
+    id: "invites",
+    label: "Pending invites",
+    value:
+      dashboard.kind === "unavailable" ? "—" : String(dashboard.pendingInvites),
+    caption:
+      dashboard.kind === "unavailable"
+        ? "Couldn't load invites"
+        : "waiting for an answer",
   };
   const attention: AttentionItem[] = attentionItems(open).map((item) => ({
     id: item.id,
@@ -82,7 +131,7 @@ export async function CohortAdministrationOverview({
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant="outline" size="sm">
             <CalendarBlankIcon aria-hidden />
-            {mockOverview.period}
+            {week.label}
             <CaretDownIcon aria-hidden />
           </Button>
           <Link
@@ -95,22 +144,23 @@ export async function CohortAdministrationOverview({
         </div>
       </header>
 
-      <OverviewStatCards stats={[...mockOverview.stats, reviewStat]} />
+      <OverviewStatCards
+        stats={[
+          onlineStat,
+          invitesStat,
+          attendanceStat(attendance),
+          reviewStat,
+        ]}
+      />
 
-      <div className="grid gap-6 xl:grid-cols-2">
-        <NeedsAttentionCard
-          items={attention}
-          emptyMessage={
-            isMissingData(open)
-              ? "We couldn't load feedback right now."
-              : "Nothing needs attention right now."
-          }
-        />
-        <TodayScheduleCard
-          label={mockOverview.today.label}
-          schedule={mockOverview.today.schedule}
-        />
-      </div>
+      <NeedsAttentionCard
+        items={attention}
+        emptyMessage={
+          isMissingData(open)
+            ? "We couldn't load feedback right now."
+            : "Nothing needs attention right now."
+        }
+      />
 
       <ProgrammeTracksLink cohortId={cohortId} />
     </section>
