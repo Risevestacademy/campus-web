@@ -144,15 +144,22 @@ test("in dark mode the connect screens are the shell's blue, not grey, and their
   await expect(panelCard).toHaveCSS("background-color", shellBlue);
   await expect(connectCard).toHaveCSS("background-color", shellBlue);
 
-  // Equal room either side of everything in the panel's card.
+  // Equal room either side of what is written in the panel's card. The text is
+  // measured, not its element: a block element always fills the card, so its
+  // box would be centred even when the words in it sit against one side.
   const card = (await panelCard.boundingBox())!;
   for (const target of [
     note,
     panelCard.getByRole("link", { name: "Connect Google Calendar" }),
   ]) {
-    const box = (await target.boundingBox())!;
-    const left = box.x - card.x;
-    const right = card.x + card.width - (box.x + box.width);
+    const text = await target.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const { x, width } = range.getBoundingClientRect();
+      return { x, width };
+    });
+    const left = text.x - card.x;
+    const right = card.x + card.width - (text.x + text.width);
     expect(Math.abs(left - right)).toBeLessThanOrEqual(2);
   }
 });
