@@ -4,6 +4,7 @@ import { Button } from "@/shared/ui/button";
 
 import { useMeeting } from "../hooks/use-meeting";
 import { useMediaSession } from "../services/media-session/media-session-provider";
+import { StatusRow } from "./status-row";
 
 // Says who could see the screen, never who does: nobody may be watching yet.
 const POSSIBLE_REACH = {
@@ -21,13 +22,10 @@ export function ScreenShareStatus({
   if (status !== "sharing" || !meeting) return null;
 
   return (
-    <div className="bg-background flex items-center gap-2 rounded-2xl py-2 pr-2 pl-2.5 text-sm">
-      <p className="grid">
-        <span className="font-medium">Sharing your screen</span>
-        <span className="text-foreground-secondary -mt-px text-xs">
-          {POSSIBLE_REACH[meeting.hearing]}
-        </span>
-      </p>
+    <StatusRow
+      title="Sharing your screen"
+      hint={POSSIBLE_REACH[meeting.hearing]}
+    >
       <Button
         type="button"
         size="xs"
@@ -37,6 +35,6 @@ export function ScreenShareStatus({
       >
         Stop
       </Button>
-    </div>
+    </StatusRow>
   );
 }
