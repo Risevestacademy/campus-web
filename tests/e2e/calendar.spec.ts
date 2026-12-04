@@ -1,7 +1,15 @@
-import { expect } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
+
+import { THEME_STORAGE_KEY } from "@/shared/theme";
 
 import { joinButton } from "./support/campus-entry";
-import { membership, sessions, signIn, test } from "./support/fake-api-fixture";
+import {
+  type FakeApi,
+  membership,
+  sessions,
+  signIn,
+  test,
+} from "./support/fake-api-fixture";
 import { installSanityMapStub } from "./support/sanity-stub";
 
 test.skip(
@@ -112,6 +120,81 @@ test("a member who has not connected is offered Google Calendar, promising only 
   await expect(
     page.getByRole("link", { name: "Connect Google Calendar" }).first(),
   ).toHaveAttribute("href", "/api/v1/calendar/connect");
+});
+
+async function openNotConnectedInDark(fakeApi: FakeApi, page: Page) {
+  await page.addInitScript(
+    (key) => localStorage.setItem(key, "dark"),
+    THEME_STORAGE_KEY,
+  );
+  await fakeApi.scriptRoutes({ [EVENTS]: notConnected });
+  await openCalendar(page);
+  // Without this, a theme that failed to apply would read the light blue, which
+  // is also the old grey's colour, and the colour test would pass on the bug.
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+}
+
+// The words themselves, not their element: a block element always fills its
+// card, so its box is centred even when the words in it sit against one side.
+function textBox(target: Locator) {
+  return target.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const { x, width } = range.getBoundingClientRect();
+    return { x, width };
+  });
+}
+
+test("in dark mode the connect screens use the shell's blue, not grey", async ({
+  fakeApi,
+  page,
+}) => {
+  await openNotConnectedInDark(fakeApi, page);
+  const panelCard = page
+    .getByText("Classes and meetings show up here once you connect.")
+    .locator("..");
+  const pointsList = page
+    .getByRole("region", { name: "Connect Google Calendar" })
+    .getByRole("list");
+
+  // Read from the token, so the test follows a change of the token and fails
+  // only if the cards stop using it.
+  const shellBlue = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.style.backgroundColor = "var(--color-shell-hover)";
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return colour;
+  });
+  expect(shellBlue).not.toBe("rgba(0, 0, 0, 0)");
+  await expect(panelCard).toHaveCSS("background-color", shellBlue);
+  await expect(pointsList).toHaveCSS("background-color", shellBlue);
+});
+
+test("the panel's connect card fits its link and centres its words", async ({
+  fakeApi,
+  page,
+}) => {
+  await openNotConnectedInDark(fakeApi, page);
+  const note = page.getByText(
+    "Classes and meetings show up here once you connect.",
+  );
+  const link = note
+    .locator("..")
+    .getByRole("link", { name: "Connect Google Calendar" });
+  const card = (await note.locator("..").boundingBox())!;
+
+  // The link centres its own words, so it is only the fit that can fail: its
+  // words spill over the card's edge when they cannot wrap.
+  const linkText = await textBox(link);
+  expect(linkText.x).toBeGreaterThanOrEqual(card.x);
+  expect(linkText.x + linkText.width).toBeLessThanOrEqual(card.x + card.width);
+
+  const words = await textBox(note);
+  const left = words.x - card.x;
+  const right = card.x + card.width - (words.x + words.width);
+  expect(Math.abs(left - right)).toBeLessThanOrEqual(2);
 });
 
 test("a connected member sees their week, with Busy for what has no room of this cohort", async ({
