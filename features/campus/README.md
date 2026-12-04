@@ -219,7 +219,7 @@ browser media or `localStorage`.
   never plays it.
 - `WalkStatus` offers Stop while the member's own walk is going, over the
   control bar and on the Presence Dock, for pointer and touch members (a key
-  press already ends a walk). It reads presence's `walking` and sends
+  press already ends a walk). `useOwnWalk` reads presence's `walking` and sends
   `stopWalking` once; World's `walkEnded` hides it, and says nothing for
   `stopped`.
 - Load `livekit-client` only through `services/livekit/livekit-client.ts`.

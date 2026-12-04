@@ -2,12 +2,12 @@
 
 import { FootprintsIcon } from "@phosphor-icons/react/dist/ssr/Footprints";
 import { useState } from "react";
-import { useStore } from "zustand";
 
-import { presenceFor } from "@/core/presence";
-import { movementFor } from "@/core/realtime";
 import { keepFocus } from "@/shared/lib/keep-focus";
 import { Button } from "@/shared/ui/button";
+
+import { useOwnWalk } from "../hooks/use-own-walk";
+import { StatusRow } from "./status-row";
 
 type WalkStatusViewProps = Readonly<{
   hint?: string;
@@ -23,16 +23,13 @@ export function WalkStatusView({ hint, onStop }: WalkStatusViewProps) {
   }
 
   return (
-    <div className="bg-background flex items-center gap-2 rounded-2xl py-2 pr-2 pl-2.5 text-sm">
-      <FootprintsIcon aria-hidden className="text-primary size-4 shrink-0" />
-      <p className="grid">
-        <span className="font-medium">Walking</span>
-        {hint && (
-          <span className="text-foreground-secondary -mt-px text-xs">
-            {hint}
-          </span>
-        )}
-      </p>
+    <StatusRow
+      icon={
+        <FootprintsIcon aria-hidden className="text-primary size-4 shrink-0" />
+      }
+      title="Walking"
+      hint={hint}
+    >
       <Button
         type="button"
         size="xs"
@@ -47,7 +44,7 @@ export function WalkStatusView({ hint, onStop }: WalkStatusViewProps) {
       >
         Stop
       </Button>
-    </div>
+    </StatusRow>
   );
 }
 
@@ -56,16 +53,11 @@ export function WalkStatus({
   cohortId,
   hint,
 }: Readonly<{ cohortId: string; hint?: string }>) {
-  const walking = useStore(presenceFor(cohortId), (state) => state.walking);
+  const { walking, stop } = useOwnWalk(cohortId);
 
   return (
     <div role="status" className="empty:hidden">
-      {walking && (
-        <WalkStatusView
-          hint={hint}
-          onStop={() => movementFor(cohortId).sendStopWalking()}
-        />
-      )}
+      {walking && <WalkStatusView hint={hint} onStop={stop} />}
     </div>
   );
 }
