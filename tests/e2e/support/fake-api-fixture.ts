@@ -117,6 +117,16 @@ export const invites = {
       systemRole: "user",
     },
   }),
+  declined: (): ScriptedReply => ({
+    status: 200,
+    body: {
+      inviteId: INVITE_ID,
+      status: "declined",
+      decidedAt: "2026-10-03T12:00:00.000Z",
+      membership: null,
+      systemRole: null,
+    },
+  }),
   failure: (status: number, code: string): ScriptedReply => ({
     status,
     body: { error: { code, message: "scripted" } },

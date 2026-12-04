@@ -13,6 +13,8 @@ const goToMessageSchema = z.object({
   userId: z.string(),
 });
 
+const stopWalkingMessageSchema = z.object({ type: z.literal("stopWalking") });
+
 export type CapturedMove = z.output<typeof moveMessageSchema>;
 
 export function readMove(message: string | Buffer): CapturedMove | undefined {
@@ -21,4 +23,8 @@ export function readMove(message: string | Buffer): CapturedMove | undefined {
 
 export function readGoToTarget(message: string | Buffer): string | undefined {
   return parseJson(goToMessageSchema, String(message))?.userId;
+}
+
+export function isStopWalking(message: string | Buffer): boolean {
+  return parseJson(stopWalkingMessageSchema, String(message)) !== undefined;
 }

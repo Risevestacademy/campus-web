@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { getServerApi } from "@/core/api/client/server";
@@ -8,6 +9,8 @@ import {
   parseRoomLinkCode,
   RoomLinkNotice,
 } from "@/features/room-link";
+
+export const metadata: Metadata = { title: "Joining a room" };
 
 interface RoomLinkPageProps {
   params: Promise<{ code: string }>;
