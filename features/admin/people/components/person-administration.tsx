@@ -6,6 +6,7 @@ import { getServerApi } from "@/core/api/client/server";
 
 import { Notice } from "../../notice";
 import { peopleHref } from "../people-href";
+import { readPersonAttendance } from "../services/person-attendance.adapter";
 import { readPerson } from "../services/person-read.service";
 import { PersonDetail } from "./person-detail";
 
@@ -24,7 +25,11 @@ export async function PersonAdministration({
   cohortId: string;
   userId: string;
 }) {
-  const read = await readPerson(await getServerApi(), cohortId, userId);
+  const api = await getServerApi();
+  const [read, attendance] = await Promise.all([
+    readPerson(api, cohortId, userId),
+    readPersonAttendance(api, cohortId, userId),
+  ]);
 
   if (read.kind === "missing") {
     return (
@@ -46,6 +51,7 @@ export async function PersonAdministration({
       cohortId={cohortId}
       cohortName={read.cohortName}
       person={read.person}
+      attendance={attendance}
     />
   );
 }

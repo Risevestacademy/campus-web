@@ -16,6 +16,9 @@ const mockApi = await vi.hoisted(async () => {
 });
 const API_ORIGIN = "https://api.example.test";
 const FEEDBACK_URL = `${API_ORIGIN}/v1/feedback`;
+const DASHBOARD_URL = `${API_ORIGIN}/v1/dashboard`;
+const ONLINE_URL = "https://ws.example.test/admin/online";
+const CLASSES_URL = `${API_ORIGIN}/v1/cohorts/c-1/attendance/classes`;
 const NOW = Date.parse("2026-10-16T12:00:00.000Z");
 
 vi.mock("next/headers", () => ({
@@ -23,6 +26,8 @@ vi.mock("next/headers", () => ({
   headers: () => Promise.resolve(new Headers()),
 }));
 vi.mock("server-only", () => ({}));
+
+import { withQueryClient } from "@/tests/fixtures/query-client";
 
 import { CohortAdministrationOverview } from "./cohort-administration-overview";
 
@@ -62,7 +67,54 @@ function useOpenFeedback(open: Open) {
 
 async function renderOverview(adminName?: string | null) {
   vi.stubEnv("API_BASE_URL", API_ORIGIN);
-  render(await CohortAdministrationOverview({ cohortId: "c-1", adminName }));
+  render(
+    withQueryClient(
+      await CohortAdministrationOverview({ cohortId: "c-1", adminName }),
+    ),
+  );
+}
+
+function useDashboard(total: number, pendingInvites = 0) {
+  mockApi.server.use(
+    http.get(DASHBOARD_URL, ({ request }) => {
+      expect(new URL(request.url).searchParams.get("cohortId")).toBe("c-1");
+      return Response.json({
+        members: {
+          total,
+          byRole: { student: total, professor: 0, mentor: 0, guest: 0 },
+        },
+        pendingInvites,
+      });
+    }),
+  );
+}
+
+function aClass(expected: number, percentage: number, cancelled = false) {
+  return {
+    instanceId: `i-${expected}-${percentage}`,
+    expected,
+    percentage,
+    cancelledAt: cancelled ? "2026-10-14T10:00:00.000Z" : null,
+  };
+}
+
+function useClasses(items: unknown[]) {
+  mockApi.server.use(
+    http.get(CLASSES_URL, ({ request }) => {
+      const query = new URL(request.url).searchParams;
+      // The week the overview is about: Monday 12 to Monday 19 October.
+      expect(Date.parse(query.get("from")!)).toBe(
+        new Date(2026, 9, 12).getTime(),
+      );
+      expect(Date.parse(query.get("to")!)).toBe(
+        new Date(2026, 9, 19).getTime(),
+      );
+      return Response.json({
+        items,
+        meta: { page: 1, perPage: 100, total: items.length, totalPages: 1 },
+      });
+    }),
+  );
 }
 
 const ALL_KINDS: Open = {
@@ -74,6 +126,12 @@ const ALL_KINDS: Open = {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
+  // What a test does not set up is not answered.
+  mockApi.server.use(
+    http.get(DASHBOARD_URL, () => new Response(null, { status: 500 })),
+    http.get(CLASSES_URL, () => new Response(null, { status: 500 })),
+    http.get(ONLINE_URL, () => new Response(null, { status: 403 })),
+  );
 });
 
 afterEach(() => {
@@ -114,7 +172,7 @@ describe("CohortAdministrationOverview", () => {
 
     for (const label of [
       "Online now",
-      "Live now",
+      "Pending invites",
       "Attendance",
       "Needs review",
     ]) {
@@ -215,13 +273,111 @@ describe("CohortAdministrationOverview", () => {
     expect(within(attention).queryByRole("listitem")).not.toBeInTheDocument();
   });
 
-  it("shows today's schedule", async () => {
+  it("names this week on the period button", async () => {
     useOpenFeedback(ALL_KINDS);
     await renderOverview("Jerry");
 
-    const today = screen.getByRole("region", { name: "Today" });
-    expect(within(today).getAllByRole("listitem")).toHaveLength(4);
-    expect(within(today).getByText("LIVE")).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: /This week · 12 Oct – 18 Oct/ }),
+    ).toBeVisible();
+  });
+
+  it("says how many are enrolled in the cohort", async () => {
+    useOpenFeedback(ALL_KINDS);
+    useDashboard(214);
+    await renderOverview("Jerry");
+
+    const card = screen.getByText("Online now").closest("li")!;
+
+    expect(within(card).getByText("of 214 enrolled")).toBeVisible();
+  });
+
+  it("shows who is online from world, for this cohort", async () => {
+    useOpenFeedback(ALL_KINDS);
+    mockApi.server.use(
+      http.get(ONLINE_URL, ({ request }) => {
+        expect(new URL(request.url).searchParams.get("cohortId")).toBe("c-1");
+        return Response.json({ online: 47 });
+      }),
+    );
+    await renderOverview("Jerry");
+
+    const card = screen.getByText("Online now").closest("li")!;
+
+    expect(await within(card).findByText("47")).toBeVisible();
+  });
+
+  it("shows a dash while world has not answered, or refuses", async () => {
+    useOpenFeedback(ALL_KINDS);
+    await renderOverview("Jerry");
+
+    const card = screen.getByText("Online now").closest("li")!;
+
+    expect(within(card).getByText("—")).toBeVisible();
+  });
+
+  it("counts the invites still waiting for an answer", async () => {
+    useOpenFeedback(ALL_KINDS);
+    useDashboard(214, 7);
+    await renderOverview("Jerry");
+
+    const card = screen.getByText("Pending invites").closest("li")!;
+
+    expect(within(card).getByText("7")).toBeVisible();
+    expect(within(card).getByText("waiting for an answer")).toBeVisible();
+  });
+
+  it("does not claim a count when the dashboard can't be read", async () => {
+    useOpenFeedback(ALL_KINDS);
+    mockApi.server.use(
+      http.get(DASHBOARD_URL, () => new Response(null, { status: 500 })),
+    );
+    await renderOverview("Jerry");
+
+    const card = screen.getByText("Online now").closest("li")!;
+
+    expect(within(card).getByText("in this cohort")).toBeVisible();
+    expect(within(card).queryByText(/enrolled/)).not.toBeInTheDocument();
+    const invites = screen.getByText("Pending invites").closest("li")!;
+    expect(within(invites).getByText("Couldn't load invites")).toBeVisible();
+  });
+
+  it("averages the week's classes, each weighed by who was expected", async () => {
+    useOpenFeedback(ALL_KINDS);
+    // (20 × 90 + 10 × 60) / 30 = 80. The cancelled class is left out.
+    useClasses([aClass(20, 90), aClass(10, 60), aClass(50, 5, true)]);
+    await renderOverview("Jerry");
+
+    const card = screen.getByText("Attendance").closest("li")!;
+
+    expect(within(card).getByText("80%")).toBeVisible();
+    expect(within(card).getByText("avg this week · 2 classes")).toBeVisible();
+  });
+
+  it("says so when no class has finished this week", async () => {
+    useOpenFeedback(ALL_KINDS);
+    useClasses([]);
+    await renderOverview("Jerry");
+
+    const card = screen.getByText("Attendance").closest("li")!;
+
+    expect(within(card).getByText("—")).toBeVisible();
+    expect(
+      within(card).getByText("No classes finished this week"),
+    ).toBeVisible();
+  });
+
+  it("shows a dash rather than a number when attendance can't be read", async () => {
+    useOpenFeedback(ALL_KINDS);
+    mockApi.server.use(
+      http.get(CLASSES_URL, () => new Response(null, { status: 500 })),
+    );
+    await renderOverview("Jerry");
+
+    const card = screen.getByText("Attendance").closest("li")!;
+
+    expect(within(card).getByText("—")).toBeVisible();
+    expect(within(card).getByText("Couldn't load this week")).toBeVisible();
   });
 
   it("leaves out the campus analytics panels", async () => {

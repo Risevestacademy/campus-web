@@ -1,8 +1,9 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { presenceFor } from "@/core/presence";
 
+import type { PersonAttendanceRead } from "../services/person-attendance.adapter";
 import type { Person } from "../types/people.types";
 import { PersonDetail } from "./person-detail";
 
@@ -26,10 +27,52 @@ function person(overrides: Partial<Person> = {}): Person {
   };
 }
 
-function renderDetail(who: Person = person()) {
+function run(
+  id: string,
+  title: string,
+  status: "present" | "partial" | "absent",
+  presentMinutes: number,
+  startsAt = "2026-09-30T14:00:00.000Z",
+) {
+  return {
+    id,
+    title,
+    startsAt,
+    endsAt: new Date(Date.parse(startsAt) + 60 * 60_000).toISOString(),
+    presentSeconds: presentMinutes * 60,
+    status,
+  };
+}
+
+function attended(
+  runs: ReturnType<typeof run>[],
+  totals = { classes: runs.length, present: 0, partial: 0, absent: 0 },
+  percentage = 0,
+): PersonAttendanceRead {
+  return {
+    kind: "loaded",
+    attendance: { ...totals, percentage, runs },
+  };
+}
+
+const NONE = attended([]);
+
+function renderDetail(
+  who: Person = person(),
+  attendance: PersonAttendanceRead = NONE,
+) {
   return render(
-    <PersonDetail cohortId={COHORT_ID} cohortName="Cohort 2" person={who} />,
+    <PersonDetail
+      cohortId={COHORT_ID}
+      cohortName="Cohort 2"
+      person={who}
+      attendance={attendance}
+    />,
   );
+}
+
+function stat(label: string) {
+  return screen.getByText(label).closest("div")!;
 }
 
 afterEach(() => presenceFor(COHORT_ID).getState().clear());
@@ -101,16 +144,109 @@ describe("PersonDetail", () => {
     expect(screen.getByText("Away")).toBeVisible();
   });
 
-  it("keeps the placeholder blocks, with no Rise Classroom parts", () => {
+  it("shows the attendance blocks only, with nothing that has no source", () => {
     renderDetail();
 
     expect(
       screen.getByRole("heading", { name: "Attendance history" }),
     ).toBeVisible();
-    expect(screen.getByRole("heading", { name: "On campus" })).toBeVisible();
+    for (const gone of [
+      "On campus",
+      "Suggested next step",
+      "Check-ins passed",
+    ]) {
+      expect(screen.queryByText(gone)).not.toBeInTheDocument();
+    }
     expect(
-      screen.getByRole("button", { name: "Ask mentor to check in" }),
-    ).toBeDisabled();
+      screen.queryByRole("button", { name: "Ask mentor to check in" }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText(/classroom/i)).not.toBeInTheDocument();
+  });
+
+  describe("attendance", () => {
+    const WEEK = attended(
+      [
+        run(
+          "a3",
+          "Design Foundations",
+          "absent",
+          0,
+          "2026-09-30T14:00:00.000Z",
+        ),
+        run(
+          "a2",
+          "UX Writing studio",
+          "partial",
+          22,
+          "2026-09-30T10:00:00.000Z",
+        ),
+        run(
+          "a1",
+          "Design Foundations",
+          "present",
+          58,
+          "2026-09-28T14:00:00.000Z",
+        ),
+      ],
+      { classes: 3, present: 1, partial: 1, absent: 1 },
+      60,
+    );
+
+    it("shows the figures campus-api tallied", () => {
+      renderDetail(person(), WEEK);
+
+      expect(within(stat("Attendance")).getByText("60%")).toBeVisible();
+      expect(
+        within(stat("Attendance")).getByText("Across 3 classes"),
+      ).toBeVisible();
+      // (0 + 22 + 58) / 3 minutes
+      expect(within(stat("Avg time in class")).getByText("27")).toBeVisible();
+      expect(within(stat("Classes missed")).getByText("1")).toBeVisible();
+      expect(within(stat("Classes missed")).getByText("of 3")).toBeVisible();
+      expect(
+        within(stat("Classes missed")).getByText("1 attended in part"),
+      ).toBeVisible();
+    });
+
+    it("lists each class, newest first, with the time in it", () => {
+      renderDetail(person(), WEEK);
+
+      const rows = screen
+        .getAllByRole("listitem")
+        .filter((row) => /Time in class/.test(row.textContent ?? ""));
+
+      expect(rows).toHaveLength(3);
+      expect(rows[0]).toHaveTextContent("Design Foundations");
+      expect(rows[0]).toHaveTextContent("Time in class 0 of 60 min");
+      expect(rows[0]).toHaveTextContent("Absent");
+      expect(rows[1]).toHaveTextContent("UX Writing studio");
+      expect(rows[1]).toHaveTextContent("Time in class 22 of 60 min");
+      expect(rows[1]).toHaveTextContent("Partial");
+      expect(rows[2]).toHaveTextContent("Present");
+    });
+
+    it("says so when no class has been tallied", () => {
+      renderDetail();
+
+      expect(within(stat("Attendance")).getByText("—")).toBeVisible();
+      expect(
+        screen.getByText(/No class has been tallied for Ada yet/),
+      ).toBeVisible();
+    });
+
+    it("shows dashes rather than wrong numbers when attendance can't be read", () => {
+      renderDetail(person(), { kind: "unavailable" });
+
+      for (const label of [
+        "Attendance",
+        "Avg time in class",
+        "Classes missed",
+      ]) {
+        expect(within(stat(label)).getByText("—")).toBeVisible();
+      }
+      expect(
+        screen.getByText(/couldn.t load this person.s attendance/),
+      ).toBeVisible();
+    });
   });
 });
