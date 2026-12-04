@@ -218,6 +218,59 @@ test("the view switches between Day, Week and Month and asks for what it shows",
   ).toHaveCount(0);
 });
 
+test("the view and the day are in the address, so a reload keeps them", async ({
+  fakeApi,
+  page,
+}) => {
+  await fakeApi.scriptRoutes({ [EVENTS]: connected });
+  await openCalendar(page);
+
+  await page.getByRole("button", { name: "Month", exact: true }).click();
+  await page.getByRole("button", { name: "Next month" }).first().click();
+  await expect(page).toHaveURL(`${CALENDAR}?view=month&date=2026-10-30`);
+  await expect(
+    page.getByRole("heading", { name: /October 2026/, level: 2 }),
+  ).toBeVisible();
+
+  // A reload starts a new campus session, so it goes through pre-join, which
+  // carries the place in `returnTo` and brings the member back to it.
+  await page.reload();
+  await joinButton(page).click();
+
+  await expect(page).toHaveURL(`${CALENDAR}?view=month&date=2026-10-30`);
+  await expect(
+    page.getByRole("heading", { name: /October 2026/, level: 2 }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Today" }).click();
+  await expect(page).toHaveURL(`${CALENDAR}?view=month`);
+});
+
+test("a link to a place opens there, and a wrong one opens on this week", async ({
+  fakeApi,
+  page,
+}) => {
+  await fakeApi.scriptRoutes({ [EVENTS]: connected });
+  const open = async (search: string) => {
+    await page.goto(
+      `/campus/c-1/join?returnTo=${encodeURIComponent(`${CALENDAR}${search}`)}`,
+    );
+    await joinButton(page).click();
+    await expect(page).toHaveURL(`${CALENDAR}${search}`);
+  };
+
+  await open("?view=day&date=2026-10-01");
+  await expect(page.getByRole("button", { name: /^Busy/ })).toHaveCount(1);
+  await expect(
+    page.getByRole("button", { name: /^Design review/ }),
+  ).toHaveCount(0);
+
+  await open("?view=decade&date=2026-02-31");
+  await expect(
+    page.getByRole("heading", { name: /Sep 28.*Oct 4.*2026/, level: 2 }),
+  ).toBeVisible();
+});
+
 test("disconnecting asks what it does, then shows the not-connected screen", async ({
   fakeApi,
   page,

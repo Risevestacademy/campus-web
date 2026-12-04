@@ -10,10 +10,16 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RefreshSessionContext } from "@/core/session";
+import {
+  address,
+  router,
+  setAddress,
+  startAt,
+} from "@/tests/fixtures/navigation";
 
 import type { CalendarEvent } from "../schemas/calendar-events.schema";
 import type { CalendarRead } from "../services/calendar-api.adapter";
-import { resetCalendarView } from "../store/calendar-view-store";
+import { resetCalendarFilters } from "../store/calendar-filters-store";
 import { CalendarPage } from "./calendar-page";
 
 // Before the imports run: the label formatters keep the zone they are made in.
@@ -24,10 +30,10 @@ vi.hoisted(() => {
 const adapter = vi.hoisted(() => ({ readCalendarEvents: vi.fn() }));
 
 vi.mock("../services/calendar-api.adapter", () => adapter);
-vi.mock("next/navigation", () => ({
-  usePathname: () => "/campus/c-1/calendar",
-  useRouter: () => ({ push: vi.fn() }),
-}));
+vi.mock(
+  "next/navigation",
+  async () => (await import("@/tests/fixtures/navigation")).navigationModule,
+);
 
 // Wednesday 30 September 2026, 09:55 in London: five minutes before the
 // 10:00 event, so it is open.
@@ -63,6 +69,8 @@ function connected(events: CalendarEvent[], truncated = false): CalendarRead {
   return { kind: "connected", events, truncated };
 }
 
+const CALENDAR = "/campus/c-1/calendar";
+let stopAddress: () => void;
 let client: QueryClient;
 
 function renderPage(read: CalendarRead | Promise<never>) {
@@ -82,10 +90,12 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers({ toFake: ["Date"], now: NOW });
   client = new QueryClient();
-  resetCalendarView();
+  resetCalendarFilters();
+  stopAddress = startAt(CALENDAR);
 });
 
 afterEach(() => {
+  stopAddress();
   vi.useRealTimers();
 });
 
@@ -346,6 +356,73 @@ describe("CalendarPage", () => {
     ).toBeVisible();
     expect(screen.queryByRole("button", { name: /^Design review/ })).toBeNull();
     expect(screen.getByRole("button", { name: "Retry" })).toBeVisible();
+  });
+
+  describe("its place is in the address", () => {
+    it("opens on the view and the day the address names", async () => {
+      startAt(`${CALENDAR}?view=month&date=2026-10-15`);
+
+      renderPage(connected([]));
+
+      expect(
+        await screen.findByRole("heading", { name: /October 2026/ }),
+      ).toBeVisible();
+    });
+
+    it("writes each move to the address in place, never as a visit", async () => {
+      renderPage(connected([campusEvent()]));
+      await screen.findByRole("button", { name: /^Design review/ });
+
+      fireEvent.click(screen.getByRole("button", { name: "Next week" }));
+      expect(address()).toBe(`${CALENDAR}?date=2026-10-07`);
+
+      fireEvent.click(screen.getByRole("button", { name: "Month" }));
+      expect(address()).toBe(`${CALENDAR}?view=month&date=2026-10-07`);
+
+      fireEvent.click(screen.getByRole("button", { name: "Today" }));
+      expect(address()).toBe(`${CALENDAR}?view=month`);
+
+      fireEvent.click(screen.getByRole("button", { name: "Week" }));
+      expect(address()).toBe(CALENDAR);
+      expect(router.push).not.toHaveBeenCalled();
+      expect(router.replace).not.toHaveBeenCalled();
+    });
+
+    it("opens a day from the month as that day, in the Day view", async () => {
+      startAt(`${CALENDAR}?view=month`);
+      const many = [1, 2, 3, 4].map((n) =>
+        campusEvent({ id: `e-${n}`, title: `Event ${n}` }),
+      );
+      renderPage(connected(many));
+
+      fireEvent.click(
+        await screen.findByRole("button", { name: /1 more event/ }),
+      );
+
+      // The 30th is today in this test, so the address leaves it out.
+      expect(address()).toBe(`${CALENDAR}?view=day`);
+    });
+
+    it("keeps the parameters of the address it does not own", async () => {
+      startAt(`${CALENDAR}?calendar=connected`);
+      renderPage(connected([]));
+      await screen.findByRole("button", { name: "Next week" });
+
+      fireEvent.click(screen.getByRole("button", { name: "Next week" }));
+
+      expect(address()).toBe(`${CALENDAR}?calendar=connected&date=2026-10-07`);
+    });
+
+    it("follows the address when the back button changes it", async () => {
+      renderPage(connected([]));
+      await screen.findByRole("button", { name: "Next week" });
+
+      act(() => setAddress(`${CALENDAR}?view=day&date=2026-11-02`));
+
+      expect(
+        await screen.findByRole("heading", { name: /Nov.*2.*2026/ }),
+      ).toBeVisible();
+    });
   });
 
   it("says the calendar is not switched on, with no Retry that could change it", async () => {
