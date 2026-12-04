@@ -1,12 +1,7 @@
 import type { ApiClient } from "@/core/api/client";
 
-import {
-  parsePersonAttendance,
-  type PersonAttendance,
-} from "../schemas/person-attendance.schema";
-
-export type PersonAttendanceRead =
-  { kind: "loaded"; attendance: PersonAttendance } | { kind: "unavailable" };
+import { parsePersonAttendance } from "../schemas/person-attendance.schema";
+import type { PersonAttendanceRead } from "../types/person-attendance.types";
 
 const UNAVAILABLE: PersonAttendanceRead = { kind: "unavailable" };
 
@@ -23,7 +18,7 @@ export async function readPersonAttendance(
       { params: { path: { cohortId, userId } } },
     );
     const attendance = response.ok ? parsePersonAttendance(data) : undefined;
-    return attendance ? { kind: "loaded", attendance } : UNAVAILABLE;
+    return attendance ? { kind: "loaded", ...attendance } : UNAVAILABLE;
   } catch {
     return UNAVAILABLE;
   }

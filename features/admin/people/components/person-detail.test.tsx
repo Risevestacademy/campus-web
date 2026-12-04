@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { presenceFor } from "@/core/presence";
 
-import type { PersonAttendanceRead } from "../services/person-attendance.adapter";
 import type { Person } from "../types/people.types";
+import type { PersonAttendanceRead } from "../types/person-attendance.types";
 import { PersonDetail } from "./person-detail";
 
 const COHORT_ID = "person-cohort";
@@ -49,10 +49,7 @@ function attended(
   totals = { classes: runs.length, present: 0, partial: 0, absent: 0 },
   percentage = 0,
 ): PersonAttendanceRead {
-  return {
-    kind: "loaded",
-    attendance: { ...totals, percentage, runs },
-  };
+  return { kind: "loaded", ...totals, percentage, runs };
 }
 
 const NONE = attended([]);

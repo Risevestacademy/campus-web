@@ -1,8 +1,8 @@
 import type {
   AttendanceRun,
   PersonAttendance,
-} from "../schemas/person-attendance.schema";
-import type { PersonAttendanceRead } from "./person-attendance.adapter";
+  PersonAttendanceRead,
+} from "../types/person-attendance.types";
 
 export interface AttendanceStat {
   label: string;
@@ -51,7 +51,7 @@ export function attendanceStats(read: PersonAttendanceRead): {
     };
   }
 
-  const { attendance } = read;
+  const attendance = read;
   const none = attendance.classes === 0;
   const across = none
     ? "No classes tallied yet"

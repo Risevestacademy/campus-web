@@ -29,5 +29,5 @@ export function useOnlineCount(cohortId: string): number | undefined {
     retry: false,
   });
 
-  return data;
+  return data?.kind === "loaded" ? data.online : undefined;
 }

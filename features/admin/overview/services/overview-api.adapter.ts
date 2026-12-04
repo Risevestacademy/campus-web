@@ -1,41 +1,40 @@
 import type { ApiClient } from "@/core/api/client";
 
 import {
-  type AttendanceClass,
   parseAttendanceClasses,
   parseDashboard,
 } from "../schemas/overview-figures.schema";
+import type {
+  AttendanceClass,
+  DashboardRead,
+  WeekAttendance,
+  WeekAttendanceRead,
+} from "../types/overview.types";
 import type { OverviewWeek } from "./overview-week";
 
-export type WeekAttendance =
-  | { kind: "loaded"; percentage: number | undefined; classes: number }
-  | { kind: "unavailable" };
+const UNAVAILABLE = { kind: "unavailable" } as const;
 
-export interface DashboardFigures {
-  // People with a live membership in the cohort.
-  enrolled: number;
-  // Invites sent to the cohort that nobody has answered yet.
-  pendingInvites: number;
-}
-
-// The cohort's headline counts, or undefined when campus-api cannot say.
+// The cohort's headline counts.
 export async function readDashboard(
   api: ApiClient,
   cohortId: string,
-): Promise<DashboardFigures | undefined> {
+): Promise<DashboardRead> {
   try {
     const { data, response } = await api.GET("/v1/dashboard", {
       params: { query: { cohortId } },
     });
-    return response.ok ? parseDashboard(data) : undefined;
+    const figures = response.ok ? parseDashboard(data) : undefined;
+    return figures ? { kind: "loaded", ...figures } : UNAVAILABLE;
   } catch {
-    return undefined;
+    return UNAVAILABLE;
   }
 }
 
 // Each class's percentage is a share of the time its expected students could
 // have been there, so a week's figure weighs each class by how many were.
-export function attendanceOf(classes: readonly AttendanceClass[]) {
+export function attendanceOf(
+  classes: readonly AttendanceClass[],
+): WeekAttendance {
   const held = classes.filter(
     ({ cancelledAt, expected }) => !cancelledAt && expected > 0,
   );
@@ -57,7 +56,7 @@ export async function readWeekAttendance(
   api: ApiClient,
   cohortId: string,
   week: Pick<OverviewWeek, "from" | "to">,
-): Promise<WeekAttendance> {
+): Promise<WeekAttendanceRead> {
   try {
     const { data, response } = await api.GET(
       "/v1/cohorts/{cohortId}/attendance/classes",
@@ -73,10 +72,8 @@ export async function readWeekAttendance(
       },
     );
     const classes = response.ok ? parseAttendanceClasses(data) : undefined;
-    return classes
-      ? { kind: "loaded", ...attendanceOf(classes) }
-      : { kind: "unavailable" };
+    return classes ? { kind: "loaded", ...attendanceOf(classes) } : UNAVAILABLE;
   } catch {
-    return { kind: "unavailable" };
+    return UNAVAILABLE;
   }
 }

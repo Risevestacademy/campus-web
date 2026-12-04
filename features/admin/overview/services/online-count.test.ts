@@ -18,7 +18,10 @@ describe("readOnlineCount", () => {
   it("reads the count, sending the session cookie", async () => {
     const fetch = answer(Response.json({ online: 12 }));
 
-    expect(await readOnlineCount("https://world.test/admin/online")).toBe(12);
+    expect(await readOnlineCount("https://world.test/admin/online")).toEqual({
+      kind: "loaded",
+      online: 12,
+    });
     expect(fetch).toHaveBeenCalledWith(
       "https://world.test/admin/online",
       expect.objectContaining({ credentials: "include" }),
@@ -34,8 +37,8 @@ describe("readOnlineCount", () => {
   ])("has no count for %s", async (_name, response) => {
     answer(response);
 
-    expect(await readOnlineCount("https://world.test/admin/online")).toBe(
-      undefined,
-    );
+    expect(await readOnlineCount("https://world.test/admin/online")).toEqual({
+      kind: "unavailable",
+    });
   });
 });

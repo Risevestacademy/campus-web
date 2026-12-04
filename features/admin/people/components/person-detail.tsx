@@ -11,8 +11,6 @@ import { RoleBadge } from "../../role-badge";
 import { ROLE_LABELS } from "../../role-labels";
 import { firstNameOf, personName } from "../people-format";
 import { peopleHref } from "../people-href";
-import type { AttendanceRun } from "../schemas/person-attendance.schema";
-import type { PersonAttendanceRead } from "../services/person-attendance.adapter";
 import {
   attendanceStats,
   classMinutes,
@@ -20,6 +18,10 @@ import {
   recentRuns,
 } from "../services/person-attendance-view";
 import type { Person } from "../types/people.types";
+import type {
+  AttendanceRun,
+  PersonAttendanceRead,
+} from "../types/person-attendance.types";
 import { LocalClassTime } from "./local-class-time";
 import { PersonStatus } from "./person-status";
 
@@ -57,8 +59,7 @@ export function PersonDetail({
   const firstName = firstNameOf(person);
   const figures = attendanceStats(attendance);
   const stats = [figures.attendance, figures.time, figures.missed];
-  const runs =
-    attendance.kind === "loaded" ? recentRuns(attendance.attendance) : [];
+  const runs = attendance.kind === "loaded" ? recentRuns(attendance) : [];
 
   return (
     <section

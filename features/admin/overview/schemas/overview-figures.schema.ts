@@ -1,24 +1,13 @@
 import { z } from "zod";
 
-import type { components } from "@/core/api/client";
-import type { Simplify } from "@/core/api/schemas";
+import type {
+  AttendanceClass,
+  AttendanceClassesBody,
+  DashboardBody,
+  DashboardFigures,
+} from "../types/overview.types";
 
-type Schemas = components["schemas"];
-
-// Only the fields the overview reads are kept, each bound to the generated
-// type, so a change in the contract fails the build here.
-type Dashboard = Simplify<{
-  members: Simplify<Pick<Schemas["MemberFiguresDto"], "total">>;
-  pendingInvites: Schemas["DashboardFiguresDto"]["pendingInvites"];
-}>;
-
-type AttendanceClass = Simplify<
-  Pick<Schemas["AttendanceClassDto"], "expected" | "percentage" | "cancelledAt">
->;
-
-type AttendanceClasses = Simplify<{ items: AttendanceClass[] }>;
-
-const dashboardSchema = z.toZod<Dashboard>()(
+const dashboardSchema = z.toZod<DashboardBody>()(
   z.object({
     members: z.object({ total: z.number().int().nonnegative() }),
     pendingInvites: z.number().int().nonnegative(),
@@ -27,7 +16,7 @@ const dashboardSchema = z.toZod<Dashboard>()(
 
 // `cancelledAt` is left out of the answer until a class is cancelled, so a
 // missing one is a class that was held.
-const attendanceClassesSchema = z.toZod<AttendanceClasses>()(
+const attendanceClassesSchema = z.toZod<AttendanceClassesBody>()(
   z.object({
     items: z.array(
       z.object({
@@ -42,11 +31,7 @@ const attendanceClassesSchema = z.toZod<AttendanceClasses>()(
 // World's own answer, which the generated contract does not cover.
 const onlineCountSchema = z.object({ online: z.number().int().nonnegative() });
 
-export type { AttendanceClass };
-
-export function parseDashboard(
-  value: unknown,
-): { enrolled: number; pendingInvites: number } | undefined {
+export function parseDashboard(value: unknown): DashboardFigures | undefined {
   const parsed = dashboardSchema.safeParse(value);
   return parsed.success
     ? {

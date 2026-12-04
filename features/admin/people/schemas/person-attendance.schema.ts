@@ -1,27 +1,11 @@
 import { z } from "zod";
 
-import type { components } from "@/core/api/client";
-import type { Simplify } from "@/core/api/schemas";
+import type {
+  AttendanceRun,
+  PersonAttendance,
+} from "../types/person-attendance.types";
 
-type Schemas = components["schemas"];
-
-// Only the fields the person page reads are kept, each bound to the generated
-// type, so a change in the contract fails the build here.
-type Run = Simplify<
-  Pick<
-    Schemas["StudentClassAttendanceDto"],
-    "id" | "title" | "startsAt" | "endsAt" | "presentSeconds" | "status"
-  >
->;
-
-type PersonAttendance = Simplify<
-  Pick<
-    Schemas["StudentAttendanceDto"],
-    "classes" | "present" | "partial" | "absent" | "percentage"
-  > & { runs: Run[] }
->;
-
-const runSchema = z.toZod<Run>()(
+const runSchema = z.toZod<AttendanceRun>()(
   z.object({
     id: z.string().min(1),
     title: z.string(),
@@ -39,13 +23,9 @@ const personAttendanceSchema = z.toZod<PersonAttendance>()(
     partial: z.number().int().nonnegative(),
     absent: z.number().int().nonnegative(),
     percentage: z.number().min(0).max(100),
-    // Newest first.
     runs: z.array(runSchema),
   }),
 );
-
-export type { PersonAttendance };
-export type AttendanceRun = Run;
 
 export function parsePersonAttendance(
   value: unknown,

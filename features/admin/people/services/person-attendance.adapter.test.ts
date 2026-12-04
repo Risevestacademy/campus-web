@@ -51,23 +51,21 @@ describe("readPersonAttendance", () => {
 
     expect(await readPersonAttendance(api, "c-1", "u-1")).toEqual({
       kind: "loaded",
-      attendance: {
-        classes: 1,
-        present: 1,
-        partial: 0,
-        absent: 0,
-        percentage: 75,
-        runs: [
-          {
-            id: "r-1",
-            title: "Design Foundations",
-            startsAt: "2026-09-30T14:00:00.000Z",
-            endsAt: "2026-09-30T15:00:00.000Z",
-            presentSeconds: 2700,
-            status: "present",
-          },
-        ],
-      },
+      classes: 1,
+      present: 1,
+      partial: 0,
+      absent: 0,
+      percentage: 75,
+      runs: [
+        {
+          id: "r-1",
+          title: "Design Foundations",
+          startsAt: "2026-09-30T14:00:00.000Z",
+          endsAt: "2026-09-30T15:00:00.000Z",
+          presentSeconds: 2700,
+          status: "present",
+        },
+      ],
     });
   });
 

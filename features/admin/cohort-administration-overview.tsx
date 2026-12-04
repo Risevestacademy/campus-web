@@ -30,9 +30,9 @@ import { ProgrammeTracksLink } from "./overview/programme-tracks-link";
 import {
   readDashboard,
   readWeekAttendance,
-  type WeekAttendance,
 } from "./overview/services/overview-api.adapter";
 import { weekOf } from "./overview/services/overview-week";
+import type { WeekAttendanceRead } from "./overview/types/overview.types";
 
 function firstNameOf(
   displayName: string | null | undefined,
@@ -44,7 +44,7 @@ function countText(count: number | undefined): string {
   return count === undefined ? "—" : String(count);
 }
 
-function attendanceStat(attendance: WeekAttendance): OverviewStat {
+function attendanceStat(attendance: WeekAttendanceRead): OverviewStat {
   const base = { id: "attendance", label: "Attendance" } as const;
 
   if (attendance.kind === "unavailable") {
@@ -88,16 +88,17 @@ export async function CohortAdministrationOverview({
     label: "Online now",
     value: <OnlineNowValue cohortId={cohortId} />,
     caption:
-      dashboard === undefined
+      dashboard.kind === "unavailable"
         ? "in this cohort"
         : `of ${dashboard.enrolled} enrolled`,
   };
   const invitesStat: OverviewStat = {
     id: "invites",
     label: "Pending invites",
-    value: dashboard === undefined ? "—" : String(dashboard.pendingInvites),
+    value:
+      dashboard.kind === "unavailable" ? "—" : String(dashboard.pendingInvites),
     caption:
-      dashboard === undefined
+      dashboard.kind === "unavailable"
         ? "Couldn't load invites"
         : "waiting for an answer",
   };
