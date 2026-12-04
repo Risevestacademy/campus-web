@@ -47,6 +47,7 @@ import { parseRoster } from "@/features/admin/people/schemas/roster.schema";
 import { parseReturnTo } from "@/features/auth/schemas/return-to";
 import { parseSessionBody } from "@/features/auth/schemas/session.schema";
 import { parseCalendarEvents } from "@/features/calendar/schemas/calendar-events.schema";
+import { parseCalendarLocation } from "@/features/calendar/schemas/calendar-location.schema";
 import { parseRoomEntry } from "@/features/calendar/schemas/room-entry.schema";
 import {
   parseCreatedRoomLink,
@@ -1071,6 +1072,35 @@ describe("Data privacy eval (threshold: every case holds)", () => {
 
       expect(keyPaths(invite)).toEqual(PENDING_INVITE_ALLOW_LIST);
     });
+  });
+
+  describe("the address names a place and nothing else", () => {
+    it("reads only a view from three and a real day, whatever else the address carries", () => {
+      const place = parseCalendarLocation(
+        new URLSearchParams(
+          "view=month&date=2026-10-15&title=Dentist&email=ada@campus.local&token=abc",
+        ),
+      );
+
+      expect(Object.keys(place).sort()).toEqual(["anchor", "view"]);
+      expect(JSON.stringify(place)).not.toMatch(/Dentist|ada@|token|abc/);
+    });
+
+    it.each([
+      ["view", "<img src=x onerror=alert(1)>"],
+      ["view", "month\nSet-Cookie: x=1"],
+      ["date", "2026-10-15<script>"],
+      ["date", "../../etc/passwd"],
+    ])(
+      "never lets %s=%j become anything but the usual place",
+      (name, value) => {
+        const place = parseCalendarLocation(
+          new URLSearchParams({ [name]: value }),
+        );
+
+        expect(place).toEqual({ view: "week", anchor: null });
+      },
+    );
   });
 
   describe("a member's calendar never reaches a screen beyond what it shows", () => {

@@ -5,7 +5,7 @@ import { Checkbox } from "@/shared/ui/checkbox";
 import {
   type CalendarFilters as Filters,
   toggleCalendarFilter,
-} from "../store/calendar-view-store";
+} from "../store/calendar-filters-store";
 
 const FILTERS: readonly { name: keyof Filters; label: string }[] = [
   { name: "campus", label: "Campus events" },

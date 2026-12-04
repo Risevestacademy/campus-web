@@ -64,9 +64,22 @@ that overlap share the column.
 - **One read per range.** `readCalendarEvents` asks campus-api for the range on
   screen (never more than the 62 days it reads), and TanStack Query keeps each
   range for a minute. The days before stay on screen while the next load.
-- **What the panel and the page share** lives in `store/calendar-view-store`:
-  the view, the day it is built around and the two filters. Nothing of it is
-  saved. `hooks/use-calendar-model` joins it to the read for both.
+- **The place is in the address.** The view and the day it is built around are
+  `?view=month&date=2026-10-01` (`schemas/calendar-location.schema`), so a
+  reload or a shared link opens the same place. The usual place, this week, has
+  a bare address. Anything the address gets wrong, a view that is not one of the
+  three or a day that is not a real one, reads as the usual place and never as
+  an error. On the calendar page a change replaces the address in place
+  (`window.history.replaceState`, which Next keeps `useSearchParams` in step
+  with), so it costs no request and the back button leaves the page. From the
+  panel on another page, pressing a day goes to the calendar on that day, and
+  the arrows only turn the small calendar's own page. A reload still passes
+  through pre-join, which carries the place in `returnTo`.
+- **The two filters are in memory.** `store/calendar-filters-store` holds
+  Campus events and Busy from Google. They are a way of looking, not a place,
+  and the panel shows them on pages that have no calendar address to put them
+  in. Nothing of them is saved. `hooks/use-calendar-model` joins both to the
+  read, for the panel and the page.
 - **LIVE and Join.** An event with a room is live from ten minutes before it
   starts until it ends, and shows LIVE in words (not colour alone) with a Join
   link. The clock is the shared `useNow`, every 30 seconds, and
@@ -147,6 +160,28 @@ shown to students or guests.
   was slow comes back without a reload.
 - **Disconnecting asks once.** The plug button opens a short note on what it does,
   and its button is the confirmation.
+- **The place is in the address, and the hook reads it.** `docs/architectural-plan.md`
+  puts navigation state in the URL and has a page parse its params once
+  (Validation rule 8). The calendar's day and view
+  (`?view=month&date=2026-10-01`) differ from that in three ways, because the
+  panel sits in the campus layout, which receives no `searchParams`, and a
+  `replaceState` change can only be read on the client:
+  - `useCalendarNavigation` parses the address, with the Zod schema in
+    `parseCalendarLocation`. It runs from both the page and the panel, so
+    neither parses URL text and nothing below the hook does.
+  - A change on the calendar page uses `window.history.replaceState`, so Back
+    and Forward do not step through calendar moves. A `router.replace` would
+    ask the server for the page on every arrow press. From another page,
+    choosing a day uses `router.push` to the calendar.
+  - The two filters (campus, busy) stay in memory in
+    `store/calendar-filters-store.ts`. They are a view over the events already
+    fetched, not a place a link should open on.
+- **What that means for a link.** A reload or a shared link opens the same day
+  and view, and a wrong value opens this week, never an error. A day that is
+  today is left out of the address, so a tab left open overnight keeps following
+  the day it is. If the panel moves somewhere that receives `searchParams`, the
+  hook can give way to the plan's rule: parse at the page and pass the place
+  down.
 
 ## Modules
 
@@ -154,7 +189,7 @@ shown to students or guests.
 | ------------- | ------------------------------------------------------------------ | ------------------- |
 | `schemas/`    | the outcomes of connecting and the events, parsed from campus-api  | `@/core/api/client` |
 | `services/`   | the events and disconnect calls, ranges, placement, labels, words  | `@/core/api/client` |
-| `store/`      | the view, the day shown and the filters, shared by panel and page  | none                |
+| `store/`      | the two filters, shared by panel and page                          | none                |
 | `hooks/`      | the events query, the model, the clock, disconnecting, connecting  | `@/core/session`    |
 | `components/` | the panel, the page, the grids, event blocks and details, the menu | none                |
 

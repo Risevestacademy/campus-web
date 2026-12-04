@@ -1,4 +1,5 @@
-export type CalendarView = "day" | "week" | "month";
+export const CALENDAR_VIEWS = ["day", "week", "month"] as const;
+export type CalendarView = (typeof CALENDAR_VIEWS)[number];
 
 export type CalendarWindow = Readonly<{ from: string; to: string }>;
 

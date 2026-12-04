@@ -75,7 +75,12 @@ export function CalendarPanel({
           {access === "none" ? null : (
             <NewRoomLinkButton access={access} cohortId={cohortId} />
           )}
-          <CalendarMiniMonth anchor={anchor} visible={range} now={now} />
+          <CalendarMiniMonth
+            anchor={anchor}
+            visible={range}
+            now={now}
+            navigation={model.navigation}
+          />
           <CalendarTodayList events={today} now={now} />
           <CalendarFilters filters={filters} />
         </>

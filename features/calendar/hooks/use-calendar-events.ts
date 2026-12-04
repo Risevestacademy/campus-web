@@ -9,13 +9,14 @@ import {
   type CalendarRead,
   readCalendarEvents,
 } from "../services/calendar-api.adapter";
+import { anchorOf } from "../services/calendar-location";
 import {
   type CalendarRange,
   rangeOf,
   startOfDay,
   windowOf,
 } from "../services/calendar-window";
-import { anchorOf, useCalendarView } from "../store/calendar-view-store";
+import { useCalendarNavigation } from "./use-calendar-navigation";
 
 export const CALENDAR_EVENTS_KEY = ["calendar", "events"] as const;
 
@@ -107,17 +108,13 @@ function useHeldRead(
 }
 
 // The range the grid is showing, from what the panel and the page share.
-export function useVisibleRange() {
-  const current = useCalendarView();
+export function useVisibleRange(cohortId: string) {
+  const navigation = useCalendarNavigation(cohortId);
   const tick = useNow(HALF_MINUTE);
   const now = useMemo(() => new Date(tick), [tick]);
-  const anchor = anchorOf(current, now);
-  return {
-    now,
-    anchor,
-    view: current.view,
-    range: rangeOf(current.view, anchor),
-  };
+  const { view } = navigation.location;
+  const anchor = anchorOf(navigation.location, now);
+  return { now, anchor, view, range: rangeOf(view, anchor), navigation };
 }
 
 // Today's events for the Today list. The visible range often holds today
