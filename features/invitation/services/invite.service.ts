@@ -3,11 +3,17 @@ import { type ExceptionCode, parseExceptionCode } from "@/core/api/schemas";
 
 import {
   parseAcceptedCohort,
+  parseDeclined,
+  parseFlaggedAt,
   parseInvitePreview,
   parsePendingInvite,
 } from "../schemas/invite.schema";
 import type {
   InviteAcceptance,
+  InviteDecision,
+  InviteDeclining,
+  InviteFlag,
+  InviteFlagging,
   InvitePreview,
   InviteProblem,
   InviteRead,
@@ -99,20 +105,56 @@ function campusDestination(cohortId: string | null): string {
 }
 
 // inviteId is sent even for a provisional session: a full-access member must
-// name the invite they saw, so a replacement is never accepted unseen.
+// name the invite they saw, so a replacement is never answered unseen.
+function postDecision(
+  api: ApiClient,
+  decision: InviteDecision,
+  inviteId: string,
+) {
+  return () =>
+    api.POST("/v1/invites/decision", { body: { decision, inviteId } });
+}
+
 export async function acceptInvite(
   api: ApiClient,
   inviteId: string,
 ): Promise<InviteAcceptance> {
   const read = await readInvite(
-    () =>
-      api.POST("/v1/invites/decision", {
-        body: { decision: "accept", inviteId },
-      }),
+    postDecision(api, "accept", inviteId),
     parseAcceptedCohort,
   );
 
   return read.kind === "loaded"
     ? { kind: "accepted", destination: campusDestination(read.invite) }
     : read;
+}
+
+export async function declineInvite(
+  api: ApiClient,
+  inviteId: string,
+): Promise<InviteDeclining> {
+  const read = await readInvite(
+    postDecision(api, "decline", inviteId),
+    parseDeclined,
+  );
+
+  return read.kind === "loaded" ? { kind: "declined" } : read;
+}
+
+export async function flagInvite(
+  api: ApiClient,
+  { message, inviteId }: InviteFlag,
+): Promise<InviteFlagging> {
+  const read = await readInvite(
+    () =>
+      api.POST("/v1/invites/flag", {
+        body: { message, inviteId },
+      }),
+    parseFlaggedAt,
+  );
+
+  if (read.kind === "loaded") return { kind: "flagged" };
+  // On this route a plain CONFLICT means the invite already carries a flag,
+  // which is all the invitee was asking for.
+  return read.problem === "already-member" ? { kind: "flagged" } : read;
 }

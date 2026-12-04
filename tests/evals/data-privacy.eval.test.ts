@@ -17,6 +17,7 @@ import {
   type ServerMessage,
 } from "@/core/realtime";
 import { readWorldOrigin } from "@/core/realtime/configuration";
+import { parseSiteOrigin } from "@/core/seo/site";
 import {
   parseSignedUpload,
   parseUploadLimits,
@@ -32,11 +33,30 @@ import {
 } from "@/features/admin/invites/schemas/invite.schema";
 import { parseGroupOptions } from "@/features/admin/invites/schemas/mentorship-group.schema";
 import {
+  parseCampusMaps,
+  parseMapProblems,
+  parseSpacePage,
+  parseSyncResult,
+} from "@/features/admin/maps/schemas/maps.schema";
+import { parseSpaceGrants } from "@/features/admin/maps/schemas/space-grants.schema";
+import {
   parsePeopleList,
   parsePersonCard,
 } from "@/features/admin/people/schemas/people.schema";
+import { parseRoster } from "@/features/admin/people/schemas/roster.schema";
 import { parseReturnTo } from "@/features/auth/schemas/return-to";
 import { parseSessionBody } from "@/features/auth/schemas/session.schema";
+import { parseCalendarEvents } from "@/features/calendar/schemas/calendar-events.schema";
+import { parseCalendarLocation } from "@/features/calendar/schemas/calendar-location.schema";
+import { parseRoomEntry } from "@/features/calendar/schemas/room-entry.schema";
+import {
+  parseCreatedRoomLink,
+  parseLinkableSpacePage,
+} from "@/features/calendar/schemas/room-link.schema";
+import {
+  parseAttachedFile,
+  parseFileLink,
+} from "@/features/campus/schemas/chat-attachment.schema";
 import { checkConnection } from "@/features/campus/services/connection-check/check-connection";
 import {
   type ConnectionCheckAccess,
@@ -109,6 +129,7 @@ const FEEDBACK_RECORD_ALLOW_LIST = [
 ].sort();
 
 const PERSON_ALLOW_LIST = [
+  "accessExpiresAt",
   "avatarUrl",
   "displayName",
   "email",
@@ -118,7 +139,22 @@ const PERSON_ALLOW_LIST = [
   "role",
   "status",
   "systemRole",
+  "trackId",
   "trackName",
+];
+const FORMER_MEMBER_ALLOW_LIST = [
+  "accessExpiresAt",
+  "dismissalReason",
+  "leftAt",
+  "role",
+  "status",
+  "track.name",
+  "user.avatarUrl",
+  "user.displayName",
+  "user.email",
+  "user.firstName",
+  "user.id",
+  "user.lastName",
 ];
 const IMPORT_ALLOW_LIST = [
   "failed[].email",
@@ -216,6 +252,7 @@ const INVITE_PREVIEW_ALLOW_LIST = [
 const PENDING_INVITE_ALLOW_LIST = [
   "cohort.name",
   "cohortRole",
+  "flaggedAt",
   "id",
   "systemRole",
   "track.name",
@@ -223,6 +260,43 @@ const PENDING_INVITE_ALLOW_LIST = [
   "user.email",
   "user.firstName",
   "user.lastName",
+];
+
+const CALENDAR_BUSY_ALLOW_LIST = [
+  "connected",
+  "events[].allDay",
+  "events[].end",
+  "events[].id",
+  "events[].kind",
+  "events[].response",
+  "events[].start",
+  "events[].status",
+  "truncated",
+];
+const CALENDAR_CAMPUS_ALLOW_LIST = [
+  "connected",
+  "events[].allDay",
+  "events[].end",
+  "events[].googleUrl",
+  "events[].id",
+  "events[].kind",
+  "events[].location",
+  "events[].response",
+  "events[].room.code",
+  "events[].room.spaceName",
+  "events[].start",
+  "events[].status",
+  "events[].title",
+  "truncated",
+];
+
+const ROOM_LINK_ALLOW_LIST = ["code", "spaceName", "title", "url"];
+const ROOM_ENTRY_ALLOW_LIST = ["cohortId", "spaceKey"];
+const LINKABLE_SPACES_ALLOW_LIST = [
+  "page",
+  "spaces[].id",
+  "spaces[].name",
+  "totalPages",
 ];
 
 const ANALYTICS_ALLOW_LIST: Record<string, string[]> = {
@@ -271,6 +345,7 @@ const ANALYTICS_ALLOW_LIST: Record<string, string[]> = {
   "cohort.created": ["cohort_status"],
   "identity.profile_setup_completed": ["cohort_id", "role", "track_id"],
   "identity.profile_setup_started": ["cohort_id", "role", "track_id"],
+  "invitation.declined": [],
   "invitation.missing_link_shown": [],
   "realtime.closed": ["action", "code", "reason"],
   "realtime.connected": ["reconnect"],
@@ -309,6 +384,7 @@ const WORLD_FRAME_ALLOW_LIST: Record<ServerMessage["type"], string[]> = {
   call: [
     "call.audibleRadius",
     "call.hearing",
+    "call.room",
     "call.token",
     "call.url",
     "type",
@@ -337,7 +413,7 @@ const WORLD_FRAME_ALLOW_LIST: Record<ServerMessage["type"], string[]> = {
   notification: ["type"],
   positionCorrected: [...under("player", PLAYER_PATHS), "type"],
   replaced: ["type"],
-  said: ["at", "id", "spaceKey", "text", "type", "userId"],
+  said: ["at", "attachment", "id", "spaceKey", "text", "type", "userId"],
   spaceChanged: ["spaceKey", "type", "userId"],
   statusChanged: ["status", "type", "until", "userId"],
   snapshot: [
@@ -516,6 +592,7 @@ describe("Data privacy eval (threshold: every case holds)", () => {
                   track: { id: "t-1", name: "Backend", code: "BE" },
                   role: "student",
                   status: "active",
+                  accessExpiresAt: null,
                   joinedAt: "2026-09-22T12:00:00.000Z",
                 },
               ],
@@ -533,6 +610,38 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       );
 
       expect(keyPaths(page?.people[0])).toEqual(PERSON_ALLOW_LIST);
+    });
+
+    it("keeps only the former member fields the Former members list reads, never the membership id or the account's status", () => {
+      const page = parseRoster({
+        items: [
+          {
+            id: "m-1",
+            role: "student",
+            status: "dismissed",
+            state: "ended",
+            dismissalReason: "Posted the answer to a live assessment.",
+            user: {
+              id: "u-1",
+              email: "ada@campus.local",
+              firstName: "Ada",
+              lastName: "Lovelace",
+              displayName: null,
+              avatarUrl: null,
+              status: "suspended",
+              ...UNEXPECTED,
+            },
+            track: { id: "t-1", name: "Backend", code: "BE", ...UNEXPECTED },
+            joinedAt: "2026-09-22T12:00:00.000Z",
+            leftAt: "2026-10-13T12:00:00.000Z",
+            accessExpiresAt: null,
+            ...UNEXPECTED,
+          },
+        ],
+        meta: { page: 1, totalPages: 1, total: 1, perPage: 20, ...UNEXPECTED },
+      });
+
+      expect(keyPaths(page?.members[0])).toEqual(FORMER_MEMBER_ALLOW_LIST);
     });
 
     it("keeps only the invite fields the Invites page reads, never who sent it or any link", () => {
@@ -642,6 +751,39 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       });
 
       expect(keyPaths(card)).toEqual(PERSON_CARD_ALLOW_LIST);
+    });
+
+    it("keeps only what a chat line carries of a file campus-api tied to the call, never its link", () => {
+      const file = parseAttachedFile({
+        id: "9a0b8f10-1b64-4a3e-bf1a-2f5a58a0f4de",
+        fileName: "onboarding-flow.pdf",
+        contentType: "application/pdf",
+        sizeBytes: 1_234_567,
+        url: "https://storage.example.test/signed?token=secret",
+        urlExpiresAt: "2026-11-17T15:15:00.000Z",
+        ...UNEXPECTED,
+      });
+
+      expect(keyPaths(file)).toEqual([
+        "contentType",
+        "fileName",
+        "mediaId",
+        "sizeBytes",
+      ]);
+    });
+
+    it("keeps only the address of a fresh file link, and only over https", () => {
+      const body = {
+        id: "9a0b8f10-1b64-4a3e-bf1a-2f5a58a0f4de",
+        fileName: "onboarding-flow.pdf",
+        url: "https://storage.example.test/signed?token=secret",
+        ...UNEXPECTED,
+      };
+
+      expect(parseFileLink(body)).toBe(body.url);
+      expect(
+        parseFileLink({ ...body, url: "http://storage.example.test/x" }),
+      ).toBeUndefined();
     });
 
     it("keeps only the own-profile fields the account menu and editor read, never consent or the system role", () => {
@@ -773,10 +915,356 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       ).toEqual({ id: "f-1" });
     });
 
+    it("keeps only the map fields that choose and describe the entry map", () => {
+      const maps = parseCampusMaps([
+        {
+          id: "22222222-2222-4222-8222-222222222222",
+          key: "campus",
+          name: "Campus",
+          isEntry: true,
+          retiredAt: null,
+          syncedVersion: "version-2",
+          syncedAt: "2026-11-24T10:00:00.000Z",
+          publishedAt: "2026-11-24T10:05:00.000Z",
+          publishedVersion: "version-1",
+          ...UNEXPECTED,
+        },
+      ]);
+
+      expect(keyPaths(maps)).toEqual([
+        "[].id",
+        "[].isEntry",
+        "[].key",
+        "[].name",
+        "[].publishedVersion",
+        "[].retiredAt",
+        "[].syncedVersion",
+      ]);
+    });
+
+    it("keeps only what names who may enter a space", () => {
+      const grants = parseSpaceGrants([
+        {
+          id: "66666666-6666-4666-8666-666666666666",
+          spaceId: "55555555-5555-4555-8555-555555555555",
+          grantedBy: "22222222-2222-4222-8222-222222222222",
+          validFrom: "2026-11-01T09:00:00.000Z",
+          validTo: null,
+          live: true,
+          ...UNEXPECTED,
+          subject: {
+            type: "user",
+            userId: "22222222-2222-4222-8222-222222222222",
+            email: "ada@campus.local",
+            displayName: "Ada L.",
+            ...UNEXPECTED,
+          },
+        },
+      ]);
+
+      expect(keyPaths(grants)).toEqual([
+        "[].id",
+        "[].live",
+        "[].subject.displayName",
+        "[].subject.email",
+        "[].subject.type",
+      ]);
+    });
+
+    it("keeps only the space fields the Maps page edits", () => {
+      const page = parseSpacePage({
+        items: [
+          {
+            id: "11111111-1111-4111-8111-111111111111",
+            mapId: "22222222-2222-4222-8222-222222222222",
+            kind: null,
+            access: "normal",
+            audioMode: "proximity",
+            key: "room_space_1",
+            name: "room_space_1",
+            isMapDefault: false,
+            capacity: null,
+            audibleRadius: "8.50",
+            subscribeRadius: "10.00",
+            hysteresisFactor: "1.20",
+            retiredAt: null,
+            createdAt: "2026-11-01T09:00:00.000Z",
+            updatedAt: "2026-11-01T09:00:00.000Z",
+            ...UNEXPECTED,
+          },
+        ],
+        meta: { page: 1, totalPages: 1, total: 1, perPage: 100, ...UNEXPECTED },
+      });
+
+      expect(keyPaths(page)).toEqual([
+        "spaces[].access",
+        "spaces[].audioMode",
+        "spaces[].capacity",
+        "spaces[].id",
+        "spaces[].isMapDefault",
+        "spaces[].key",
+        "spaces[].kind",
+        "spaces[].mapId",
+        "spaces[].name",
+        "totalPages",
+      ]);
+    });
+
+    it("keeps only the map sync fields the Maps page marks", () => {
+      const result = parseSyncResult({
+        dryRun: true,
+        changed: true,
+        ...UNEXPECTED,
+        maps: [
+          {
+            outcome: "updated",
+            key: "campus",
+            version: "d686dbad05445e71",
+            isEntry: true,
+            ...UNEXPECTED,
+            spaces: {
+              added: [
+                { key: "library", name: "Library", kind: null, ...UNEXPECTED },
+              ],
+              restored: [],
+              retired: [],
+              needsKind: [],
+              ...UNEXPECTED,
+            },
+            desks: { added: [], restored: [], retired: [], ...UNEXPECTED },
+          },
+        ],
+      });
+
+      expect(keyPaths(result)).toEqual([
+        "changed",
+        "dryRun",
+        "maps[].desks.added[]",
+        "maps[].desks.restored[]",
+        "maps[].desks.retired[]",
+        "maps[].isEntry",
+        "maps[].key",
+        "maps[].outcome",
+        "maps[].spaces.added[].key",
+        "maps[].spaces.added[].kind",
+        "maps[].spaces.added[].name",
+        "maps[].spaces.needsKind[]",
+        "maps[].spaces.restored[]",
+        "maps[].spaces.retired[]",
+      ]);
+    });
+
+    it("keeps only the lines of a map sync rejection", () => {
+      expect(
+        parseMapProblems({
+          error: {
+            code: "CONFLICT",
+            message: "Rejected",
+            details: { problems: ["campus: no spawn point"], ...UNEXPECTED },
+            ...UNEXPECTED,
+          },
+        }),
+      ).toEqual(["campus: no spawn point"]);
+    });
+
     it("keeps only the pending-invite fields the confirmation renders", () => {
       const invite = parsePendingInvite({ ...pendingInvite(), ...UNEXPECTED });
 
       expect(keyPaths(invite)).toEqual(PENDING_INVITE_ALLOW_LIST);
+    });
+  });
+
+  describe("the address names a place and nothing else", () => {
+    it("reads only a view from three and a real day, whatever else the address carries", () => {
+      const place = parseCalendarLocation(
+        new URLSearchParams(
+          "view=month&date=2026-10-15&title=Dentist&email=ada@campus.local&token=abc",
+        ),
+      );
+
+      expect(Object.keys(place).sort()).toEqual(["anchor", "view"]);
+      expect(JSON.stringify(place)).not.toMatch(/Dentist|ada@|token|abc/);
+    });
+
+    it.each([
+      ["view", "<img src=x onerror=alert(1)>"],
+      ["view", "month\nSet-Cookie: x=1"],
+      ["date", "2026-10-15<script>"],
+      ["date", "../../etc/passwd"],
+    ])(
+      "never lets %s=%j become anything but the usual place",
+      (name, value) => {
+        const place = parseCalendarLocation(
+          new URLSearchParams({ [name]: value }),
+        );
+
+        expect(place).toEqual({ view: "week", anchor: null });
+      },
+    );
+  });
+
+  describe("a member's calendar never reaches a screen beyond what it shows", () => {
+    const room = {
+      code: "k3F9xQ2pLm",
+      cohortId: "c-1",
+      spaceId: "s-1",
+      spaceKey: "pod-a",
+      spaceName: "Pod A",
+      title: "Design review",
+    };
+    const rawEvent = (overrides: Record<string, unknown> = {}) => ({
+      id: "e-1",
+      title: "Private dentist appointment",
+      start: "2026-09-30T14:00:00+01:00",
+      end: "2026-09-30T15:00:00+01:00",
+      allDay: false,
+      status: "confirmed",
+      response: "accepted",
+      location: "12 Hospital Road",
+      meetingUrl: "https://meet.google.com/abc-defg-hij",
+      url: "https://www.google.com/calendar/event?eid=abc",
+      room: null,
+      ...UNEXPECTED,
+      ...overrides,
+    });
+    const answer = (events: unknown[]) => ({
+      connected: true,
+      truncated: false,
+      events,
+      ...UNEXPECTED,
+    });
+
+    it("keeps only the times of an event with no room", () => {
+      const parsed = parseCalendarEvents(answer([rawEvent()]), "c-1");
+
+      expect(keyPaths(parsed)).toEqual(CALENDAR_BUSY_ALLOW_LIST);
+      expect(JSON.stringify(parsed)).not.toMatch(
+        /dentist|Hospital|meet\.google|calendar\/event/,
+      );
+    });
+
+    it("keeps only the times of an event whose room is in another cohort", () => {
+      const parsed = parseCalendarEvents(
+        answer([rawEvent({ room: { ...room, cohortId: "c-2" } })]),
+        "c-1",
+      );
+
+      expect(keyPaths(parsed)).toEqual(CALENDAR_BUSY_ALLOW_LIST);
+      expect(JSON.stringify(parsed)).not.toMatch(/dentist|Hospital|Pod A|k3F9/);
+    });
+
+    it("keeps only the fields shown for an event in this cohort's room, and never the meeting link", () => {
+      const parsed = parseCalendarEvents(
+        answer([rawEvent({ room: { ...room, ...UNEXPECTED } })]),
+        "c-1",
+      );
+
+      expect(keyPaths(parsed)).toEqual(CALENDAR_CAMPUS_ALLOW_LIST);
+      expect(JSON.stringify(parsed)).not.toMatch(/meet\.google|spaceId|pod-a/);
+    });
+
+    it("keeps Google's own event address", () => {
+      const url = "https://www.google.com/calendar/event?eid=abc";
+      const parsed = parseCalendarEvents(
+        answer([rawEvent({ room, url })]),
+        "c-1",
+      );
+
+      expect(JSON.stringify(parsed)).toContain(url);
+    });
+
+    it("still shows an event with a very long title and place as Busy, and keeps neither", () => {
+      const parsed = parseCalendarEvents(
+        answer([
+          rawEvent({ title: "T".repeat(301), location: "L".repeat(301) }),
+        ]),
+        "c-1",
+      );
+
+      expect(parsed?.events).toHaveLength(1);
+      expect(keyPaths(parsed)).toEqual(CALENDAR_BUSY_ALLOW_LIST);
+      expect(JSON.stringify(parsed)).not.toMatch(/TTTT|LLLL/);
+    });
+
+    it.each([
+      "http://www.google.com/calendar/event?eid=abc",
+      "https://evil.example/calendar/event",
+      "javascript:alert(1)",
+      "https://evilgoogle.com/calendar/event",
+      "https://www.google.com.evil.example/calendar/event",
+      "https://www.google.com@evil.example/calendar/event",
+      "https://sites.google.com/view/x",
+      "https://www.google.com/url?q=https://evil.example",
+    ])("never keeps %s as a link to follow", (url) => {
+      const parsed = parseCalendarEvents(
+        answer([rawEvent({ room, url })]),
+        "c-1",
+      );
+
+      expect(JSON.stringify(parsed)).not.toContain(url);
+    });
+  });
+
+  describe("a room link and the spaces offered for one carry only what the dialog shows", () => {
+    it("keeps only the words to paste, never who the link is for or its runs", () => {
+      const link = parseCreatedRoomLink({
+        audience: "mentorship-group",
+        code: "k3F9xQ2pLm",
+        url: "https://campus.example/join/k3F9xQ2pLm",
+        title: "Design review",
+        cohortId: "c-1",
+        spaceId: "s-1",
+        spaceKey: "pod-a",
+        spaceName: "Pod A",
+        cohortTrackId: null,
+        mentorshipGroupId: "g-1",
+        startsAt: "2026-11-05T10:00:00.000Z",
+        ...UNEXPECTED,
+      });
+
+      expect(keyPaths(link)).toEqual(ROOM_LINK_ALLOW_LIST);
+    });
+
+    it("keeps only the cohort and space of a room link entered, and nothing it is sent beside", () => {
+      const entry = parseRoomEntry({
+        cohortId: "c-1",
+        spaceKey: "pod-a",
+        code: "k3F9xQ2pLm",
+        title: "Design review",
+        spaceName: "Pod A",
+        startsAt: "2026-09-30T09:00:00.000Z",
+        admitted: true,
+        ...UNEXPECTED,
+      });
+
+      expect(keyPaths(entry)).toEqual(ROOM_ENTRY_ALLOW_LIST);
+      expect(JSON.stringify(entry)).not.toMatch(
+        /Design review|Pod A|admitted|k3F9|startsAt|phone|internalNote/,
+      );
+    });
+
+    it("keeps only the id and name of a space, and drops one that takes no link", () => {
+      const page = parseLinkableSpacePage({
+        items: [
+          {
+            id: "s-1",
+            mapId: "m-1",
+            kind: "classroom",
+            access: "designated",
+            key: "pod-a",
+            name: "Pod A",
+            isMapDefault: false,
+            capacity: 25,
+            ...UNEXPECTED,
+          },
+          { id: "s-2", name: "Corridors", kind: "open", isMapDefault: true },
+          { id: "s-3", name: "Not set up", kind: null, isMapDefault: false },
+        ],
+        meta: { page: 1, perPage: 100, total: 3, totalPages: 1 },
+      });
+
+      expect(keyPaths(page)).toEqual(LINKABLE_SPACES_ALLOW_LIST);
+      expect(page?.spaces).toEqual([{ id: "s-1", name: "Pod A" }]);
     });
   });
 
@@ -798,6 +1286,38 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       },
     );
 
+    it("keeps only the file fields of a said frame that carries a file", () => {
+      const parsed = parsedMessage(
+        JSON.stringify({
+          ...serverFrames.said,
+          text: "",
+          attachment: {
+            mediaId: "9a0b8f10-1b64-4a3e-bf1a-2f5a58a0f4de",
+            fileName: "onboarding-flow.pdf",
+            contentType: "application/pdf",
+            sizeBytes: 1_234_567,
+            url: "https://storage.example.test/signed?token=secret",
+            ...UNEXPECTED,
+          },
+        }),
+      );
+
+      expect(keyPaths(parsed)).toEqual([
+        "at",
+        ...under("attachment", [
+          "contentType",
+          "fileName",
+          "mediaId",
+          "sizeBytes",
+        ]),
+        "id",
+        "spaceKey",
+        "text",
+        "type",
+        "userId",
+      ]);
+    });
+
     it("never carries the text of a frame it could not read", () => {
       const unknownType = parseServerMessage(
         JSON.stringify({ type: TOKEN, ...UNEXPECTED }),
@@ -811,7 +1331,7 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       );
     });
 
-    it("keeps only the call grant fields proximity audio reads", () => {
+    it("keeps only the call grant fields proximity audio and the space id read", () => {
       const call = parsedMessage(
         JSON.stringify({
           ...serverFrames.call,
@@ -823,11 +1343,8 @@ describe("Data privacy eval (threshold: every case holds)", () => {
         }),
       );
 
-      const {
-        room: _room,
-        subscribeRadius: _subscribeRadius,
-        ...expectedCall
-      } = serverFrames.call.call!;
+      const { subscribeRadius: _subscribeRadius, ...expectedCall } =
+        serverFrames.call.call!;
       expect(call).toEqual({
         type: "call",
         call: { ...expectedCall, token: TOKEN },
@@ -1070,6 +1587,17 @@ describe("Data privacy eval (threshold: every case holds)", () => {
     });
   });
 
+  describe("the site origin never names a host only Railway can reach", () => {
+    it.each(["https://WEB.RAILWAY.INTERNAL", "https://web.railway.internal."])(
+      "refuses the Railway private host %s before it becomes metadataBase",
+      (origin) => {
+        expect(() => parseSiteOrigin({ NEXT_PUBLIC_SITE_URL: origin })).toThrow(
+          "NEXT_PUBLIC_SITE_URL",
+        );
+      },
+    );
+  });
+
   describe("the connection check only connects to the pinned media host", () => {
     const MEDIA_ORIGIN = "wss://media.campus.example";
     const grant = {
@@ -1245,6 +1773,25 @@ describe("Data privacy eval (threshold: every case holds)", () => {
             NEXT_PUBLIC_MEDIA_URL: mediaUrl,
           }),
         ).toThrow("NEXT_PUBLIC_MEDIA_URL");
+      },
+    );
+
+    it.each([
+      "http://campus.example",
+      "http://localhost:3000",
+      "https://web.railway.internal",
+      "https://user:secret@campus.example",
+      "https://campus.example/path",
+      "https://campus.example/?q=1",
+    ])(
+      "rejects the site URL %s before it becomes metadataBase and turns on indexing",
+      (siteUrl) => {
+        expect(() =>
+          validateBuildEnvironment({
+            ...protectedBuild,
+            NEXT_PUBLIC_SITE_URL: siteUrl,
+          }),
+        ).toThrow("NEXT_PUBLIC_SITE_URL");
       },
     );
 

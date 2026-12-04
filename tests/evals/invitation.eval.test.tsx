@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { getURLFromRedirectError } from "next/dist/client/components/redirect";
@@ -13,9 +14,12 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { createApiClient } from "@/core/api/client";
 import { InvitationOffer, InviteConfirmation } from "@/features/invitation";
+import type { InviteDecision } from "@/features/invitation/types/invite.types";
 import { toast, Toaster } from "@/shared/ui/toast";
 import {
   acceptedDecision,
+  declinedDecision,
+  inviteFlagged,
   invitePreview,
   pendingInvite,
 } from "@/tests/fixtures/invites";
@@ -42,7 +46,13 @@ const API_ORIGIN = "https://api.example.test";
 const PREVIEW_URL = `${API_ORIGIN}/v1/invites/preview`;
 const VALIDATE_URL = `${API_ORIGIN}/v1/invites/validate-user-invite`;
 const DECISION_URL = `${TEST_ORIGIN}/api/v1/invites/decision`;
+const FLAG_URL = `${TEST_ORIGIN}/api/v1/invites/flag`;
 const ACCEPT_FAILURE = "We couldn't accept your invitation";
+const DECLINE_FAILURE = "We couldn't decline your invitation";
+const ANSWER_FAILURES = [ACCEPT_FAILURE, DECLINE_FAILURE];
+const FLAG_FAILURE =
+  "We couldn't send your message. Check your connection and try again.";
+const FLAGGED_STATUS = "Your Campus admin has your message.";
 
 const serverApi = createApiClient({ baseUrl: API_ORIGIN });
 
@@ -58,9 +68,12 @@ const malformed: Reply = () =>
 interface BackendAnswer {
   name: string;
   reply: Reply;
-  // What the visitor sees on a read (preview or validate), and after Accept.
+  // What the visitor sees on a read (preview or validate), after Accept, after
+  // Decline, and after sending a flag.
   read: string;
   accept: string;
+  decline: string;
+  flag: string;
 }
 
 const EXPIRED = "alert: This invitation has expired";
@@ -69,6 +82,9 @@ const ACCEPTED = "alert: You've already accepted this invitation + Google";
 const CLOSED = "alert: This invitation is no longer active";
 const READ_OUTAGE = "alert: We couldn't load this invitation + retry";
 const ACCEPT_OUTAGE = `toast: ${ACCEPT_FAILURE}`;
+const DECLINE_OUTAGE = `toast: ${DECLINE_FAILURE}`;
+const FLAG_OUTAGE = `dialog: ${FLAG_FAILURE}`;
+const FLAGGED = "status: flagged";
 
 const FAILURES: BackendAnswer[] = [
   {
@@ -76,80 +92,108 @@ const FAILURES: BackendAnswer[] = [
     reply: failure(401, "UNAUTHORIZED"),
     read: "go /sign-in",
     accept: "go /sign-in",
+    decline: "go /sign-in",
+    flag: "go /sign-in",
   },
   {
     name: "403",
     reply: failure(403, "FORBIDDEN"),
     read: EXPIRED,
     accept: EXPIRED,
+    decline: EXPIRED,
+    flag: EXPIRED,
   },
   {
     name: "404",
     reply: failure(404, "NOT_FOUND"),
     read: NOT_FOUND,
     accept: NOT_FOUND,
+    decline: NOT_FOUND,
+    flag: NOT_FOUND,
   },
   {
     name: "409 accepted",
     reply: failure(409, "INVITE_ALREADY_ACCEPTED"),
     read: ACCEPTED,
     accept: ACCEPTED,
+    decline: ACCEPTED,
+    flag: ACCEPTED,
   },
   {
     name: "409 declined",
     reply: failure(409, "INVITE_ALREADY_DECLINED"),
     read: CLOSED,
     accept: CLOSED,
+    decline: CLOSED,
+    flag: CLOSED,
   },
   {
     name: "409 revoked",
     reply: failure(409, "INVITE_REVOKED"),
     read: CLOSED,
     accept: CLOSED,
+    decline: CLOSED,
+    flag: CLOSED,
   },
   {
+    // On the flag route a plain CONFLICT means it is already flagged.
     name: "409 standing membership",
     reply: failure(409, "CONFLICT"),
     read: "alert: You're already a member of this cohort",
     accept: "alert: You're already a member of this cohort",
+    decline: "alert: You're already a member of this cohort",
+    flag: FLAGGED,
   },
   {
     name: "429",
     reply: failure(429, "RATE_LIMITED"),
     read: READ_OUTAGE,
     accept: ACCEPT_OUTAGE,
+    decline: DECLINE_OUTAGE,
+    flag: FLAG_OUTAGE,
   },
   {
     name: "500",
     reply: failure(500, "INTERNAL_ERROR"),
     read: READ_OUTAGE,
     accept: ACCEPT_OUTAGE,
+    decline: DECLINE_OUTAGE,
+    flag: FLAG_OUTAGE,
   },
   {
     name: "502 proxy",
     reply: failure(502, "INTERNAL_ERROR"),
     read: READ_OUTAGE,
     accept: ACCEPT_OUTAGE,
+    decline: DECLINE_OUTAGE,
+    flag: FLAG_OUTAGE,
   },
   {
     name: "malformed body",
     reply: malformed,
     read: READ_OUTAGE,
     accept: ACCEPT_OUTAGE,
+    decline: DECLINE_OUTAGE,
+    flag: FLAG_OUTAGE,
   },
   {
     name: "network failure",
     reply: () => HttpResponse.error(),
     read: READ_OUTAGE,
     accept: ACCEPT_OUTAGE,
+    decline: DECLINE_OUTAGE,
+    flag: FLAG_OUTAGE,
   },
 ];
 
+function shownAnswerFailure(): string | undefined {
+  return ANSWER_FAILURES.find((text) => screen.queryAllByText(text).length > 0);
+}
+
 // The toast is checked first: its live region may itself carry role="alert".
 function describeScreen(): string {
-  if (screen.queryAllByText(ACCEPT_FAILURE).length > 0) {
-    return `toast: ${ACCEPT_FAILURE}`;
-  }
+  const answerFailure = shownAnswerFailure();
+  if (answerFailure) return `toast: ${answerFailure}`;
   const [alert] = screen.queryAllByRole("alert");
   if (alert) {
     const title = alert.querySelector("h1, h2")?.textContent ?? "";
@@ -175,7 +219,11 @@ async function observeRead(
   }
 }
 
-async function observeAccept(reply: Reply): Promise<string> {
+async function observeAnswer(
+  reply: Reply,
+  answer: InviteDecision,
+  give: () => Promise<void>,
+): Promise<string> {
   mockApi.server.use(
     http.get(VALIDATE_URL, json(pendingInvite())),
     http.post(DECISION_URL, reply),
@@ -187,19 +235,72 @@ async function observeAccept(reply: Reply): Promise<string> {
     </>,
   );
 
-  fireEvent.click(screen.getByRole("button", { name: "Go to Campus" }));
+  await give();
   await waitFor(() => {
     expect(
       navigations.length > 0 ||
         screen.queryAllByRole("alert").length > 0 ||
-        screen.queryAllByText(ACCEPT_FAILURE).length > 0,
+        shownAnswerFailure() !== undefined,
     ).toBe(true);
   });
 
   const seen =
     navigations.length > 0 ? `go ${navigations.join(",")}` : describeScreen();
   const posts = mockApi.requests.filter(({ url }) => url === DECISION_URL);
-  return posts.length === 1 ? seen : `${seen} after ${posts.length} accepts`;
+  return posts.length === 1 ? seen : `${seen} after ${posts.length} ${answer}s`;
+}
+
+function observeAccept(reply: Reply): Promise<string> {
+  return observeAnswer(reply, "accept", async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Go to Campus" }));
+  });
+}
+
+function observeDecline(reply: Reply): Promise<string> {
+  return observeAnswer(reply, "decline", async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Decline invitation" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Decline invitation" }),
+    );
+  });
+}
+
+async function observeFlag(reply: Reply): Promise<string> {
+  mockApi.server.use(
+    http.get(VALIDATE_URL, json(pendingInvite())),
+    http.post(FLAG_URL, reply),
+  );
+  render(
+    <>
+      {withQueryClient(await InviteConfirmation({ api: serverApi }))}
+      <Toaster />
+    </>,
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: "Flag an Issue" }));
+  fireEvent.change(await screen.findByLabelText("What's wrong?"), {
+    target: { value: "Wrong track" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Send to admin" }));
+  await waitFor(() => {
+    expect(
+      navigations.length > 0 ||
+        screen.queryByText(FLAGGED_STATUS, { exact: false }) !== null ||
+        screen.queryByText(FLAG_FAILURE) !== null ||
+        // A settled invite replaces the actions with its notice.
+        screen.queryByRole("button", { name: "Go to Campus", hidden: true }) ===
+          null,
+    ).toBe(true);
+  });
+
+  let seen: string;
+  if (navigations.length > 0) seen = `go ${navigations.join(",")}`;
+  else if (screen.queryByText(FLAG_FAILURE)) seen = FLAG_OUTAGE;
+  else if (screen.queryByText(FLAGGED_STATUS, { exact: false })) seen = FLAGGED;
+  else seen = describeScreen();
+  const posts = mockApi.requests.filter(({ url }) => url === FLAG_URL);
+  return posts.length === 1 ? seen : `${seen} after ${posts.length} flags`;
 }
 
 function settleRun() {
@@ -239,7 +340,7 @@ async function collectMismatches(
   return mismatches;
 }
 
-describe("Invitation eval (threshold: 0 mismatched outcomes, 0 automatic retries, 0 navigations on a failed accept)", () => {
+describe("Invitation eval (threshold: 0 mismatched outcomes, 0 automatic retries, 0 navigations on a failed accept, decline or flag)", () => {
   it("shows the right screen for every answer to the invite preview", async () => {
     const answers = [
       {
@@ -309,6 +410,53 @@ describe("Invitation eval (threshold: 0 mismatched outcomes, 0 automatic retries
         expected: accept,
       })),
       observeAccept,
+    );
+
+    expect(mismatches).toEqual([]);
+  });
+
+  it("leaves the invitation only on a declined answer, explains every other, and declines once per click", async () => {
+    const answers = [
+      {
+        name: "200",
+        reply: json(declinedDecision()),
+        decline: "go /sign-in?error=invite_declined",
+      },
+      {
+        name: "200 accepted",
+        reply: json(acceptedDecision("c-1")),
+        decline: DECLINE_OUTAGE,
+      },
+      ...FAILURES,
+    ];
+
+    const mismatches = await collectMismatches(
+      "decline",
+      answers.map(({ name, reply, decline }) => ({
+        name,
+        reply,
+        expected: decline,
+      })),
+      observeDecline,
+    );
+
+    expect(mismatches).toEqual([]);
+  });
+
+  it("records a flag only on a flagged answer, explains every other, and flags once per click", async () => {
+    const answers = [
+      { name: "200", reply: json(inviteFlagged()), flag: FLAGGED },
+      ...FAILURES,
+    ];
+
+    const mismatches = await collectMismatches(
+      "flag",
+      answers.map(({ name, reply, flag }) => ({
+        name,
+        reply,
+        expected: flag,
+      })),
+      observeFlag,
     );
 
     expect(mismatches).toEqual([]);

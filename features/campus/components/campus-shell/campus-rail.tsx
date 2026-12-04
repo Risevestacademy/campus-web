@@ -12,15 +12,17 @@ import { type ReactNode, useState } from "react";
 
 import logoMark from "@/assets/icon-inverse.svg";
 import { useAnalyticsConsent } from "@/core/analytics/consent";
-import { campusHref } from "@/core/navigation";
-import { badgeVariants } from "@/shared/ui/badge";
+import { calendarHref, campusHref } from "@/core/navigation";
 import { buttonVariants } from "@/shared/ui/button";
 import { Separator } from "@/shared/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 
 import { useActivePanel, useSidebarMode } from "../../hooks/use-sidebar-state";
 import { openFeedbackPanel } from "../../store/feedback-panel-store";
-import type { SidebarMode } from "../../store/sidebar-preferences";
+import type {
+  SidebarMode,
+  SidebarPanelId,
+} from "../../store/sidebar-preferences";
 import { useCampusView } from "../campus-view-provider";
 import { SettingsDialog } from "../settings/settings-dialog";
 import type { LogOutActionComponent } from "./log-out-confirm-dialog";
@@ -31,7 +33,6 @@ function RailButton({
   isActive,
   isPressed,
   disabled,
-  badgeCount,
   href,
   onClick,
   children,
@@ -40,7 +41,6 @@ function RailButton({
   isActive?: boolean;
   isPressed?: boolean;
   disabled?: boolean;
-  badgeCount?: number;
   href?: Route;
   onClick?: () => void;
   children: React.ReactNode;
@@ -60,16 +60,6 @@ function RailButton({
         )}
       >
         {children}
-        {badgeCount ? (
-          <span
-            className={cn(
-              badgeVariants({ variant: "destructive" }),
-              "absolute top-1 right-1 h-4 min-w-4 rounded-full border-0 bg-[#D63941] p-0 text-[10px] text-[#F7F7F7] dark:bg-[#D63941] dark:text-[#F7F7F7]",
-            )}
-          >
-            {badgeCount}
-          </span>
-        ) : null}
       </TooltipTrigger>
       <TooltipContent side="right">{label}</TooltipContent>
     </Tooltip>
@@ -118,19 +108,24 @@ export function CampusRail({
   account,
   cohortId,
   hasAdministration = false,
+  initialPanel,
   initialSidebarMode,
   LogOutAction,
 }: {
   account: ReactNode;
   cohortId: string;
   hasAdministration?: boolean;
+  initialPanel?: SidebarPanelId;
   initialSidebarMode?: SidebarMode;
   LogOutAction?: LogOutActionComponent;
 }) {
-  const activePanel = useActivePanel();
+  const activePanel = useActivePanel(initialPanel);
   const sidebarMode = useSidebarMode(initialSidebarMode, hasAdministration);
   const { openAdministration, openPanel } = useCampusView();
-  const mapHref = campusHref(cohortId);
+  const hrefs: Partial<Record<SidebarPanelId, Route>> = {
+    calendar: calendarHref(cohortId),
+    map: campusHref(cohortId),
+  };
 
   return (
     <nav
@@ -162,8 +157,7 @@ export function CampusRail({
               key={item.id}
               label={item.label}
               isActive={sidebarMode === "campus" && activePanel === item.id}
-              badgeCount={item.badgeCount}
-              href={item.id === "map" ? mapHref : undefined}
+              href={hrefs[item.id]}
               onClick={() => openPanel(item.id)}
             >
               <item.Icon

@@ -1,13 +1,13 @@
 "use client";
 
 import { cn } from "cn";
-import { motion } from "motion/react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 
 import {
   useActivePanel,
   useSidebarMode,
-  useSidebarOpen,
+  useSidebarVisible,
 } from "../../hooks/use-sidebar-state";
 import type {
   SidebarMode,
@@ -28,16 +28,19 @@ const SIDEBAR_CONTENT_TRANSITION = {
 type CampusSidebarProps = {
   administrationPanel?: ReactNode;
   initialMode?: SidebarMode;
+  initialPanel?: SidebarPanelId;
   panels: Record<SidebarPanelId, ReactNode>;
 };
 
 export function CampusSidebar({
   administrationPanel,
   initialMode,
+  initialPanel,
   panels,
 }: CampusSidebarProps) {
-  const isOpen = useSidebarOpen();
-  const activePanel = useActivePanel();
+  const isOpen = useSidebarVisible();
+  const reduceMotion = Boolean(useReducedMotionConfig());
+  const activePanel = useActivePanel(initialPanel);
   const sidebarMode = useSidebarMode(
     initialMode,
     administrationPanel !== undefined,
@@ -48,7 +51,7 @@ export function CampusSidebar({
       data-slot="campus-sidebar"
       initial={false}
       animate={{ width: isOpen ? SIDEBAR_WIDTH : 0 }}
-      transition={SIDEBAR_TRANSITION}
+      transition={reduceMotion ? { duration: 0 } : SIDEBAR_TRANSITION}
       className="bg-shell-panel border-shell-line shrink-0 overflow-hidden rounded-xl border"
     >
       <motion.div

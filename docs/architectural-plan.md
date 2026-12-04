@@ -357,10 +357,10 @@ never invented event names:
   `spaceChanged`, `spaces`, `call`, `broadcast`, `nearby`, `lockChanged`,
   `lockableSpaces`, `entryRequested`, `entryRequestEnded`, `said`,
   `staffAction`, `walking`, `walkEnded`;
-- client sends: `ping`, `move`, `goTo` (world also accepts `setStatus`,
-  `active`, `setLock`, `requestEntry`, `withdrawEntryRequest`,
-  `answerEntryRequest`, `say`, `mute`, `removeFromSpace` and `stopWalking`,
-  which no feature sends yet).
+- client sends: `ping`, `move`, `goTo`, `goToSpace`, `goToTile`,
+  `stopWalking` (world also accepts `setStatus`, `active`, `setLock`,
+  `requestEntry`, `withdrawEntryRequest`, `answerEntryRequest`, `say`,
+  `mute` and `removeFromSpace`, which no feature sends yet).
 
 A new message arrives by regenerating the types. `ServerMessage` lists what the
 client reads, by hand, and `contract.typecheck.ts` fails until it names every
@@ -593,7 +593,8 @@ variables, and content published to Sanity.
 8. **One parse per page for params.** A page parses its search params once,
    at the page or the one feature component it renders (`parsePageNumber`, a
    page query schema), and passes typed values down. Nothing below that
-   parses URL text.
+   parses URL text. The calendar's place is the one exception, read in
+   `useCalendarNavigation` (see "Decisions" in `features/calendar/README.md`).
 9. **Forms go through `parseForm`.** One schema returns typed data or field
    errors.
 10. **Storage is untrusted.** Read JSON from `localStorage` with

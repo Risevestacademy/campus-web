@@ -1,8 +1,11 @@
 import { cn } from "cn";
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 
 import logoMark from "@/assets/icon-inverse.svg";
+import { calendarHref } from "@/core/navigation";
 import { AdministrationCatalogue } from "@/features/admin";
 import {
   AccountMenu,
@@ -10,20 +13,47 @@ import {
   requireRouteAccess,
   SessionUnavailable,
 } from "@/features/auth";
+import {
+  CALENDAR_OUTCOME_PARAMETER,
+  CalendarOutcomeNotice,
+  CONNECT_RETURN_COOKIE,
+  parseConnectOutcome,
+  parseConnectReturn,
+} from "@/features/calendar";
 import { CohortChooser } from "@/features/campus";
 import { avatarToneOf, initialOf } from "@/shared/lib/avatar";
 import { firstSearchParameter } from "@/shared/lib/search-params";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 
+export const metadata: Metadata = { title: "Your campuses" };
+
 interface CampusPageProps {
-  searchParams: Promise<{ view?: string | string[]; page?: string | string[] }>;
+  searchParams: Promise<{
+    calendar?: string | string[];
+    view?: string | string[];
+    page?: string | string[];
+  }>;
 }
 
 export default async function CampusPage({ searchParams }: CampusPageProps) {
-  const [access, { view, page }] = await Promise.all([
-    requireRouteAccess({ kind: "campus-index" }),
-    searchParams,
-  ]);
+  const { calendar, view, page } = await searchParams;
+  // Google sends the member here after connecting a calendar. They go on to
+  // the calendar of the cohort they connected from, or of their only cohort,
+  // which says how it went. With neither, they are told here.
+  const outcome = parseConnectOutcome(firstSearchParameter(calendar));
+  const returningTo = outcome
+    ? parseConnectReturn((await cookies()).get(CONNECT_RETURN_COOKIE)?.value)
+    : undefined;
+  const access = await requireRouteAccess({
+    kind: "campus-index",
+    returningTo,
+    destination: outcome
+      ? (cohortId) =>
+          `${calendarHref(cohortId)}?${new URLSearchParams({
+            [CALENDAR_OUTCOME_PARAMETER]: outcome,
+          })}`
+      : undefined,
+  });
 
   if (access.kind === "unavailable") {
     return <SessionUnavailable retryHref={access.retryHref} />;
@@ -74,6 +104,7 @@ export default async function CampusPage({ searchParams }: CampusPageProps) {
         </AccountMenu>
       </header>
 
+      {outcome ? <CalendarOutcomeNotice outcome={outcome} /> : null}
       <div className="px-10">{cohortSelection}</div>
     </div>
   );
