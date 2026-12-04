@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { CohortGate } from "@/features/auth";
 import {
   CALENDAR_OUTCOME_PARAMETER,
@@ -8,6 +10,8 @@ import {
 import { firstSearchParameter } from "@/shared/lib/search-params";
 
 import { requireCohortId } from "../../require-cohort-id";
+
+export const metadata: Metadata = { title: "Calendar" };
 
 export default async function CohortCalendarPage({
   params,

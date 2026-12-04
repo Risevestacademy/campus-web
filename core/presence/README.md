@@ -70,6 +70,9 @@ status, statusUntil, spaceKey }>`. `status` is `available`, `busy`, `away` (or `
   keeps the old space's people out. World names nobody near in a room space,
   so falling back to `nearby` is safe. A World without media sends neither
   `call` nor `nearby`, so its roster stays empty.
+- `walking`: true from your own `walking` until your `walkEnded`, whatever
+  its reason. World sends no `walkEnded` when the socket closes, so a
+  `snapshot` and `clearRemoteParticipants()` end it too.
 - `encounter`: how many times somebody joined `meetingRoster` after nobody
   was. A view opened during one encounter (the meeting grid) checks it, so it
   does not reopen by itself when the next one starts.
@@ -87,7 +90,7 @@ status, statusUntil, spaceKey }>`. `status` is `available`, `busy`, `away` (or `
 They are separate maps so React can subscribe to who is here without
 rendering on every `moved` tick. A `spaceChanged` does replace the person's
 entry, since it is the one movement the roster shows. KAPLAY reads `positions` each frame and
-keeps anything finer (pixels, walking) itself.
+keeps anything finer (pixels, step animation) itself.
 
 | Message             | participants                | positions                    |
 | ------------------- | --------------------------- | ---------------------------- |
@@ -100,8 +103,8 @@ keeps anything finer (pixels, walking) itself.
 | `left`              | removed                     | removed                      |
 | `moved`             |                             | updated for known ids        |
 | `moveResult`        |                             | yours, from world's answer   |
-| `walking`           |                             | yours, each step of a walk   |
-| `walkEnded`         |                             | yours, where the walk ended  |
+| `walking`           | (sets `walking`)            | yours, each step of a walk   |
+| `walkEnded`         | (clears `walking`)          | yours, where the walk ended  |
 | `positionCorrected` |                             | yours, where world moved you |
 | `spaces`            | (replaces `spaceNames`)     |                              |
 | `call`              | (sets `hearing`)            |                              |
@@ -182,7 +185,7 @@ a `moved` tick never hands React a new roster.
   after every `snapshot`. World sends a fresh `nearby` after a reconnect.
 - `clearRemoteParticipants()` keeps you (`selfId`), the map, the space
   names and `hearing`, and drops everyone else, `nearby` and
-  `meetingRoster` included. Every recoverable close calls it, so a
+  `meetingRoster` included, and ends `walking`. Every recoverable close calls it, so a
   drop never leaves frozen stand-ins mid-pose; `clear()` removes everything.
 - One entry per id by construction, so a reconnect never draws anyone twice.
 - `Map`, not `Record`: an id such as `constructor` must not reach

@@ -845,3 +845,66 @@ describe("space names", () => {
     expect(spaceNameOf(EMPTY_PRESENCE, "pod-9")).toBe("pod-9");
   });
 });
+
+describe("own walk", () => {
+  const WELCOME_ADA: ServerMessage = {
+    type: "welcome",
+    userId: "ada",
+    connectionId: "connection-1",
+    heartbeatSeconds: 30,
+    stepMs: 100,
+    tickMs: 50,
+    awayAfterSeconds: 600,
+    displayName: "Ada",
+    spriteKey: null,
+  };
+
+  function walkingAs(userId: string): ServerMessage {
+    return { type: "walking", player: { userId, x: 5, y: 7, facing: "right" } };
+  }
+
+  function walking() {
+    return applyServerMessage(
+      applyServerMessage(snapshotOf(ADA, GRACE), WELCOME_ADA),
+      walkingAs("ada"),
+    );
+  }
+
+  function walkEnded(reason: "stopped" | "arrived"): ServerMessage {
+    return {
+      type: "walkEnded",
+      reason,
+      player: { userId: "ada", x: 5, y: 7, facing: "right" },
+      spaceKey: null,
+      mayAsk: false,
+    };
+  }
+
+  it("is going from your own walking frame", () => {
+    expect(walking().walking).toBe(true);
+  });
+
+  it("ignores somebody else's walking frame", () => {
+    const before = applyServerMessage(snapshotOf(ADA, GRACE), WELCOME_ADA);
+
+    expect(applyServerMessage(before, walkingAs("grace"))).toBe(before);
+  });
+
+  it.each<[string, (presence: Presence) => Presence]>([
+    ["walkEnded stopped", (p) => applyServerMessage(p, walkEnded("stopped"))],
+    ["walkEnded arrived", (p) => applyServerMessage(p, walkEnded("arrived"))],
+    [
+      "a snapshot",
+      (p) =>
+        applyServerMessage(p, {
+          type: "snapshot",
+          map: MAP,
+          players: [ADA],
+          spaces: [],
+        }),
+    ],
+    ["the socket closing", withoutRemoteParticipants],
+  ])("ends on %s", (_, end) => {
+    expect(end(walking()).walking).toBe(false);
+  });
+});

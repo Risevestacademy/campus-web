@@ -25,6 +25,7 @@ import {
 import { E2E_MAP, installSanityMapStub } from "./support/sanity-stub";
 import {
   type CapturedMove,
+  isStopWalking,
   readGoToTarget,
   readMove,
 } from "./support/world-moves";
@@ -79,12 +80,14 @@ async function enterWorld(
 ) {
   const goToTargets: string[] = [];
   const moves: ArrivedMove[] = [];
+  const stopRequests: number[] = [];
   let connected: WebSocketRoute | undefined;
   world.replaceHandler((socket) => {
     connected = socket;
     socket.onMessage((message) => {
       const target = readGoToTarget(message);
       if (target) goToTargets.push(target);
+      if (isStopWalking(message)) stopRequests.push(Date.now());
       const move = readMove(message);
       if (!move) return;
       moves.push({ ...move, arrivedAt: Date.now() });
@@ -109,7 +112,7 @@ async function enterWorld(
     if (!connected) throw new Error("world never received a socket");
     return connected;
   };
-  return { canvas, goToTargets, moves, socket };
+  return { canvas, goToTargets, moves, socket, stopRequests };
 }
 
 async function holdUntil(page: Page, key: string, reached: () => boolean) {
@@ -279,6 +282,44 @@ test("walks where world says after Go to, until a key press takes over", async (
 
   await holdUntil(page, "ArrowDown", () => moves.length > 0);
   expect(moves[0]?.direction).toBe("down");
+});
+
+test("stops a walk from Stop, keeping the arrow keys on the map", async ({
+  baseURL,
+  context,
+  fakeApi,
+  page,
+  world,
+}) => {
+  const ada = placed(ADA, { x: 1, y: 1, facing: "right" });
+  const { canvas, goToTargets, socket, stopRequests } = await enterWorld(
+    { baseURL, context, fakeApi, page, world },
+    {
+      stepMs: 100,
+      players: [ada, placed(GRACE, { x: 3, y: 2, facing: "down" })],
+    },
+  );
+  const stop = page.getByRole("button", { name: "Stop walking" });
+  await expect(stop).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Go to Grace" }).click();
+  await expect.poll(() => goToTargets).toEqual([GRACE.userId]);
+  const step = { userId: ADA.userId, x: 2, y: 1, facing: "right" } as const;
+  send(socket(), { type: "walking", player: step });
+
+  await stop.click();
+  await stop.click({ force: true });
+  await expect.poll(() => stopRequests.length).toBe(1);
+  await expect(canvas).toBeFocused();
+
+  send(socket(), {
+    type: "walkEnded",
+    reason: "stopped",
+    player: step,
+    spaceKey: null,
+    mayAsk: false,
+  });
+  await expect(stop).toHaveCount(0);
 });
 
 test("says why a walk stopped at a closed space", async ({
