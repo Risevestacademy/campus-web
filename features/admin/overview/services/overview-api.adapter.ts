@@ -37,7 +37,7 @@ export async function readDashboard(
 // have been there, so a week's figure weighs each class by how many were.
 export function attendanceOf(classes: readonly AttendanceClass[]) {
   const held = classes.filter(
-    ({ cancelledAt, expected }) => cancelledAt === null && expected > 0,
+    ({ cancelledAt, expected }) => !cancelledAt && expected > 0,
   );
   const expected = held.reduce((total, run) => total + run.expected, 0);
   const weighted = held.reduce(
