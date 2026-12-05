@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { http } from "msw";
 import {
   afterAll,
@@ -339,6 +339,13 @@ describe("CohortAdministrationOverview", () => {
       await within(card).findByText("Couldn't load who is online"),
     ).toBeVisible();
     expect(within(card).getByText("—")).toBeVisible();
+    // A minute on, a tab coming back into view does not ask a refused account
+    // again.
+    vi.setSystemTime(NOW + 60_000);
+    await act(async () => {
+      window.dispatchEvent(new Event("visibilitychange"));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
     expect(asked).toBe(1);
   });
 
