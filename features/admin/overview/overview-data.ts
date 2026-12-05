@@ -6,5 +6,5 @@ export interface OverviewStat {
   id: OverviewStatId;
   label: string;
   value: ReactNode;
-  caption: string;
+  caption: ReactNode;
 }

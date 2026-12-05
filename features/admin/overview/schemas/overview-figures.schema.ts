@@ -23,6 +23,8 @@ const attendanceClassesSchema = z.toZod<AttendanceClassesBody>()(
         expected: z.number().int().nonnegative(),
         percentage: z.number().min(0).max(100),
         cancelledAt: z.string().nullable().optional(),
+        startsAt: z.iso.datetime({ offset: true }),
+        endsAt: z.iso.datetime({ offset: true }),
       }),
     ),
   }),

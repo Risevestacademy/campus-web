@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { attendanceStatusSchema } from "@/core/api/schemas";
+
 import type {
   AttendanceRun,
   PersonAttendance,
@@ -9,17 +11,16 @@ const runSchema = z.toZod<AttendanceRun>()(
   z.object({
     id: z.string().min(1),
     title: z.string(),
-    startsAt: z.iso.datetime(),
-    endsAt: z.iso.datetime(),
+    startsAt: z.iso.datetime({ offset: true }),
+    endsAt: z.iso.datetime({ offset: true }),
     presentSeconds: z.number().int().nonnegative(),
-    status: z.enum(["present", "partial", "absent"]),
+    status: attendanceStatusSchema,
   }),
 );
 
 const personAttendanceSchema = z.toZod<PersonAttendance>()(
   z.object({
     classes: z.number().int().nonnegative(),
-    present: z.number().int().nonnegative(),
     partial: z.number().int().nonnegative(),
     absent: z.number().int().nonnegative(),
     percentage: z.number().min(0).max(100),

@@ -14,7 +14,7 @@ export type AttendanceRun = Simplify<
 export type PersonAttendance = Simplify<
   Pick<
     Schemas["StudentAttendanceDto"],
-    "classes" | "present" | "partial" | "absent" | "percentage"
+    "classes" | "partial" | "absent" | "percentage"
   > & {
     // Newest first.
     runs: AttendanceRun[];

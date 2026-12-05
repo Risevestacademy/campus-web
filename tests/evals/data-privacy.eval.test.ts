@@ -611,8 +611,10 @@ describe("Data privacy eval (threshold: every case holds)", () => {
 
       expect(keyPaths(classes?.[0])).toEqual([
         "cancelledAt",
+        "endsAt",
         "expected",
         "percentage",
+        "startsAt",
       ]);
     });
 
@@ -653,7 +655,6 @@ describe("Data privacy eval (threshold: every case holds)", () => {
         "classes",
         "partial",
         "percentage",
-        "present",
         "runs",
       ]);
       expect(keyPaths(attendance?.runs[0])).toEqual([

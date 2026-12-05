@@ -5,11 +5,10 @@ import {
   parseDashboard,
 } from "../schemas/overview-figures.schema";
 import type {
-  AttendanceClass,
   DashboardRead,
-  WeekAttendance,
   WeekAttendanceRead,
 } from "../types/overview.types";
+import { attendanceOf } from "./overview-view.service";
 import type { OverviewWeek } from "./overview-week";
 
 const UNAVAILABLE = { kind: "unavailable" } as const;
@@ -28,26 +27,6 @@ export async function readDashboard(
   } catch {
     return UNAVAILABLE;
   }
-}
-
-// Each class's percentage is a share of the time its expected students could
-// have been there, so a week's figure weighs each class by how many were.
-export function attendanceOf(
-  classes: readonly AttendanceClass[],
-): WeekAttendance {
-  const held = classes.filter(
-    ({ cancelledAt, expected }) => !cancelledAt && expected > 0,
-  );
-  const expected = held.reduce((total, run) => total + run.expected, 0);
-  const weighted = held.reduce(
-    (total, run) => total + run.percentage * run.expected,
-    0,
-  );
-
-  return {
-    classes: held.length,
-    percentage: expected === 0 ? undefined : Math.round(weighted / expected),
-  };
 }
 
 // The classes of the week that have been tallied, which is once they have

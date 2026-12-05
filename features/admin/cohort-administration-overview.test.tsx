@@ -94,6 +94,8 @@ function aClass(expected: number, percentage: number, cancelled = false) {
     instanceId: `i-${expected}-${percentage}`,
     expected,
     percentage,
+    startsAt: "2026-10-14T10:00:00.000Z",
+    endsAt: "2026-10-14T11:00:00.000Z",
     cancelledAt: cancelled ? "2026-10-14T10:00:00.000Z" : null,
   };
 }
@@ -285,10 +287,14 @@ describe("CohortAdministrationOverview", () => {
   it("says how many are enrolled in the cohort", async () => {
     useOpenFeedback(ALL_KINDS);
     useDashboard(214);
+    mockApi.server.use(
+      http.get(ONLINE_URL, () => Response.json({ online: 47 })),
+    );
     await renderOverview("Jerry");
 
     const card = screen.getByText("Online now").closest("li")!;
 
+    expect(await within(card).findByText("47")).toBeVisible();
     expect(within(card).getByText("of 214 enrolled")).toBeVisible();
   });
 
@@ -307,13 +313,33 @@ describe("CohortAdministrationOverview", () => {
     expect(await within(card).findByText("47")).toBeVisible();
   });
 
-  it("shows a dash while world has not answered, or refuses", async () => {
+  it("shows a dash while world has not answered", async () => {
     useOpenFeedback(ALL_KINDS);
     await renderOverview("Jerry");
 
     const card = screen.getByText("Online now").closest("li")!;
 
     expect(within(card).getByText("—")).toBeVisible();
+  });
+
+  it("says so when world refuses, and stops asking", async () => {
+    useOpenFeedback(ALL_KINDS);
+    let asked = 0;
+    mockApi.server.use(
+      http.get(ONLINE_URL, () => {
+        asked += 1;
+        return new Response(null, { status: 403 });
+      }),
+    );
+    await renderOverview("Jerry");
+
+    const card = screen.getByText("Online now").closest("li")!;
+
+    expect(
+      await within(card).findByText("Couldn't load who is online"),
+    ).toBeVisible();
+    expect(within(card).getByText("—")).toBeVisible();
+    expect(asked).toBe(1);
   });
 
   it("counts the invites still waiting for an answer", async () => {
@@ -331,20 +357,22 @@ describe("CohortAdministrationOverview", () => {
     useOpenFeedback(ALL_KINDS);
     mockApi.server.use(
       http.get(DASHBOARD_URL, () => new Response(null, { status: 500 })),
+      http.get(ONLINE_URL, () => Response.json({ online: 47 })),
     );
     await renderOverview("Jerry");
 
     const card = screen.getByText("Online now").closest("li")!;
 
+    expect(await within(card).findByText("47")).toBeVisible();
     expect(within(card).getByText("in this cohort")).toBeVisible();
     expect(within(card).queryByText(/enrolled/)).not.toBeInTheDocument();
     const invites = screen.getByText("Pending invites").closest("li")!;
     expect(within(invites).getByText("Couldn't load invites")).toBeVisible();
   });
 
-  it("averages the week's classes, each weighed by who was expected", async () => {
+  it("shows the week's attendance from its classes", async () => {
     useOpenFeedback(ALL_KINDS);
-    // (20 × 90 + 10 × 60) / 30 = 80. The cancelled class is left out.
+    // How classes are weighed is covered by the view service's tests.
     useClasses([aClass(20, 90), aClass(10, 60), aClass(50, 5, true)]);
     await renderOverview("Jerry");
 

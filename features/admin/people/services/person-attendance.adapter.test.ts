@@ -52,7 +52,6 @@ describe("readPersonAttendance", () => {
     expect(await readPersonAttendance(api, "c-1", "u-1")).toEqual({
       kind: "loaded",
       classes: 1,
-      present: 1,
       partial: 0,
       absent: 0,
       percentage: 75,

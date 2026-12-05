@@ -46,7 +46,7 @@ function run(
 
 function attended(
   runs: ReturnType<typeof run>[],
-  totals = { classes: runs.length, present: 0, partial: 0, absent: 0 },
+  totals = { classes: runs.length, partial: 0, absent: 0 },
   percentage = 0,
 ): PersonAttendanceRead {
   return { kind: "loaded", ...totals, percentage, runs };
@@ -185,7 +185,7 @@ describe("PersonDetail", () => {
           "2026-09-28T14:00:00.000Z",
         ),
       ],
-      { classes: 3, present: 1, partial: 1, absent: 1 },
+      { classes: 3, partial: 1, absent: 1 },
       60,
     );
 
@@ -229,6 +229,16 @@ describe("PersonDetail", () => {
       expect(
         screen.getByText(/No class has been tallied for Ada yet/),
       ).toBeVisible();
+    });
+
+    it("shows dashes, not NaN, when classes are counted but none is listed", () => {
+      renderDetail(
+        person(),
+        attended([], { classes: 3, partial: 0, absent: 0 }),
+      );
+
+      expect(within(stat("Avg time in class")).getByText("—")).toBeVisible();
+      expect(screen.queryByText("NaN")).not.toBeInTheDocument();
     });
 
     it("shows dashes rather than wrong numbers when attendance can't be read", () => {

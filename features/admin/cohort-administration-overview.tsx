@@ -18,7 +18,10 @@ import {
   loadOpenFeedback,
   openCounts,
 } from "./feedback";
-import { OnlineNowValue } from "./overview/components/online-now-value";
+import {
+  OnlineNowCaption,
+  OnlineNowValue,
+} from "./overview/components/online-now-value";
 import {
   type AttentionItem,
   NeedsAttentionCard,
@@ -31,8 +34,11 @@ import {
   readDashboard,
   readWeekAttendance,
 } from "./overview/services/overview-api.adapter";
+import {
+  attendanceStat,
+  invitesStat,
+} from "./overview/services/overview-view.service";
 import { weekOf } from "./overview/services/overview-week";
-import type { WeekAttendanceRead } from "./overview/types/overview.types";
 
 function firstNameOf(
   displayName: string | null | undefined,
@@ -42,24 +48,6 @@ function firstNameOf(
 
 function countText(count: number | undefined): string {
   return count === undefined ? "—" : String(count);
-}
-
-function attendanceStat(attendance: WeekAttendanceRead): OverviewStat {
-  const base = { id: "attendance", label: "Attendance" } as const;
-
-  if (attendance.kind === "unavailable") {
-    return { ...base, value: "—", caption: "Couldn't load this week" };
-  }
-  if (attendance.percentage === undefined) {
-    return { ...base, value: "—", caption: "No classes finished this week" };
-  }
-
-  const classes = attendance.classes === 1 ? "class" : "classes";
-  return {
-    ...base,
-    value: `${attendance.percentage}%`,
-    caption: `avg this week · ${attendance.classes} ${classes}`,
-  };
 }
 
 export async function CohortAdministrationOverview({
@@ -87,20 +75,12 @@ export async function CohortAdministrationOverview({
     id: "online",
     label: "Online now",
     value: <OnlineNowValue cohortId={cohortId} />,
-    caption:
-      dashboard.kind === "unavailable"
-        ? "in this cohort"
-        : `of ${dashboard.enrolled} enrolled`,
-  };
-  const invitesStat: OverviewStat = {
-    id: "invites",
-    label: "Pending invites",
-    value:
-      dashboard.kind === "unavailable" ? "—" : String(dashboard.pendingInvites),
-    caption:
-      dashboard.kind === "unavailable"
-        ? "Couldn't load invites"
-        : "waiting for an answer",
+    caption: (
+      <OnlineNowCaption
+        cohortId={cohortId}
+        enrolled={dashboard.kind === "loaded" ? dashboard.enrolled : undefined}
+      />
+    ),
   };
   const attention: AttentionItem[] = attentionItems(open).map((item) => ({
     id: item.id,
@@ -147,7 +127,7 @@ export async function CohortAdministrationOverview({
       <OverviewStatCards
         stats={[
           onlineStat,
-          invitesStat,
+          invitesStat(dashboard),
           attendanceStat(attendance),
           reviewStat,
         ]}

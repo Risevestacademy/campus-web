@@ -47,13 +47,12 @@ export function readWorldSocketUrl(
   return url.href;
 }
 
-// World's count of who is online, for an admin's dashboard. `cohortId` counts
-// one cohort; left out, the whole campus.
+// World's count of who is online in one cohort, for an admin's dashboard.
 export function readWorldOnlineCountUrl(
   environment: WorldEnvironment,
-  cohortId?: string,
+  cohortId: string,
 ): string {
   const url = new URL("/admin/online", readWorldOrigin(environment));
-  if (cohortId) url.searchParams.set("cohortId", cohortId);
+  url.searchParams.set("cohortId", cohortId);
   return url.href;
 }

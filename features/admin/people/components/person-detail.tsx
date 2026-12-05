@@ -7,6 +7,7 @@ import { avatarToneOf, initialOf } from "@/shared/lib/avatar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import { buttonVariants } from "@/shared/ui/button";
 
+import { LocalClassTime } from "../../local-time";
 import { RoleBadge } from "../../role-badge";
 import { ROLE_LABELS } from "../../role-labels";
 import { firstNameOf, personName } from "../people-format";
@@ -16,13 +17,12 @@ import {
   classMinutes,
   minutesInClass,
   recentRuns,
-} from "../services/person-attendance-view";
+} from "../services/person-attendance-view.service";
 import type { Person } from "../types/people.types";
 import type {
   AttendanceRun,
   PersonAttendanceRead,
 } from "../types/person-attendance.types";
-import { LocalClassTime } from "./local-class-time";
 import { PersonStatus } from "./person-status";
 
 const PANEL = "border-border rounded-3xl border p-6 dark:border-[#2B3B5F]";
@@ -57,8 +57,7 @@ export function PersonDetail({
 }) {
   const name = personName(person);
   const firstName = firstNameOf(person);
-  const figures = attendanceStats(attendance);
-  const stats = [figures.attendance, figures.time, figures.missed];
+  const stats = attendanceStats(attendance);
   const runs = attendance.kind === "loaded" ? recentRuns(attendance) : [];
 
   return (

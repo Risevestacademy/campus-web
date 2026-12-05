@@ -10,7 +10,10 @@ export type DashboardBody = Simplify<{
 }>;
 
 export type AttendanceClass = Simplify<
-  Pick<Schemas["AttendanceClassDto"], "expected" | "percentage" | "cancelledAt">
+  Pick<
+    Schemas["AttendanceClassDto"],
+    "expected" | "percentage" | "cancelledAt" | "startsAt" | "endsAt"
+  >
 >;
 
 export type AttendanceClassesBody = Simplify<{ items: AttendanceClass[] }>;
@@ -34,5 +37,14 @@ export type DashboardRead =
 export type WeekAttendanceRead =
   ({ kind: "loaded" } & WeekAttendance) | { kind: "unavailable" };
 
+// A refusal (signed out, not an admin) will not change on a retry; any other
+// failure may.
 export type OnlineCountRead =
-  { kind: "loaded"; online: number } | { kind: "unavailable" };
+  | { kind: "loaded"; online: number }
+  | { kind: "unavailable"; refused: boolean };
+
+// What the card shows while it reads and after.
+export type OnlineNow =
+  | { kind: "loading" }
+  | { kind: "loaded"; online: number }
+  | { kind: "unavailable" };
