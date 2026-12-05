@@ -11,10 +11,13 @@ import ActiveCampusPage from "@/app/campus/[id]/(active-campus)/page";
 import FeedbackPage from "@/app/campus/[id]/(administration)/feedback/page";
 import InvitesPage from "@/app/campus/[id]/(administration)/invites/page";
 import AdministrationLayout from "@/app/campus/[id]/(administration)/layout";
+import MapsPage from "@/app/campus/[id]/(administration)/maps/page";
 import AdministrationOverviewPage from "@/app/campus/[id]/(administration)/overview/page";
 import PersonPage from "@/app/campus/[id]/(administration)/people/[userId]/page";
 import PeoplePage from "@/app/campus/[id]/(administration)/people/page";
 import CohortTracksPage from "@/app/campus/[id]/(administration)/tracks/page";
+import CohortCalendarPage from "@/app/campus/[id]/(calendar)/calendar/page";
+import CalendarLayout from "@/app/campus/[id]/(calendar)/layout";
 import JoinPage from "@/app/campus/[id]/join/page";
 import CohortLayout from "@/app/campus/[id]/layout";
 import CampusPage from "@/app/campus/page";
@@ -82,6 +85,11 @@ const PAGES: Record<string, ProtectedPage> = {
     denial: COHORT_DENIAL,
     routeAccessCalls: [],
   },
+  "app/campus/[id]/(calendar)/calendar/page.tsx": {
+    render: () => CohortCalendarPage({ params, searchParams }),
+    denial: COHORT_DENIAL,
+    routeAccessCalls: [],
+  },
   "app/campus/[id]/join/page.tsx": {
     render: () => JoinPage({ params, searchParams }),
     denial: COHORT_DENIAL,
@@ -123,6 +131,11 @@ const PAGES: Record<string, ProtectedPage> = {
     denial: ROUTE_DENIAL,
     routeAccessCalls: SYSTEM_ADMIN,
   },
+  "app/campus/[id]/(administration)/maps/page.tsx": {
+    render: () => MapsPage({ params }),
+    denial: ROUTE_DENIAL,
+    routeAccessCalls: SYSTEM_ADMIN,
+  },
 };
 
 const INVALID_COHORT_ROUTES = [
@@ -139,6 +152,14 @@ const INVALID_COHORT_ROUTES = [
     () => ActiveCampusLayout({ params: invalidParams, children: null }),
   ],
   ["meeting", () => ActiveCampusMeetingPage({ params: invalidParams })],
+  [
+    "calendar",
+    () => CohortCalendarPage({ params: invalidParams, searchParams }),
+  ],
+  [
+    "calendar layout",
+    () => CalendarLayout({ params: invalidParams, children: null }),
+  ],
   [
     "join",
     () =>

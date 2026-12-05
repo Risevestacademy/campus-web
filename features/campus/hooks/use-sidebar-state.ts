@@ -12,6 +12,7 @@ import {
   getSidebarOpenSnapshot,
   subscribeToSidebar,
 } from "../store/sidebar-store";
+import { useChatOpen } from "./use-chat-panel";
 
 export function useSidebarOpen(): boolean {
   return useSyncExternalStore(
@@ -21,12 +22,32 @@ export function useSidebarOpen(): boolean {
   );
 }
 
-export function useActivePanel(): SidebarPanelId {
-  return useSyncExternalStore(
+// What the member sees: the sidebar they left open, unless chat has taken its
+// place. Chat is temporary, so the saved choice stays as it was.
+export function useSidebarVisible(): boolean {
+  const open = useSidebarOpen();
+  const chatOpen = useChatOpen();
+
+  return open && !chatOpen;
+}
+
+// A page that is one of the panels (the calendar) names it as `routePanel`, so
+// landing there shows it whatever was stored, until the member picks another.
+export function useActivePanel(routePanel?: SidebarPanelId): SidebarPanelId {
+  const storedPanel = useSyncExternalStore(
     subscribeToSidebar,
     getActivePanelSnapshot,
     getServerActivePanelSnapshot,
   );
+  const revision = useSyncExternalStore(
+    subscribeToSidebar,
+    getSidebarModeRevisionSnapshot,
+    getServerSidebarModeRevisionSnapshot,
+  );
+  const [entryRevision] = useState(revision);
+
+  if (routePanel && revision === entryRevision) return routePanel;
+  return storedPanel;
 }
 
 export function useSidebarMode(

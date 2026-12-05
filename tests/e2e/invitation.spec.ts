@@ -182,3 +182,106 @@ test.describe("accepting an invitation", () => {
     expect(await fakeApi.pendingInviteReads()).toHaveLength(1);
   });
 });
+
+test.describe("declining an invitation", () => {
+  const DECLINED_SIGN_IN = "/sign-in?error=invite_declined";
+
+  function declineButton(page: Page) {
+    return page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Decline invitation" });
+  }
+
+  async function openDeclineDialog(page: Page) {
+    await page.getByRole("button", { name: "Decline invitation" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  }
+
+  test("declines the invite shown, ends the provisional session, and explains it on sign-in", async ({
+    page,
+    context,
+    baseURL,
+    fakeApi,
+  }) => {
+    await signIn(context, baseURL);
+    await fakeApi.scriptSession(sessions.provisional());
+    await fakeApi.scriptDecision([invites.declined()]);
+    await page.goto("/preview");
+
+    await openDeclineDialog(page);
+    await declineButton(page).click();
+
+    await expect(page).toHaveURL(DECLINED_SIGN_IN);
+    await expect(notice(page)).toContainText("You declined your invitation.");
+    const posts = await fakeApi.decisionPosts();
+    expect(posts.map(({ body }) => JSON.parse(body))).toEqual([
+      { decision: "decline", inviteId: INVITE_ID },
+    ]);
+    const cookies = await context.cookies();
+    expect(
+      cookies.find(({ name }) => name === "campus_session"),
+    ).toBeUndefined();
+  });
+
+  test("keeps a member's session and sends them back to their cohort", async ({
+    page,
+    context,
+    baseURL,
+    fakeApi,
+  }) => {
+    await signIn(context, baseURL);
+    await fakeApi.scriptSession(sessions.invitedMember(COHORT_3));
+    await fakeApi.scriptDecision([invites.declined()]);
+    await page.goto("/preview");
+
+    await openDeclineDialog(page);
+    await declineButton(page).click();
+
+    await expect(page).toHaveURL("/campus/c-3/join");
+    await expect(joinButton(page)).toBeVisible();
+    const cookies = await context.cookies();
+    expect(cookies.find(({ name }) => name === "campus_session")).toMatchObject(
+      { value: "session-token" },
+    );
+  });
+
+  test("explains a failed decline and keeps the invitee on the invitation", async ({
+    page,
+    context,
+    baseURL,
+    fakeApi,
+  }) => {
+    await signIn(context, baseURL);
+    await fakeApi.scriptSession(sessions.provisional());
+    await fakeApi.scriptDecision([invites.failure(503, "INTERNAL_ERROR")]);
+    await page.goto("/preview");
+
+    await openDeclineDialog(page);
+    await declineButton(page).click();
+
+    await expect(
+      page.getByText("We couldn't decline your invitation"),
+    ).toBeVisible();
+    await expect(page).toHaveURL("/preview");
+    await expect(declineButton(page)).toBeEnabled();
+    expect(await fakeApi.decisionPosts()).toHaveLength(1);
+  });
+
+  test("declines once when the confirm is double-clicked", async ({
+    page,
+    context,
+    baseURL,
+    fakeApi,
+  }) => {
+    await signIn(context, baseURL);
+    await fakeApi.scriptSession(sessions.provisional());
+    await fakeApi.scriptDecision([invites.declined()]);
+    await page.goto("/preview");
+
+    await openDeclineDialog(page);
+    await declineButton(page).dblclick();
+
+    await expect(page).toHaveURL(DECLINED_SIGN_IN);
+    expect(await fakeApi.decisionPosts()).toHaveLength(1);
+  });
+});
