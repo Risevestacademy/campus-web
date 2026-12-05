@@ -40,9 +40,15 @@ import {
 } from "@/features/admin/maps/schemas/maps.schema";
 import { parseSpaceGrants } from "@/features/admin/maps/schemas/space-grants.schema";
 import {
+  parseAttendanceClasses,
+  parseDashboard,
+  parseOnlineCount,
+} from "@/features/admin/overview/schemas/overview-figures.schema";
+import {
   parsePeopleList,
   parsePersonCard,
 } from "@/features/admin/people/schemas/people.schema";
+import { parsePersonAttendance } from "@/features/admin/people/schemas/person-attendance.schema";
 import { parseRoster } from "@/features/admin/people/schemas/roster.schema";
 import { parseReturnTo } from "@/features/auth/schemas/return-to";
 import { parseSessionBody } from "@/features/auth/schemas/session.schema";
@@ -563,6 +569,101 @@ describe("Data privacy eval (threshold: every case holds)", () => {
         "page",
         "total",
         "totalPages",
+      ]);
+    });
+
+    it("keeps only the counts the overview reads from the dashboard", () => {
+      const figures = parseDashboard({
+        members: {
+          total: 38,
+          byRole: { student: 30, professor: 2, mentor: 4, guest: 2 },
+          ...UNEXPECTED,
+        },
+        pendingInvites: 7,
+        ...UNEXPECTED,
+      });
+
+      expect(keyPaths(figures)).toEqual(["enrolled", "pendingInvites"]);
+    });
+
+    it("keeps only the numbers the overview averages from a class", () => {
+      const classes = parseAttendanceClasses({
+        items: [
+          {
+            instanceId: "i-1",
+            roomLinkId: "l-1",
+            title: "Design review",
+            audience: "cohort",
+            startsAt: "2026-11-05T10:00:00.000Z",
+            endsAt: "2026-11-05T11:00:00.000Z",
+            talliedAt: "2026-11-05T11:05:00.000Z",
+            expected: 24,
+            present: 18,
+            partial: 4,
+            absent: 2,
+            percentage: 81,
+            cancelledAt: null,
+            ...UNEXPECTED,
+          },
+        ],
+        meta: { page: 1, perPage: 100, total: 1, totalPages: 1 },
+      });
+
+      expect(keyPaths(classes?.[0])).toEqual([
+        "cancelledAt",
+        "endsAt",
+        "expected",
+        "percentage",
+        "startsAt",
+      ]);
+    });
+
+    it("keeps only the count from world's online answer", () => {
+      expect(parseOnlineCount({ online: 12, ...UNEXPECTED })).toBe(12);
+    });
+
+    it("keeps only the attendance fields the person page renders", () => {
+      const attendance = parsePersonAttendance({
+        userId: "u-1",
+        classes: 1,
+        present: 1,
+        partial: 0,
+        absent: 0,
+        percentage: 75,
+        runs: [
+          {
+            id: "r-1",
+            userId: "u-1",
+            instanceId: "i-1",
+            roomLinkId: "l-1",
+            title: "Design review",
+            audience: "cohort",
+            startsAt: "2026-11-05T10:00:00.000Z",
+            endsAt: "2026-11-05T11:00:00.000Z",
+            presentSeconds: 2700,
+            percentage: 75,
+            status: "present",
+            source: "derived",
+            ...UNEXPECTED,
+          },
+        ],
+        ...UNEXPECTED,
+      });
+
+      expect(Object.keys(attendance ?? {}).sort()).toEqual([
+        "absent",
+        "classes",
+        "partial",
+        "percentage",
+        "runs",
+      ]);
+      expect(keyPaths(attendance?.runs[0])).toEqual([
+        "endsAt",
+        "id",
+        "presentSeconds",
+        "startsAt",
+        "status",
+        "title",
       ]);
     });
 

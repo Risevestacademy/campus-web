@@ -1,14 +1,14 @@
 import type { Icon } from "@phosphor-icons/react";
 import { ChatCircleDotsIcon } from "@phosphor-icons/react/dist/ssr/ChatCircleDots";
 import { ChecksIcon } from "@phosphor-icons/react/dist/ssr/Checks";
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react/dist/ssr/EnvelopeSimple";
 import { UsersIcon } from "@phosphor-icons/react/dist/ssr/Users";
-import { VideoCameraIcon } from "@phosphor-icons/react/dist/ssr/VideoCamera";
 
 import type { OverviewStat, OverviewStatId } from "./overview-data";
 
 const STAT_ICONS: Readonly<Record<OverviewStatId, Icon>> = {
   online: UsersIcon,
-  live: VideoCameraIcon,
+  invites: EnvelopeSimpleIcon,
   attendance: ChecksIcon,
   review: ChatCircleDotsIcon,
 };

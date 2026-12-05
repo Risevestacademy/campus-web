@@ -10,8 +10,8 @@ export interface InviteExpiry {
   soon: boolean;
 }
 
-export function plural(count: number, unit: string): string {
-  return `${count} ${unit}${count === 1 ? "" : "s"}`;
+export function plural(count: number, unit: string, many = `${unit}s`): string {
+  return `${count} ${count === 1 ? unit : many}`;
 }
 
 // A fixed zone, so the server and the browser print the same day.

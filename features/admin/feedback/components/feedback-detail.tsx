@@ -8,12 +8,12 @@ import type { ReactNode } from "react";
 import { avatarToneOf, initialOf } from "@/shared/lib/avatar";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 
+import { LocalDateTime } from "../../local-time";
 import { describeAge, personName, reportedNameOf } from "../feedback-format";
 import type { FeedbackRecord } from "../types/feedback.types";
 import { FeedbackStatusControl } from "./feedback-status-control";
 import { FeedbackStatusLabel } from "./feedback-status-label";
 import { FeedbackTypeBadge } from "./feedback-type-badge";
-import { LocalDateTime } from "./local-date-time";
 
 function Fact({
   Icon,
