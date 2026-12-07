@@ -301,6 +301,39 @@ test("keeps a wide window's spare width outside the rail and the stage", async (
   }).toPass();
 });
 
+test("keeps the expanded meeting view inside the map, clear of the open chat", async ({
+  baseURL,
+  context,
+  fakeApi,
+  page,
+  world,
+}) => {
+  const stripTile = await enterFourPersonMeeting({
+    baseURL,
+    context,
+    fakeApi,
+    page,
+    viewport: { width: 1440, height: 900 },
+    world,
+  });
+  await page.getByRole("button", { name: "Open chat" }).click();
+  const chat = page.getByRole("complementary", { name: "Meeting chat" });
+  await expect
+    .poll(async () => (await chat.boundingBox())?.width)
+    .toBeGreaterThan(300);
+
+  await stripTile.click();
+
+  const backdrop = page.getByTestId("meeting-view-backdrop");
+  await expect(async () => {
+    const { x, width } = (await backdrop.boundingBox())!;
+    expect(x + width).toBeLessThanOrEqual((await chat.boundingBox())!.x);
+  }).toPass();
+  const composer = chat.getByRole("textbox");
+  await composer.click();
+  await expect(composer).toBeFocused();
+});
+
 function sampleTrayThroughMorph(page: Page) {
   return page.evaluate(async (durationMs) => {
     const section = document.querySelector(

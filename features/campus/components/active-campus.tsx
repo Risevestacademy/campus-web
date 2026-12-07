@@ -22,7 +22,9 @@ export function ActiveCampus({
 }) {
   return (
     <div className="flex min-w-0 flex-1 gap-1.5">
-      <div className="bg-cobalt-500/10 grid flex-1 grid-rows-[auto_1fr_auto] rounded-xl">
+      {/* Layout containment anchors the expanded meeting view's fixed layers
+          to this frame, so they never spread over the chat panel. */}
+      <div className="bg-cobalt-500/10 grid flex-1 grid-rows-[auto_1fr_auto] rounded-xl contain-layout">
         <div className="relative z-1">
           <aside
             id="top-actions"

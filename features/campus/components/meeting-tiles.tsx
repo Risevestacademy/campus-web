@@ -381,7 +381,7 @@ export function MeetingTiles({
             initial="hidden"
             animate="visible"
             exit="hidden"
-            className="fixed top-1.5 right-1.5 bottom-1.5 left-15 z-10 rounded-xl bg-neutral-950/25 backdrop-blur-sm"
+            className="fixed inset-0 z-10 rounded-xl bg-neutral-950/25 backdrop-blur-sm"
           />
         ) : null}
       </AnimatePresence>
@@ -403,7 +403,7 @@ export function MeetingTiles({
             isExpanded
               ? cn(
                   styles.expanded,
-                  "fixed inset-x-15 top-[10dvh] bottom-[max(12dvh,10rem)] left-30 z-20",
+                  "fixed inset-x-12 top-[10%] bottom-[max(12%,10rem)] z-20",
                 )
               : "relative w-fit flex-col overflow-hidden p-1",
           )}

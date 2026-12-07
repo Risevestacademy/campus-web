@@ -228,6 +228,8 @@ browser media or `localStorage`.
 - Meeting motion animates opacity and transform strings only
   (`components/meeting-motion.ts`), and transforms settle on `none`: a
   transformed ancestor would re-anchor the fixed expanded grid.
+- The Active Campus map frame has `contain-layout` on purpose: it anchors the
+  fixed expanded grid and its backdrop to the frame, clear of the chat panel.
 - Use `GLOSSARY.md` terms (Active Campus, Campus Shell, Join Gate, Presence
   Session, Presence Tab, Presence Dock).
 - Comment only a non-obvious why.
