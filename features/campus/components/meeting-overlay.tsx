@@ -7,6 +7,7 @@ import type { Hearing } from "@/core/presence";
 import { useMeeting } from "../hooks/use-meeting";
 import { useMeetingViewShown } from "../hooks/use-meeting-view-shown";
 import { useSpaceLock } from "../hooks/use-space-lock";
+import { useMediaSession } from "../services/media-session/media-session-provider";
 import { MeetingHeader } from "./meeting-header";
 import { MeetingViewControls } from "./meeting-view-switch";
 
@@ -20,11 +21,12 @@ function MeetingViewShown({ hearing }: Readonly<{ hearing: Hearing }>) {
 export function MeetingOverlay({ cohortId }: Readonly<{ cohortId: string }>) {
   const meeting = useMeeting(cohortId);
   const lock = useSpaceLock(cohortId);
+  const recording = useMediaSession((state) => state.roomRecording);
 
   return (
     <>
       <div className="relative z-30">
-        <MeetingHeader lock={lock} meeting={meeting} />
+        <MeetingHeader lock={lock} meeting={meeting} recording={recording} />
       </div>
       {meeting ? (
         <MeetingViewShown key={meeting.encounter} hearing={meeting.hearing} />

@@ -43,6 +43,7 @@ function roomEvents() {
     onFirstRemoteAudio: vi.fn(),
     onFirstRemoteVideo: vi.fn(),
     onFirstScreenViewer: vi.fn(),
+    onRecordingChange: vi.fn(),
     onRemotePublicationChange: vi.fn(),
     onRemoteScreenSharesChange: vi.fn(),
   } satisfies MeetingRoomEvents;
@@ -619,6 +620,33 @@ describe("createLivekitMeetingRoomTransport", () => {
       connection.applyAudience(audience([GRACE], [[GRACE, "low"]]));
 
       expect(events.onRemoteScreenSharesChange).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("the room's recording", () => {
+    it("tells a member who joins mid-recording, which LiveKit never announces", async () => {
+      const livekit = fakeLivekitRoom();
+      livekit.control.alreadyRecording = true;
+      const events = roomEvents();
+
+      await createLivekitMeetingRoomTransport(
+        async () => livekit.module,
+      ).connect(ACCESS, events, new AbortController().signal);
+
+      expect(events.onRecordingChange).toHaveBeenCalledExactlyOnceWith(true);
+    });
+
+    it("tells the member when recording starts and stops while they are in the room", async () => {
+      const { events, room } = await joinedRoom();
+
+      room.recorderJoins();
+      room.recorderLeaves();
+
+      expect(events.onRecordingChange.mock.calls).toEqual([
+        [false],
+        [true],
+        [false],
+      ]);
     });
   });
 

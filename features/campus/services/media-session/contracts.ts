@@ -225,6 +225,7 @@ export type MeetingMediaTransportCallbacks = Readonly<{
   // Whether the room refused the member's latest camera change; the call
   // itself carries on either way.
   onCameraPublishOutcome: (failed: boolean) => void;
+  onRecordingChange: (recording: boolean) => void;
   onRemoteAudioGainsChange: (gains: RemoteAudioGains) => void;
   onRemotePublicationChange: (change: RemotePublicationChange) => void;
   // Who in the roster is sharing a screen, subscribed or not, so a tile can

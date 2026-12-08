@@ -18,6 +18,7 @@ import {
   type MeetingRoomConnection,
   type MeetingRoomEvents,
   type MeetingRoomTransport,
+  type RecordingNoticeShown,
   RoomAccessDeniedError,
   type SpaceCallMediaSession,
 } from "./contracts";
@@ -32,6 +33,7 @@ type CallMediaSessionOptions = Readonly<{
   recordFirstVideo: (
     firstVideo: FirstRemoteVideo & Readonly<{ hearing: Hearing }>,
   ) => void;
+  recordRecordingNoticeShown: (shown: RecordingNoticeShown) => void;
   recordScreenShareEnded: (
     ended: Readonly<{
       durationMs: number;
@@ -239,6 +241,7 @@ export function createCallMediaSession(
     active = undefined;
     clearRemoteMedia();
     callbacks?.onCameraPublishOutcome(false);
+    callbacks?.onRecordingChange(false);
     if (connection) {
       // The room is already detached; a failed disconnect leaves nothing to undo.
       enqueue(
@@ -303,6 +306,7 @@ export function createCallMediaSession(
     hearing: Hearing,
   ): MeetingRoomEvents {
     let unmeasuredSince = receivedAt;
+    let nextIsJoinRead = true;
     return {
       onDisconnected: () => fail(stepGeneration),
       onFirstRemoteAudio: () => {
@@ -327,6 +331,17 @@ export function createCallMediaSession(
         if (currentCallbacks(stepGeneration)) {
           options.recordScreenShareReady({ ...firstViewer, hearing });
         }
+      },
+      onRecordingChange: (recording) => {
+        const current = currentCallbacks(stepGeneration);
+        if (current && recording) {
+          options.recordRecordingNoticeShown({
+            hearing,
+            lateJoin: nextIsJoinRead,
+          });
+        }
+        nextIsJoinRead = false;
+        current?.onRecordingChange(recording);
       },
       onRemotePublicationChange: (change) => {
         if (currentCallbacks(stepGeneration)) forwardRemoteChange(change);

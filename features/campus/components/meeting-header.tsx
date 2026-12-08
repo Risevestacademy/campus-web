@@ -120,10 +120,30 @@ function SpaceLockButton({ lock }: Readonly<{ lock: SpaceLock }>) {
   );
 }
 
+// Stays in view over the meeting grid, whose backdrop blurs the status rows
+// below it.
+function RecordingBadge() {
+  return (
+    <span
+      role="img"
+      aria-label="This space is being recorded"
+      className="text-destructive flex items-center gap-1 text-xs font-semibold"
+    >
+      <span aria-hidden className="bg-destructive size-2 rounded-full" />
+      <span aria-hidden>REC</span>
+    </span>
+  );
+}
+
 export function MeetingHeader({
   lock = null,
   meeting,
-}: Readonly<{ lock?: SpaceLock | null; meeting: Meeting | null }>) {
+  recording = false,
+}: Readonly<{
+  lock?: SpaceLock | null;
+  meeting: Meeting | null;
+  recording?: boolean;
+}>) {
   const { openSidebar } = useCampusView();
   const sidebarOpen = useSidebarVisible();
   const reduceMotion = Boolean(useReducedMotionConfig());
@@ -160,6 +180,7 @@ export function MeetingHeader({
             ) : null}
             {lock ? <SpaceLockButton lock={lock} /> : null}
             <h2 className="text-sm font-medium">{title}</h2>
+            {recording ? <RecordingBadge /> : null}
           </motion.div>
         ) : null}
       </AnimatePresence>

@@ -5,6 +5,7 @@ import { CampusControlBar } from "./campus-control-bar";
 import type { CampusViewer } from "./campus-shell/feedback-layer";
 import { ChatPanel } from "./chat/chat-panel";
 import { MeetingOverlay } from "./meeting-overlay";
+import { RecordingStatus } from "./recording-status";
 import { ScreenShareStatus } from "./screen-share-status";
 import { WalkStatus } from "./walk-status";
 import { WorldConnectionStatus } from "./world-connection-status";
@@ -44,6 +45,7 @@ export function ActiveCampus({
             <div className="absolute inset-x-0 bottom-full flex flex-col items-center gap-1.5">
               <WorldConnectionStatus />
               <BroadcastStatus cohortId={cohortId} />
+              <RecordingStatus />
               <ScreenShareStatus cohortId={cohortId} />
               <WalkStatus cohortId={cohortId} hint="Or press an arrow key" />
             </div>
