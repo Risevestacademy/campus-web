@@ -51,6 +51,9 @@ export interface Presence extends Social {
   // routes keyed by it. Null where the space has no call (the corridors), and
   // until world sends the call after a crossing or a snapshot.
   spaceId: string | null;
+  // Whether world lets you record the call you are in. False until it sends
+  // one, and withdrawn with `spaceId`.
+  mayRecord: boolean;
 }
 
 export const EMPTY_PRESENCE: Presence = {
@@ -67,6 +70,7 @@ export const EMPTY_PRESENCE: Presence = {
   encounter: 0,
   spaceEnteredAt: null,
   spaceId: null,
+  mayRecord: false,
   ...EMPTY_SOCIAL,
 };
 
@@ -199,9 +203,23 @@ function withSpaceId(presence: Presence, spaceId: string | null): Presence {
   return spaceId === presence.spaceId ? presence : { ...presence, spaceId };
 }
 
+function withMayRecord(presence: Presence, mayRecord: boolean): Presence {
+  return mayRecord === presence.mayRecord
+    ? presence
+    : { ...presence, mayRecord };
+}
+
 // A World without media never sends a call, so only a held call is awaited.
 function awaitingCall(hearing: PresenceHearing): PresenceHearing {
   return hearing === null ? null : "awaiting";
+}
+
+// Until world sends the new call, the old one says nothing about this space.
+function awaitingNextCall(presence: Presence): Presence {
+  return withMayRecord(
+    withSpaceId(withHearing(presence, awaitingCall(presence.hearing)), null),
+    false,
+  );
 }
 
 function ownSpaceOf({
@@ -245,12 +263,7 @@ function withSpaceChange(
     userId === presence.selfId &&
     presence.participants.get(userId)?.spaceKey !== spaceKey;
   const next = withParticipantChange(presence, userId, { spaceKey });
-  return crossed
-    ? withSpaceEntry(
-        presence,
-        withSpaceId(withHearing(next, awaitingCall(presence.hearing)), null),
-      )
-    : next;
+  return crossed ? withSpaceEntry(presence, awaitingNextCall(next)) : next;
 }
 
 function roomMateIds({ selfId, participants }: Presence): string[] {
@@ -325,18 +338,19 @@ function applyFrame(presence: Presence, message: ServerMessage): Presence {
     // A snapshot replaces who is here, where, and who is near: after a
     // reconnect, patching would keep whoever left while the socket was down.
     case "snapshot":
-      return withSpaceEntry(presence, {
-        ...presence,
-        map: message.map,
-        synced: true,
-        ...rebuild(message.players, message.map),
-        spaceNames: namesBySpaceKey(message.spaces),
-        nearby: [],
-        walking: false,
-        hearing: awaitingCall(presence.hearing),
-        spaceId: null,
-        ...socialOfSnapshot(message),
-      });
+      return withSpaceEntry(
+        presence,
+        awaitingNextCall({
+          ...presence,
+          map: message.map,
+          synced: true,
+          ...rebuild(message.players, message.map),
+          spaceNames: namesBySpaceKey(message.spaces),
+          nearby: [],
+          walking: false,
+          ...socialOfSnapshot(message),
+        }),
+      );
     case "spaces":
       return { ...presence, spaceNames: namesBySpaceKey(message.spaces) };
     case "joined":
@@ -387,9 +401,12 @@ function applyFrame(presence: Presence, message: ServerMessage): Presence {
     case "nearby":
       return withNearby(presence, message.userIds);
     case "call":
-      return withSpaceId(
-        withHearing(presence, hearingOf(message.call)),
-        message.call?.room ? spaceIdOfRoom(message.call.room) : null,
+      return withMayRecord(
+        withSpaceId(
+          withHearing(presence, hearingOf(message.call)),
+          message.call?.room ? spaceIdOfRoom(message.call.room) : null,
+        ),
+        message.call?.mayRecord ?? false,
       );
     default:
       return presence;

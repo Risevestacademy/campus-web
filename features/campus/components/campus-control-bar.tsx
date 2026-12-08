@@ -9,6 +9,7 @@ import { BroadcastControl } from "./broadcast-control";
 import type { CampusViewer } from "./campus-shell/feedback-layer";
 import { ChatToggleButton } from "./chat/chat-toggle-button";
 import { MeetingMediaControls } from "./meeting-media-controls";
+import { RecordingControl } from "./recording-control";
 import { ScreenShareControl } from "./screen-share-control";
 import { StatusDock } from "./status-dock";
 
@@ -29,6 +30,10 @@ function CampusActionControls({ cohortId }: Readonly<{ cohortId: string }>) {
         cohortId={cohortId}
       />
       <ScreenShareControl
+        className={CAMPUS_ACTION_CLASS_NAME}
+        cohortId={cohortId}
+      />
+      <RecordingControl
         className={CAMPUS_ACTION_CLASS_NAME}
         cohortId={cohortId}
       />

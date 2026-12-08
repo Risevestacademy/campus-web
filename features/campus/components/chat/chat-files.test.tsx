@@ -100,6 +100,7 @@ function enterSpace() {
         hearing: "room",
         audibleRadius: 6,
         room: `space:${COHORT_ID}:${SPACE_ID}`,
+        mayRecord: false,
       },
     }),
   );
