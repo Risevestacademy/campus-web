@@ -301,7 +301,7 @@ test("keeps a wide window's spare width outside the rail and the stage", async (
   }).toPass();
 });
 
-test("keeps the expanded meeting view inside the map, clear of the open chat", async ({
+test("keeps the expanded meeting view clear of the open chat", async ({
   baseURL,
   context,
   fakeApi,
