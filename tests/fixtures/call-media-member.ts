@@ -5,6 +5,7 @@ import type { Avatar } from "@/core/realtime";
 import { parseServerMessage } from "@/core/realtime";
 import { parseParticipantId } from "@/features/campus/schemas/livekit-participant.schema";
 import { createCallMediaSession } from "@/features/campus/services/call-media/call-media-session";
+import type { RecordingNoticeShown } from "@/features/campus/services/call-media/contracts";
 import { createLivekitMeetingRoomTransport } from "@/features/campus/services/call-media/livekit-meeting-room-transport";
 import type {
   CallAudioStatus,
@@ -45,6 +46,8 @@ export function joinedMember() {
     [GRACE.userId, ["microphone", "camera"]],
   ];
   const presence = createPresenceStore();
+  let recordingNotice = false;
+  const noticesShown: RecordingNoticeShown[] = [];
   let worldRefreshes = 0;
   let tilesOnScreen: ReadonlySet<string> = new Set();
   let sharesOnScreen: ReadonlySet<string> = new Set();
@@ -54,6 +57,7 @@ export function joinedMember() {
     pinMediaUrl: (url) => (url === MEDIA_URL ? url : undefined),
     recordFirstAudioMilliseconds: () => undefined,
     recordFirstVideo: () => undefined,
+    recordRecordingNoticeShown: (shown) => noticesShown.push(shown),
     recordScreenShareEnded: () => undefined,
     recordScreenShareReady: () => undefined,
     // World answers a rejoin with the space's call and a freshly minted token,
@@ -94,6 +98,9 @@ export function joinedMember() {
     onBroadcastPublicationChange: () => undefined,
     onBroadcastSpeakingChange: () => undefined,
     onCameraPublishOutcome: () => undefined,
+    onRecordingChange: (recording) => {
+      recordingNotice = recording;
+    },
     onRemoteAudioGainsChange: () => undefined,
     onRemoteScreenSharesChange: (participantIds) => {
       othersSharing = participantIds;
@@ -227,8 +234,10 @@ export function joinedMember() {
     heard,
     leave: leaveSession,
     livekit,
+    noticesShown,
     othersSharing: () => othersSharing,
     participantIn,
+    recordingNotice: () => recordingNotice,
     receive,
     seen,
     shareOutcome: () => shareOutcome,

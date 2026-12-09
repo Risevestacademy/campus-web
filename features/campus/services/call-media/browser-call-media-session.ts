@@ -39,6 +39,11 @@ export function createBrowserCallMediaSession(
           hearing,
         },
       ),
+    recordRecordingNoticeShown: ({ hearing, lateJoin }) =>
+      captureBrowserAnalyticsEvent(
+        ANALYTICS_EVENTS.CAMPUS_RECORDING_NOTICE_SHOWN,
+        { hearing, late_join: lateJoin },
+      ),
     recordScreenShareEnded: ({ durationMs, hearing, reason }) =>
       captureBrowserAnalyticsEvent(ANALYTICS_EVENTS.CAMPUS_SCREEN_SHARE_ENDED, {
         duration_ms: durationMs,

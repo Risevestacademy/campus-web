@@ -48,6 +48,8 @@ transport are not owned here; they plug in at `MeetingMediaTransport`.
   tile reads, so that tile cannot outlive the share.
 - `remoteScreenShares`: who in the roster is sharing, subscribed or not, so a
   tile can mount and ask for the screen.
+- `roomRecording`: LiveKit's recording flag for the call's room, as the
+  transport reports it. `stop()` clears it.
 - `toggleBroadcastSpeaking()`: an admin starts or stops speaking to the whole
   cohort (`transport.setBroadcastSpeaking`). Starting turns the microphone on
   first if it is off, so the member's permission and device choice apply, and
