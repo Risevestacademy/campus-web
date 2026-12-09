@@ -714,7 +714,7 @@ describe("the space whose call you are in", () => {
   const COHORT = "11111111-1111-4111-8111-111111111111";
   const LIBRARY = "7c2f0a64-93d1-4a52-a5d7-0b6c9f4c2e11";
 
-  function callIn(room: string): ServerMessage {
+  function callIn(room: string, mayRecord = false): ServerMessage {
     return {
       type: "call",
       call: {
@@ -723,6 +723,7 @@ describe("the space whose call you are in", () => {
         hearing: "room",
         audibleRadius: 6,
         room,
+        mayRecord,
       },
     };
   }
@@ -804,6 +805,38 @@ describe("the space whose call you are in", () => {
     expect(
       applyServerMessage(first, callIn(`space:${COHORT}:${LIBRARY}`)),
     ).toBe(first);
+  });
+
+  describe("whether you may record it", () => {
+    const LIBRARY_ROOM = `space:${COHORT}:${LIBRARY}`;
+
+    it.each([true, false])("is %s when world's call says so", (mayRecord) => {
+      expect(placed(callIn(LIBRARY_ROOM, mayRecord)).mayRecord).toBe(mayRecord);
+    });
+
+    it.each([
+      ["the call ends", { type: "call", call: null }],
+      [
+        "the member crosses into another space",
+        { type: "spaceChanged", userId: "ada", spaceKey: "courtyard" },
+      ],
+      [
+        "a snapshot arrives",
+        {
+          type: "snapshot",
+          map: { id: "campus", version: "v1", width: 5, height: 4 },
+          players: [ADA],
+          spaces: [],
+        },
+      ],
+    ] satisfies [string, ServerMessage][])(
+      "is withdrawn when %s, until world says again",
+      (_, message) => {
+        expect(placed(callIn(LIBRARY_ROOM, true), message).mayRecord).toBe(
+          false,
+        );
+      },
+    );
   });
 });
 

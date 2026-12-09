@@ -151,6 +151,7 @@ because Campus may not import those features.
 | `components/broadcast-control.tsx`, `hooks/use-broadcast-speaking-feedback.ts`                                                                                                                                                                         | an admin's Speak to everyone in the control bar and Presence Dock, and one refused-broadcast toast per session                                                                                             | `useMediaSession`, `presenceFor`                              |
 | `components/broadcast-status.tsx`, `hooks/use-remote-audio-volume.ts`                                                                                                                                                                                  | who is speaking in the cohort's broadcast, and the space call's ducked volume under it                                                                                                                     | `useMediaSession`, `presenceFor`                              |
 | `components/recording-status.tsx`, `hooks/use-recording-feedback.ts`                                                                                                                                                                                   | "This space is being recorded" on the map and Presence Dock while the call's room records, not tied to a meeting; one toast when it starts, so a screen reader may hear the start twice                    | `useMediaSession`                                             |
+| `components/recording-control.tsx`, `hooks/use-room-recording.ts`, `store/recording-request-store.ts`, `services/recording/`                                                                                                                           | Record and Stop recording in the control bar and Presence Dock, for staff World names on a room space's call; one request per cohort at a time, a toast per refusal, `campus.recording_requested`          | `useMediaSession`, `presenceFor`, `browserApi`                |
 | `components/screen-share-*.tsx`, `hooks/use-screen-capture-supported.ts`, `hooks/use-screen-share-feedback.ts`                                                                                                                                         | Share screen in the control bar during a meeting with a call, Stop on the bar and Presence Dock, one screen-share toast per session                                                                        | `useMediaSession`, `useMeeting`                               |
 | `services/meeting/`, `hooks/use-meeting.ts`, `components/meeting-overlay.tsx`                                                                                                                                                                          | the meeting view's people and title from presence `meetingRoster`: order, names, initials, tones, caps, and which layout shows                                                                             | `useMeeting`                                                  |
 | `hooks/use-video-demand-ref.ts`, `components/meeting-tiles.tsx`                                                                                                                                                                                        | remote tiles on screen ask for their participant's camera or screen at the layer their size needs                                                                                                          | `useVideoDemandRef`                                           |
@@ -223,6 +224,9 @@ browser media or `localStorage`.
   press already ends a walk). `useOwnWalk` reads presence's `walking` and sends
   `stopWalking` once; World's `walkEnded` hides it, and says nothing for
   `stopped`.
+- Record shows only where World's call says `mayRecord`, and only under room
+  hearing: a recording of a proximity space would hold conversations the
+  presser could not hear. Never decide on the client who may record.
 - Load `livekit-client` only through `services/livekit/livekit-client.ts`.
 - The meeting view shows only whom world's `nearby` names. Never measure
   distance on the client to decide who is near.
@@ -247,7 +251,8 @@ pnpm vitest run --project=unit \
   tests/evals/media-controls.eval.test.tsx \
   tests/evals/join-gate.eval.test.tsx \
   tests/evals/presence-session-routes.eval.test.ts \
-  tests/evals/presence-tab.eval.test.ts
+  tests/evals/presence-tab.eval.test.ts \
+  tests/evals/room-recording.eval.test.tsx
 ```
 
 The evals render the real Active Campus and Administration layouts

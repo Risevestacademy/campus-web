@@ -337,6 +337,7 @@ const ANALYTICS_ALLOW_LIST: Record<string, string[]> = {
   "campus.proximity_audio_ready": ["first_audio_ms", "hearing"],
   "campus.proximity_view_shown": ["hearing"],
   "campus.recording_notice_shown": ["hearing", "late_join"],
+  "campus.recording_requested": ["action", "outcome"],
   "campus.screen_share_ended": ["duration_ms", "hearing", "reason"],
   "campus.screen_share_ready": [
     "connection_quality",
@@ -391,6 +392,7 @@ const WORLD_FRAME_ALLOW_LIST: Record<ServerMessage["type"], string[]> = {
   call: [
     "call.audibleRadius",
     "call.hearing",
+    "call.mayRecord",
     "call.room",
     "call.token",
     "call.url",
@@ -1433,7 +1435,7 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       );
     });
 
-    it("keeps only the call grant fields proximity audio and the space id read", () => {
+    it("keeps only the call grant fields proximity audio, the space id and the record control read", () => {
       const call = parsedMessage(
         JSON.stringify({
           ...serverFrames.call,
@@ -1449,7 +1451,7 @@ describe("Data privacy eval (threshold: every case holds)", () => {
         serverFrames.call.call!;
       expect(call).toEqual({
         type: "call",
-        call: { ...expectedCall, token: TOKEN },
+        call: { ...expectedCall, token: TOKEN, mayRecord: false },
       });
     });
 

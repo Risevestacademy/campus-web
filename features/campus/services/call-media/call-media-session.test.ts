@@ -44,6 +44,7 @@ const CALL: CallMessage = {
     token: TOKEN,
     hearing: "proximity",
     audibleRadius: 6,
+    mayRecord: false,
   },
 };
 const NO_CALL: CallMessage = { type: "call", call: null };

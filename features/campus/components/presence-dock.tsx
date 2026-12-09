@@ -10,6 +10,7 @@ import { BroadcastStatus } from "./broadcast-status";
 import type { CampusViewer } from "./campus-shell/feedback-layer";
 import { SIDEBAR_WIDTH } from "./campus-shell/sidebar-width";
 import { MeetingMediaControls } from "./meeting-media-controls";
+import { RecordingControl } from "./recording-control";
 import { RecordingStatus } from "./recording-status";
 import { ScreenShareStatus } from "./screen-share-status";
 import { StatusDock } from "./status-dock";
@@ -52,6 +53,7 @@ export function PresenceDock({ cohortId, viewer }: PresenceDockProps) {
         <Separator orientation="vertical" className="mx-1 my-auto h-6" />
         <MeetingMediaControls className="gap-1.5" cohortId={cohortId} />
         <BroadcastControl className="bg-surface" cohortId={cohortId} />
+        <RecordingControl className="bg-surface" cohortId={cohortId} />
         <Separator orientation="vertical" className="mx-1 my-auto h-6" />
         <BackToCampusesControl />
       </StatusDock>

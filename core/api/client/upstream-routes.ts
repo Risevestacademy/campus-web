@@ -56,6 +56,9 @@ const PUBLISHED_ROUTES = {
   "/v1/feedback": true,
   "/v1/feedback/{id}": true,
   "/v1/dashboard": true,
+  "/v1/media/{id}/url": true,
+  "/v1/cohorts/{cohortId}/spaces/{spaceId}/call/attachments": true,
+  "/v1/cohorts/{cohortId}/spaces/{spaceId}/recording": true,
   // The calendar page reads a member's events and disconnects. Connecting is
   // a full-page navigation: the connect route answers 302 to Google, and the
   // callback answers 302 back into the web app, so the proxy only passes the
@@ -73,9 +76,6 @@ const PUBLISHED_ROUTES = {
   "/v1/cohorts/{cohortId}/attendance/classes": false,
   "/v1/cohorts/{cohortId}/attendance/students": false,
   "/v1/cohorts/{cohortId}/attendance/students/{userId}": false,
-  "/v1/cohorts/{cohortId}/spaces/{spaceId}/recording": false,
-  "/v1/media/{id}/url": true,
-  "/v1/cohorts/{cohortId}/spaces/{spaceId}/call/attachments": true,
   "/v1/notices/{id}/comments": false,
   "/v1/notifications": false,
   "/v1/notifications/read-all": false,
