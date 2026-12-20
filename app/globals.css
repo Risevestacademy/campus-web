@@ -284,7 +284,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html:not([data-motion="reduce"]) {
     scroll-behavior: smooth;
   }
 }
@@ -301,6 +301,11 @@
   ::view-transition-new(root) {
     animation-duration: 80ms;
   }
+}
+
+:root[data-motion="reduce"]::view-transition-old(root),
+:root[data-motion="reduce"]::view-transition-new(root) {
+  animation-duration: 80ms;
 }
 
 [data-theme="dark"] {

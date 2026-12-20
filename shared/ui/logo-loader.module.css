@@ -29,8 +29,14 @@
   }
 }
 
+/* Reduced motion slows the chase rather than stopping it: stopped, every path
+   sits at full opacity and the loader looks finished. It only fades. */
 @media (prefers-reduced-motion: reduce) {
   .chase path {
-    animation: none;
+    animation-duration: 2400ms;
   }
+}
+
+:global(:root[data-motion="reduce"]) .chase path {
+  animation-duration: 2400ms;
 }
