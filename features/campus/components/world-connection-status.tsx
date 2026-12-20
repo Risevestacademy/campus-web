@@ -2,6 +2,7 @@
 
 import { isManuallyRecoverable, type RealtimeStatus } from "@/core/realtime";
 import { Button } from "@/shared/ui/button";
+import { LiveRegion } from "@/shared/ui/live-region";
 
 import { useWorldSession } from "../services/world-session/world-session-provider";
 
@@ -24,7 +25,7 @@ export function WorldConnectionStatus() {
   const { reconnect, status } = useWorldSession();
 
   return (
-    <div className="flex items-center gap-3 empty:hidden" role="status">
+    <LiveRegion className="flex items-center gap-3">
       {isRetryingAgain(status) ? (
         <p className="bg-background/90 rounded-full px-3 py-1.5 text-sm">
           Reconnecting to campus…
@@ -40,6 +41,6 @@ export function WorldConnectionStatus() {
           </Button>
         </>
       ) : null}
-    </div>
+    </LiveRegion>
   );
 }
