@@ -1,13 +1,11 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import { EASE_IN_OUT, EASE_OUT } from "./curves";
 
-const globals = readFileSync(
-  new URL("../../app/globals.css", import.meta.url),
-  "utf8",
-);
+const globals = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
 
 function cssCurve(token: string): number[] {
   const match = new RegExp(`${token}:\\s*cubic-bezier\\(([^)]+)\\)`).exec(
