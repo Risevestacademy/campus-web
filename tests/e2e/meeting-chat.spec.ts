@@ -44,6 +44,35 @@ test("chat opens from the control bar and takes the sidebar's place", async ({
   ).toHaveCount(1);
 });
 
+test("the sidebar snaps shut instead of animating its width", async ({
+  page,
+}) => {
+  const sidebar = page.locator('[data-slot="campus-sidebar"]');
+  await expect.poll(() => widthOf(sidebar)).toBeGreaterThan(300);
+
+  // Every frame for 400ms after the click: a width animation passes through
+  // the values in between, a snap never does.
+  const sampling = sidebar.evaluate(
+    (element) =>
+      new Promise<number[]>((resolve) => {
+        const widths: number[] = [];
+        const start = performance.now();
+        const sample = () => {
+          widths.push(element.getBoundingClientRect().width);
+          if (performance.now() - start < 400) requestAnimationFrame(sample);
+          else resolve(widths);
+        };
+        requestAnimationFrame(sample);
+      }),
+  );
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  const widths = await sampling;
+
+  // Open and closed (the closed column keeps its 1px borders): nothing else.
+  expect(new Set(widths.map(Math.round)).size).toBeLessThanOrEqual(2);
+  expect(widths.at(-1)).toBeLessThan(10);
+});
+
 test("closing chat brings the sidebar back and hands focus to the control bar", async ({
   page,
 }) => {
