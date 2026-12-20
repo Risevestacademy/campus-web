@@ -7,6 +7,8 @@ import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { useId } from "react";
 
+import { EASE_IN_OUT, EASE_OUT } from "@/shared/motion";
+
 import { useMicrophoneLevelRef } from "../hooks/use-microphone-level-ref";
 import { useVideoDemandRef } from "../hooks/use-video-demand-ref";
 import type { VideoLayer } from "../services/media-session/contracts";
@@ -26,8 +28,6 @@ import type {
 } from "../types/active-campus.types";
 import { MediaPublicationOutput } from "./media-publication-output";
 import {
-  EASE_IN_OUT,
-  EASE_OUT,
   meetingFadeVariants,
   meetingPresenceProps,
   meetingScaleVariants,

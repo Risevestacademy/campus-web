@@ -119,6 +119,19 @@
   --color-warning-800: #846106;
   --color-warning-900: #5e4608;
   --color-warning-950: #362907;
+
+  /* Motion. --ease-out and --ease-in-out replace Tailwind's own curves on
+     purpose; shared/motion/curves.ts holds the same numbers for motion/react. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --duration-instant: 100ms;
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-morph: 260ms;
+  --duration-toast: 400ms;
+  --default-transition-timing-function: var(--ease-out);
+  --default-transition-duration: var(--duration-fast);
 }
 
 @theme static {
