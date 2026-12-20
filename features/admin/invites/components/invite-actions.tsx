@@ -65,7 +65,7 @@ export function InviteActions({
             disabled={resend.isPending || revoke.isPending}
             aria-label={`Resend invite to ${email}`}
             onClick={resend.resend}
-            className="text-primary dark:text-cobalt-300 hover:text-primary dark:hover:text-cobalt-300 hover:bg-[#E9ECF6] dark:hover:bg-[#2B3B5F]"
+            className="text-primary dark:text-cobalt-300 hover:text-primary dark:hover:text-cobalt-300 hover:bg-shell-hover"
           >
             Resend
           </Button>

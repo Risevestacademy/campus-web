@@ -39,7 +39,7 @@ function Notice({ children }: { children: ReactNode }) {
   return (
     <p
       role="alert"
-      className="border-border text-foreground-secondary rounded-3xl border p-6 dark:border-[#2B3B5F]"
+      className="border-border text-foreground-secondary dark:border-shell-line rounded-3xl border p-6"
     >
       {children}
     </p>
@@ -117,7 +117,7 @@ function FilterLinks({
                   filter,
                 })}
                 aria-current={filter === query.filter ? "true" : undefined}
-                className="border-border dark:aria-[current=true]:bg-primary inline-flex items-center rounded-full border px-4 py-2 text-sm hover:bg-[#E9ECF6] aria-[current=true]:border-transparent aria-[current=true]:bg-[#152228] aria-[current=true]:text-[#F7F7F7] dark:border-[#2B3B5F] dark:hover:bg-[#2B3B5F]"
+                className="border-border dark:aria-[current=true]:bg-primary hover:bg-shell-hover dark:border-shell-line inline-flex items-center rounded-full border px-4 py-2 text-sm aria-[current=true]:border-transparent aria-[current=true]:bg-[#152228] aria-[current=true]:text-neutral-50"
               >
                 {FILTER_LABELS[filter]}
                 {count === undefined ? null : ` ${count}`}
@@ -255,7 +255,7 @@ function ReportsTabContent({
         totalPages={list.totalPages}
       />
       <DetailPanel detail={detail} now={now} />
-      <p className="flex items-start gap-3 rounded-2xl bg-[#EFFAFF] p-4 text-sm dark:bg-[#2B3B5F]">
+      <p className="dark:bg-shell-hover flex items-start gap-3 rounded-2xl bg-[#EFFAFF] p-4 text-sm">
         <LockIcon
           aria-hidden
           size={18}
@@ -294,7 +294,7 @@ export function FeedbackAdministrationView({
 
       <nav
         aria-label="Feedback sections"
-        className="border-border flex gap-8 border-b dark:border-[#2B3B5F]"
+        className="border-border dark:border-shell-line flex gap-8 border-b"
       >
         <TabLink
           cohortId={cohortId}
@@ -302,7 +302,7 @@ export function FeedbackAdministrationView({
           active={query.tab === "feedback"}
           label="Feedback"
           count={view.counts.feedback}
-          countClassName="bg-cobalt-100 text-cobalt-700 dark:bg-[#2B3B5F] dark:text-cobalt-200"
+          countClassName="bg-cobalt-100 text-cobalt-700 dark:bg-shell-hover dark:text-cobalt-200"
         />
         <TabLink
           cohortId={cohortId}
