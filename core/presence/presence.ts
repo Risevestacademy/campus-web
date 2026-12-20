@@ -1,6 +1,7 @@
 import {
   type Avatar,
   type Call,
+  ownRemovalPosition,
   type Player,
   type ServerMessage,
   type SnapshotMessage,
@@ -317,7 +318,14 @@ function applyFrame(presence: Presence, message: ServerMessage): Presence {
     message,
     (userId) => presence.participants.get(userId)?.displayName ?? null,
   );
-  if (social) return { ...presence, ...social };
+  if (social) {
+    const next = { ...presence, ...social };
+    const removedTo =
+      message.type === "staffAction"
+        ? ownRemovalPosition(message, presence.selfId)
+        : null;
+    return removedTo ? moveKnown(next, [removedTo]) : next;
+  }
 
   switch (message.type) {
     case "welcome":

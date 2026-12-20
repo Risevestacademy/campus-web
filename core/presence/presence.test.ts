@@ -908,3 +908,50 @@ describe("own walk", () => {
     expect(end(walking()).walking).toBe(false);
   });
 });
+
+describe("staff moving somebody out of a space", () => {
+  const signedInAsAda = () =>
+    applyServerMessage(snapshotOf(ADA, GRACE), {
+      type: "welcome",
+      userId: "ada",
+      connectionId: "connection-1",
+      heartbeatSeconds: 30,
+      stepMs: 100,
+      tickMs: 50,
+      awayAfterSeconds: 600,
+      displayName: "Ada",
+      spriteKey: null,
+    });
+
+  function removed(userId: string): ServerMessage {
+    return {
+      type: "staffAction",
+      action: "removed",
+      userId,
+      by: "grace",
+      spaceKey: "library",
+      until: "2026-12-20T09:01:30.000Z",
+      player: { userId, x: 2, y: 3, facing: "left" },
+    };
+  }
+
+  it("puts you on the tile outside, since you are never in your own moved frame", () => {
+    const presence = applyServerMessage(signedInAsAda(), removed("ada"));
+
+    expect(presence.positions.get("ada")).toEqual({
+      x: 2,
+      y: 3,
+      facing: "left",
+    });
+    expect(presence.staffActions.at(-1)?.userId).toBe("ada");
+  });
+
+  it("leaves positions to the moved tick when it was somebody else", () => {
+    const before = signedInAsAda();
+
+    const presence = applyServerMessage(before, removed("grace"));
+
+    expect(presence.positions).toEqual(before.positions);
+    expect(presence.staffActions.at(-1)?.userId).toBe("grace");
+  });
+});
