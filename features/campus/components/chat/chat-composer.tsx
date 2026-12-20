@@ -124,8 +124,8 @@ export function ChatComposer({
               className="bg-border h-1.5 w-16 shrink-0 overflow-hidden rounded-full"
             >
               <div
-                className="bg-primary h-full transition-[width]"
-                style={{ width: `${file.activity.progress * 100}%` }}
+                className="bg-primary h-full w-full origin-left transition-transform duration-(--duration-base) ease-out motion-reduce:transition-none"
+                style={{ transform: `scaleX(${file.activity.progress})` }}
               />
             </div>
           ) : null}
