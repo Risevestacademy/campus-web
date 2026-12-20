@@ -904,6 +904,8 @@ describe("own walk", () => {
         }),
     ],
     ["the socket closing", withoutRemoteParticipants],
+    // Another tab took over: World says to stop drawing yourself walking.
+    ["a watching frame", (p) => applyServerMessage(p, { type: "watching" })],
   ])("ends on %s", (_, end) => {
     expect(end(walking()).walking).toBe(false);
   });

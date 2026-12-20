@@ -387,6 +387,9 @@ function applyFrame(presence: Presence, message: ServerMessage): Presence {
       return withOwnStep(presence, message.player, true);
     case "walkEnded":
       return withOwnStep(presence, message.player, false);
+    // Another tab took over: World says to stop drawing yourself walking.
+    case "watching":
+      return presence.walking ? { ...presence, walking: false } : presence;
     case "moveResult":
     case "positionCorrected":
       return message.player.userId === presence.selfId
