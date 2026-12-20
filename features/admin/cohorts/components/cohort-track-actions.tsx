@@ -20,6 +20,7 @@ import {
   useAttachCohortTrack,
   useDetachCohortTrack,
 } from "../hooks/use-cohort-track-mutations";
+import { readTrackChoice } from "../schemas/cohort-track.schema";
 import type {
   CohortTrackAttachmentProblem,
   CohortTrackDetachmentProblem,
@@ -61,8 +62,7 @@ export function AttachCohortTrackForm({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const trackId = new FormData(event.currentTarget).get("trackId");
-    const track = tracks.find((candidate) => candidate.id === trackId);
+    const track = readTrackChoice(new FormData(event.currentTarget), tracks);
     if (track) attachment.attach(track);
   }
 

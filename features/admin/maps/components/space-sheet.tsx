@@ -2,6 +2,7 @@
 
 import { type FormEvent, useId, useState } from "react";
 
+import { isOptionOf } from "@/shared/lib/is-option-of";
 import { Button } from "@/shared/ui/button";
 import {
   Field,
@@ -241,7 +242,10 @@ function SpaceForm({
             id={`${id}-access`}
             name="access"
             value={access}
-            onChange={(event) => setAccess(event.target.value as SpaceAccess)}
+            onChange={(event) => {
+              const { value } = event.target;
+              if (isOptionOf(ACCESS_LABELS, value)) setAccess(value);
+            }}
           >
             {Object.entries(ACCESS_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
