@@ -1,3 +1,5 @@
+import { createStoredPreference } from "@/shared/lib/stored-preference";
+
 import {
   MOTION_CHANGE_EVENT,
   MOTION_STORAGE_KEY,
@@ -5,6 +7,12 @@ import {
   parseMotionPreference,
   SERVER_MOTION_PREFERENCE,
 } from "./motion";
+
+const storedMotion = createStoredPreference({
+  key: MOTION_STORAGE_KEY,
+  changeEvent: MOTION_CHANGE_EVENT,
+  parse: parseMotionPreference,
+});
 
 function applyMotionPreference(preference: MotionPreference): void {
   if (preference === "reduce") {
@@ -26,35 +34,11 @@ export function getServerMotionPreferenceSnapshot(): MotionPreference {
 
 export function setMotionPreference(preference: MotionPreference): void {
   applyMotionPreference(preference);
-
-  try {
-    if (preference === "reduce") {
-      window.localStorage.setItem(MOTION_STORAGE_KEY, preference);
-    } else {
-      window.localStorage.removeItem(MOTION_STORAGE_KEY);
-    }
-  } catch {
-    // The active document still honours the choice without storage.
-  }
-
-  window.dispatchEvent(new Event(MOTION_CHANGE_EVENT));
+  storedMotion.write(preference === "reduce" ? preference : undefined);
 }
 
 export function subscribeToMotionPreference(
   onStoreChange: () => void,
 ): () => void {
-  function handleStorage(event: StorageEvent): void {
-    if (event.key !== MOTION_STORAGE_KEY) return;
-
-    applyMotionPreference(parseMotionPreference(event.newValue));
-    onStoreChange();
-  }
-
-  window.addEventListener(MOTION_CHANGE_EVENT, onStoreChange);
-  window.addEventListener("storage", handleStorage);
-
-  return () => {
-    window.removeEventListener(MOTION_CHANGE_EVENT, onStoreChange);
-    window.removeEventListener("storage", handleStorage);
-  };
+  return storedMotion.subscribe(onStoreChange, applyMotionPreference);
 }
