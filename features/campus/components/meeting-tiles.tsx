@@ -246,7 +246,7 @@ function trayRevealStyle({
   return {
     transitionProperty: "clip-path, opacity",
     transitionDuration: `${TRAY_REVEAL_MS}ms`,
-    transitionTimingFunction: `cubic-bezier(${EASE_OUT.join(",")})`,
+    transitionTimingFunction: "var(--ease-out)",
     transitionDelay: `${durationMs}ms`,
   };
 }
