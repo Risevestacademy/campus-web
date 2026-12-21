@@ -8,6 +8,7 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { NativeSelect } from "@/shared/ui/native-select";
 
+import { forbiddenCopy } from "../../problem-copy";
 import { ROLE_LABELS } from "../../role-labels";
 import { usePersonSearch } from "../hooks/use-person-search";
 import { useSpaceGrants } from "../hooks/use-space-grants";
@@ -29,7 +30,7 @@ const GRANT_PROBLEMS: Readonly<Record<SpaceGrantProblem, string | undefined>> =
     missing:
       "That person, track or group no longer exists, or the space is gone. Refresh the page.",
     "signed-out": undefined,
-    forbidden: "Only administrators can change who may enter.",
+    forbidden: forbiddenCopy("change who may enter"),
     unavailable: "We couldn't add them. Check your connection and try again.",
   };
 
@@ -38,7 +39,7 @@ const END_PROBLEMS: Readonly<Record<EndGrantProblem, string | undefined>> = {
   missing: "That entry is no longer on the list. Close and reopen the space.",
   invalid: "campus-api refused that. Refresh the page and try again.",
   "signed-out": undefined,
-  forbidden: "Only administrators can change who may enter.",
+  forbidden: forbiddenCopy("change who may enter"),
   unavailable: "We couldn't remove them. Check your connection and try again.",
 };
 

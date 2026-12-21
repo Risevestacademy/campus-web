@@ -15,6 +15,7 @@ import {
 } from "@/shared/ui/dialog";
 import { Label } from "@/shared/ui/label";
 
+import { forbiddenCopy } from "../../problem-copy";
 import type { TrackSummary } from "../../tracks/types/track.types";
 import {
   useAttachCohortTrack,
@@ -32,7 +33,7 @@ const ATTACHMENT_PROBLEMS: Record<
 > = {
   invalid: "The Cohort or Programme Track identifier is invalid.",
   "signed-out": undefined,
-  forbidden: "You no longer have permission to attach Programme Tracks.",
+  forbidden: forbiddenCopy("attach Programme Tracks"),
   missing: "The Cohort or Programme Track no longer exists.",
   "already-attached": "This Programme Track is already attached.",
   unavailable: "We couldn't attach this Programme Track. Try again.",
@@ -44,7 +45,7 @@ const DETACHMENT_PROBLEMS: Record<
 > = {
   invalid: "The Cohort or Programme Track identifier is invalid.",
   "signed-out": undefined,
-  forbidden: "You no longer have permission to detach Programme Tracks.",
+  forbidden: forbiddenCopy("detach Programme Tracks"),
   missing: "This Cohort Track association no longer exists.",
   "in-use":
     "Students or Invitations still reference this Programme Track. Move or remove those references before detaching it.",

@@ -10,13 +10,14 @@ import {
   DialogTitle,
 } from "@/shared/ui/dialog";
 
+import { forbiddenCopy } from "../../problem-copy";
 import { useDeleteTrack } from "../hooks/use-delete-track";
 import type { TrackDeletionProblem, TrackSummary } from "../types/track.types";
 
 const PROBLEM_MESSAGES: Record<TrackDeletionProblem, string | undefined> = {
   "signed-out": undefined,
   invalid: "The Programme Track identifier is invalid.",
-  forbidden: "You no longer have permission to delete Programme Tracks.",
+  forbidden: forbiddenCopy("delete Programme Tracks"),
   missing: "This Programme Track no longer exists. Refresh the catalogue.",
   attached:
     "This Programme Track is still attached to a Cohort and cannot be deleted.",
