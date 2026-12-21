@@ -23,19 +23,20 @@ Feedback.
 
 ## Modules
 
-| Module                                                                              | Owns                                                                                                           | Seam                                    |
-| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| `feedback-popup.tsx`                                                                | the modal, form and confirmation switching                                                                     | none                                    |
-| `feedback-form.tsx`, `form-field.tsx`, `screenshot-field.tsx`                       | the form, its validation display, the shared field styling, the screenshot picker                              | none                                    |
-| `feedback-sent.tsx`                                                                 | the confirmation screen                                                                                        | none                                    |
-| `schemas/feedback.schema.ts`, `feedback-kinds.ts`, `types.ts`                       | validation, kind labels and icons, types                                                                       | none                                    |
-| `report-person-field.tsx`, `schemas/people.schema.ts`, `hooks/use-cohort-people.ts` | the report's person picker, its list of people, and its unavailable notice                                     | `services/cohort-people-api.adapter.ts` |
-| `services/`, `hooks/`                                                               | sending to `POST /v1/feedback` and its pending and error state, and reading the cohort's people for the picker | `services/feedback-api.adapter.ts`      |
+| Module                                                           | Owns                                                                                       | Seam                               |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------- |
+| `feedback-popup.tsx`                                             | the modal, form and confirmation switching                                                 | none                               |
+| `feedback-form.tsx`, `form-field.tsx`, `screenshot-field.tsx`    | the form, its validation display, the shared field styling, the screenshot picker          | none                               |
+| `feedback-sent.tsx`                                              | the confirmation screen                                                                    | none                               |
+| `schemas/feedback.schema.ts`, `feedback-kinds.ts`, `types.ts`    | validation, kind labels and icons, types                                                   | none                               |
+| `report-person-field.tsx`, `schemas/reportable-people.schema.ts` | the report's person picker, its list of people (uuid ids only), and its unavailable notice | `@/core/cohort-profiles`           |
+| `services/`, `hooks/`                                            | sending to `POST /v1/feedback` and its pending and error state                             | `services/feedback-api.adapter.ts` |
 
 Sending calls `POST /v1/feedback` through the browser proxy. A report asks who
 is being reported: the member picks a person from
-`GET /v1/cohorts/{id}/profiles` (read once a report is chosen, without the
-sender) and the report sends their `reportedUserId`. `about` holds only the
+`GET /v1/cohorts/{id}/profiles` (read through `@/core/cohort-profiles` once a
+report is chosen, or reused from the roster's cache; the sender is left out)
+and the report sends their `reportedUserId`. `about` holds only the
 place. Two people who share a name are marked, because the list carries
 nothing else to tell them apart. When the cohort can't be listed, or lists
 nobody else, the form says so and the report goes without a person, with who

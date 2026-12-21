@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
 
 import { browserApi } from "@/core/api/client/browser";
+import { COHORT_PROFILES_KEY } from "@/core/cohort-profiles";
 import { SIGN_IN_PATH } from "@/core/navigation";
 import { replaceDocument } from "@/shared/lib/document-navigation";
 
@@ -9,7 +10,6 @@ import {
   type FeedbackSendInput,
   sendFeedback,
 } from "../services/feedback-api.adapter";
-import { COHORT_PEOPLE_KEY } from "./use-cohort-people";
 
 export function useSendFeedback({
   onSent,
@@ -30,7 +30,7 @@ export function useSendFeedback({
         replaceDocument(SIGN_IN_PATH);
       } else if (outcome.problem === "unknown-person") {
         // The person may have left; read the list again so they are gone.
-        void queryClient.invalidateQueries({ queryKey: COHORT_PEOPLE_KEY });
+        void queryClient.invalidateQueries({ queryKey: COHORT_PROFILES_KEY });
       }
     },
     onSettled: () => {

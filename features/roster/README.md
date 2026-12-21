@@ -3,7 +3,8 @@
 Owns the participant directory in the Campus Shell's Overview (map) panel:
 search, status filters, online and offline groups, and quick-transport
 destinations. A participant is a Cohort member as the roster lists them. Online
-rows come from `@/core/presence`, offline rows from the cohort directory, and
+rows come from `@/core/presence`, offline rows from the cohort directory
+(`@/core/cohort-profiles`, shared with feedback), and
 the sidebar's label from the member's place in the session.
 
 ## Interface
@@ -66,16 +67,16 @@ passes `MemberProfileCard` from Profile through
 
 ## Modules
 
-| Module                                           | Owns                                                | Seam                                       |
-| ------------------------------------------------ | --------------------------------------------------- | ------------------------------------------ |
-| `campus-overview.tsx`, `participant-row.tsx`     | prop-driven view, search, grouped lists, rows       | participant and transport intent callbacks |
-| `campus-overview-panel.tsx`                      | binds the view to the presence store and directory  | `presenceFor(cohortId)`, directory hook    |
-| `presence-participants.ts`                       | pure adapter from presence and directory to rows    | none                                       |
-| `context-label.ts`                               | `{cohort name} · {role}` from the session           | none                                       |
-| `schemas/`, `services/`, `hooks/`                | reading and parsing `GET /v1/cohorts/{id}/profiles` | `@/core/api/client`                        |
-| `participant-filters.ts`, `types.ts`             | status filter ids and matching                      | none                                       |
-| `quick-transport.ts`, `quick-transport-list.tsx` | destination data and list                           | none                                       |
-| `testing/world-messages.ts`                      | world messages for tests                            | none                                       |
+| Module                                           | Owns                                               | Seam                                       |
+| ------------------------------------------------ | -------------------------------------------------- | ------------------------------------------ |
+| `campus-overview.tsx`, `participant-row.tsx`     | prop-driven view, search, grouped lists, rows      | participant and transport intent callbacks |
+| `campus-overview-panel.tsx`                      | binds the view to the presence store and directory | `presenceFor(cohortId)`, directory hook    |
+| `presence-participants.ts`                       | pure adapter from presence and directory to rows   | none                                       |
+| `context-label.ts`                               | `{cohort name} · {role}` from the session          | none                                       |
+| `hooks/use-cohort-directory.ts`                  | the directory, never stale while refetched         | `@/core/cohort-profiles`                   |
+| `participant-filters.ts`, `types.ts`             | status filter ids and matching                     | none                                       |
+| `quick-transport.ts`, `quick-transport-list.tsx` | destination data and list                          | none                                       |
+| `testing/world-messages.ts`                      | world messages for tests                           | none                                       |
 
 ## Contributing
 

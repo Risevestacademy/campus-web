@@ -11,6 +11,7 @@ import {
   analyticsIdentitySchema,
 } from "@/core/analytics/events";
 import { scrubAnalyticsEvent } from "@/core/analytics/scrub";
+import { parseCohortProfiles } from "@/core/cohort-profiles";
 import {
   parseServerMessage,
   parseSocketClose,
@@ -72,7 +73,6 @@ import { loadLivekitProbe } from "@/features/campus/services/connection-check/li
 import { runConnectionCheck } from "@/features/campus/services/connection-check/run-connection-check";
 import { fakeLivekit, fakeTrack } from "@/features/campus/testing/fake-livekit";
 import { parseFeedbackReceipt } from "@/features/feedback/schemas/feedback.schema";
-import { parseCohortPeople } from "@/features/feedback/schemas/people.schema";
 import {
   parseInvitePreview,
   parsePendingInvite,
@@ -80,7 +80,6 @@ import {
 import { moveInviteTokenToCookie } from "@/features/invitation/services/invite-token-proxy.service";
 import { parseMemberProfile } from "@/features/profile/schemas/member-profile.schema";
 import { parseOwnProfile } from "@/features/profile/schemas/own-profile.schema";
-import { parseCohortDirectory } from "@/features/roster/schemas/directory.schema";
 import { invitePreview, pendingInvite } from "@/tests/fixtures/invites";
 import { serverFrames } from "@/tests/fixtures/world-frames";
 
@@ -984,21 +983,8 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       expect(keyPaths(record)).toEqual(FEEDBACK_RECORD_ALLOW_LIST);
     });
 
-    it("keeps only the id and name of each person the report picker lists", () => {
-      const people = parseCohortPeople([
-        {
-          id: "11111111-1111-4111-8111-111111111111",
-          displayName: "Ada L.",
-          spriteKey: "placeholder-1",
-          ...UNEXPECTED,
-        },
-      ]);
-
-      expect(keyPaths(people)).toEqual(["[].displayName", "[].id"]);
-    });
-
-    it("keeps only the id and name of each person the roster lists", () => {
-      const people = parseCohortDirectory([
+    it("keeps only the id and name of each cohort profile", () => {
+      const people = parseCohortProfiles([
         {
           id: "11111111-1111-4111-8111-111111111111",
           displayName: "Ada L.",
