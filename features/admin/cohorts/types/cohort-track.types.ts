@@ -1,6 +1,7 @@
 import type { components } from "@/core/api/client";
 import type { Simplify } from "@/core/api/schemas";
 
+import type { RecordProblem } from "../../record-problem";
 import type { TrackSummary } from "../../tracks/types/track.types";
 
 type Schemas = components["schemas"];
@@ -19,11 +20,8 @@ export type CohortTrackRead =
   | { kind: "missing" }
   | { kind: "unavailable" };
 
-export type CohortTrackRecordProblem =
-  "invalid" | "signed-out" | "forbidden" | "missing" | "unavailable";
-export type CohortTrackAttachmentProblem =
-  CohortTrackRecordProblem | "already-attached";
-export type CohortTrackDetachmentProblem = CohortTrackRecordProblem | "in-use";
+export type CohortTrackAttachmentProblem = RecordProblem | "already-attached";
+export type CohortTrackDetachmentProblem = RecordProblem | "in-use";
 
 export type CohortTrackAttachment =
   | { kind: "attached" }

@@ -1,5 +1,6 @@
 import type { ApiClient } from "@/core/api/client";
 
+import { recordProblem } from "../../record-problem";
 import type {
   EndMembershipRequest,
   ExtendVisitRequest,
@@ -8,25 +9,7 @@ import type {
   MembershipEnding,
   MembershipTrackMove,
   MoveTrackRequest,
-  PersonRecordProblem,
 } from "../types/people.types";
-
-const COMMON_PROBLEMS: Readonly<Partial<Record<number, PersonRecordProblem>>> =
-  {
-    400: "invalid",
-    401: "signed-out",
-    403: "forbidden",
-    404: "missing",
-  };
-
-// Each mutation names its own 409; every other status reads the same.
-function problemOf<TConflict extends string>(
-  status: number,
-  conflict: TConflict,
-): PersonRecordProblem | TConflict {
-  if (status === 409) return conflict;
-  return COMMON_PROBLEMS[status] ?? "unavailable";
-}
 
 interface Membership {
   cohortId: string;
@@ -59,7 +42,7 @@ export async function endMembership(
     if (response.ok) return { kind: "ended" };
     return {
       kind: "problem",
-      problem: problemOf(response.status, "not-endable"),
+      problem: recordProblem(response.status, { 409: "not-endable" }),
     };
   } catch {
     return { kind: "problem", problem: "unavailable" };
@@ -79,7 +62,7 @@ export async function moveMemberTrack(
     if (response.ok) return { kind: "moved" };
     return {
       kind: "problem",
-      problem: problemOf(response.status, "not-movable"),
+      problem: recordProblem(response.status, { 409: "not-movable" }),
     };
   } catch {
     return { kind: "problem", problem: "unavailable" };
@@ -99,7 +82,7 @@ export async function extendGuestVisit(
     if (response.ok) return { kind: "extended" };
     return {
       kind: "problem",
-      problem: problemOf(response.status, "visit-ended"),
+      problem: recordProblem(response.status, { 409: "visit-ended" }),
     };
   } catch {
     return { kind: "problem", problem: "unavailable" };

@@ -1,6 +1,7 @@
 import type { ApiClient } from "@/core/api/client";
 import { type ExceptionCode, parseExceptionCode } from "@/core/api/schemas";
 
+import { recordProblem } from "../../record-problem";
 import { parseImport } from "../schemas/import.schema";
 import { parseEmailed, parseInvites } from "../schemas/invite.schema";
 import { parseGroupOptions } from "../schemas/mentorship-group.schema";
@@ -12,7 +13,6 @@ import type {
   InviteImportProblem,
   InviteImportRead,
   InviteOptionsRead,
-  InviteRecordProblem,
   InviteRequest,
   InviteResend,
   InviteResendProblem,
@@ -53,14 +53,6 @@ export async function countInvites(
     : { kind: "unavailable" };
 }
 
-const COMMON_PROBLEMS: Readonly<Partial<Record<number, InviteRecordProblem>>> =
-  {
-    400: "invalid",
-    401: "signed-out",
-    403: "forbidden",
-    404: "missing",
-  };
-
 const SETTLED_CODES: readonly ExceptionCode[] = [
   "INVITE_ALREADY_ACCEPTED",
   "INVITE_ALREADY_DECLINED",
@@ -73,13 +65,13 @@ function resendProblem(status: number, code?: ExceptionCode) {
     if (code && SETTLED_CODES.includes(code)) return "settled";
     return "unavailable";
   }
-  return COMMON_PROBLEMS[status] ?? "unavailable";
+  return recordProblem(status);
 }
 
 function revokeProblem(status: number, code?: ExceptionCode) {
   if (status === 403 && code === "INVITE_EXPIRED") return "expired";
   if (status === 409) return "settled";
-  return COMMON_PROBLEMS[status] ?? "unavailable";
+  return recordProblem(status);
 }
 
 export async function resendInvite(
@@ -133,7 +125,7 @@ function createProblem(
 ): InviteCreateProblem {
   if (status === 409) return code === "CONFLICT" ? "conflict" : "unavailable";
   if (status === 429 || code === "RATE_LIMITED") return "rate-limited";
-  return COMMON_PROBLEMS[status] ?? "unavailable";
+  return recordProblem(status);
 }
 
 export async function createInvite(
@@ -195,7 +187,7 @@ function importProblem(
 ): InviteImportProblem {
   if (status === 400) return "unreadable";
   if (status === 429 || code === "RATE_LIMITED") return "rate-limited";
-  return COMMON_PROBLEMS[status] ?? "unavailable";
+  return recordProblem(status);
 }
 
 // The file travels as multipart form data, which the typed client builds from

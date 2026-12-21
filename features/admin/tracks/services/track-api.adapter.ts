@@ -1,5 +1,6 @@
 import type { ApiClient } from "@/core/api/client";
 
+import { recordProblem } from "../../record-problem";
 import { parseTrackList } from "../schemas/track.schema";
 import type {
   NewTrack,
@@ -9,7 +10,6 @@ import type {
   TrackEdit,
   TrackListRead,
   TrackPatch,
-  TrackRecordProblem,
 } from "../types/track.types";
 
 export async function listTracks(
@@ -48,17 +48,6 @@ export async function createTrack(
     return { kind: "problem", problem: "unavailable" };
   }
 }
-const recordProblems: Record<number, TrackRecordProblem> = {
-  400: "invalid",
-  401: "signed-out",
-  403: "forbidden",
-  404: "missing",
-};
-
-function recordProblem(status: number): TrackRecordProblem {
-  return recordProblems[status] ?? "unavailable";
-}
-
 export async function editTrack(
   api: ApiClient,
   id: string,
@@ -73,10 +62,7 @@ export async function editTrack(
       ? { kind: "updated" }
       : {
           kind: "problem",
-          problem:
-            response.status === 409
-              ? "duplicate-code"
-              : recordProblem(response.status),
+          problem: recordProblem(response.status, { 409: "duplicate-code" }),
         };
   } catch {
     return { kind: "problem", problem: "unavailable" };
@@ -94,10 +80,7 @@ export async function deleteTrack(
       ? { kind: "deleted" }
       : {
           kind: "problem",
-          problem:
-            response.status === 409
-              ? "attached"
-              : recordProblem(response.status),
+          problem: recordProblem(response.status, { 409: "attached" }),
         };
   } catch {
     return { kind: "problem", problem: "unavailable" };

@@ -57,9 +57,10 @@ form and response data; `types/` holds outcomes. Server Components read with
 
 ### Adding a mutation
 
-1. Problem union in `types/`, one per mutation, extending the module's
-   `…RecordProblem`.
-2. Adapter maps statuses to problems and never throws.
+1. Problem union in `types/`, one per mutation: `RecordProblem` from
+   `record-problem.ts` plus what the route's own 409 means.
+2. Adapter maps statuses with `recordProblem(status, { 409: … })` and never
+   throws.
 3. Hook wraps `useAdminMutation` with `browserApi` and adds only the success
    toast.
 4. Component maps every problem in a complete

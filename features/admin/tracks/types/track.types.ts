@@ -2,6 +2,8 @@ import type { components } from "@/core/api/client";
 import type { Simplify } from "@/core/api/schemas";
 import type { FormErrors, FormInvalid } from "@/shared/lib/forms";
 
+import type { RecordProblem } from "../../record-problem";
+
 type Schemas = components["schemas"];
 
 export type TrackSummary = Simplify<
@@ -28,10 +30,8 @@ export type TrackCreationProblem =
   "duplicate-code" | "rejected" | "signed-out" | "forbidden" | "unavailable";
 export type TrackCreation =
   { kind: "created" } | { kind: "problem"; problem: TrackCreationProblem };
-export type TrackRecordProblem =
-  "invalid" | "signed-out" | "forbidden" | "missing" | "unavailable";
-export type TrackEditProblem = TrackRecordProblem | "duplicate-code";
-export type TrackDeletionProblem = TrackRecordProblem | "attached";
+export type TrackEditProblem = RecordProblem | "duplicate-code";
+export type TrackDeletionProblem = RecordProblem | "attached";
 export type TrackEdit =
   { kind: "updated" } | { kind: "problem"; problem: TrackEditProblem };
 export type TrackDeletion =

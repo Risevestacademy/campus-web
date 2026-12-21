@@ -2,6 +2,8 @@ import type { components } from "@/core/api/client";
 import type { Simplify } from "@/core/api/schemas";
 import type { FormErrors, FormInvalid } from "@/shared/lib/forms";
 
+import type { RecordProblem } from "../../record-problem";
+
 type Schemas = components["schemas"];
 
 export type CohortStatus = Schemas["CohortStatus"];
@@ -43,13 +45,7 @@ export type CohortEditRead =
   | FormInvalid<CohortFieldValues>
   | { kind: "unchanged" };
 
-export type CohortMutationProblem =
-  | "invalid"
-  | "signed-out"
-  | "forbidden"
-  | "missing"
-  | "conflict"
-  | "unavailable";
+export type CohortMutationProblem = RecordProblem | "conflict";
 
 export type CohortEdit =
   { kind: "updated" } | { kind: "problem"; problem: CohortMutationProblem };
