@@ -102,9 +102,8 @@ ends the walk with `no_way`.
 ### Rules
 
 - Import only `@/core/presence`, `@/core/api`, `@/core/realtime`,
-  `@/core/navigation` and `shared`; no other feature.
-  `features/feedback` reads the same endpoint for its own picker, and each
-  keeps its own copy.
+  `@/core/navigation`, `@/core/cohort-profiles` and `shared`; no other
+  feature.
 - Parse the directory where it arrives and keep only `id` and `displayName`.
 - Subscribe with `useStore`; select `participants`, `selfId` and the `synced`
   flag separately and build the rows inside `useMemo`.
