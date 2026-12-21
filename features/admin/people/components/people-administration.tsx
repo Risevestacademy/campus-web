@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { getServerApi } from "@/core/api/client/server";
 
-import { CataloguePagination } from "../../catalogue/catalogue-presentation";
+import { CataloguePagination } from "../../catalogue";
 import { Notice } from "../../notice";
 import { peopleHref } from "../people-href";
 import { parsePeopleQuery } from "../schemas/people-query.schema";

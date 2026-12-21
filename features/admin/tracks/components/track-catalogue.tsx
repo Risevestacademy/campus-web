@@ -2,10 +2,7 @@ import "server-only";
 
 import { getServerApi } from "@/core/api/client/server";
 
-import {
-  CataloguePagination,
-  CatalogueUnavailable,
-} from "../../catalogue/catalogue-presentation";
+import { CataloguePagination, CatalogueUnavailable } from "../../catalogue";
 import { listTracks } from "../services/track-api.adapter";
 import type { TrackSummary } from "../types/track.types";
 import { CreateTrackTile } from "./create-track-tile";

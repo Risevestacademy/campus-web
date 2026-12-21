@@ -1,4 +1,4 @@
-import { plural } from "../../invites/invite-format";
+import { plural } from "../../invites";
 import type { OverviewStat } from "../overview-data";
 import type {
   AttendanceClass,

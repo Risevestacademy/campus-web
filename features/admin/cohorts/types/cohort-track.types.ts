@@ -2,7 +2,7 @@ import type { components } from "@/core/api/client";
 import type { Simplify } from "@/core/api/schemas";
 
 import type { RecordProblem } from "../../record-problem";
-import type { TrackSummary } from "../../tracks/types/track.types";
+import type { TrackSummary } from "../../tracks";
 
 type Schemas = components["schemas"];
 

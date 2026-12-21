@@ -2,10 +2,7 @@ import "server-only";
 
 import { getServerApi } from "@/core/api/client/server";
 
-import {
-  CataloguePagination,
-  CatalogueUnavailable,
-} from "../../catalogue/catalogue-presentation";
+import { CataloguePagination, CatalogueUnavailable } from "../../catalogue";
 import { listCohorts } from "../services/cohort-api.adapter";
 import type { CohortSummary } from "../types/cohort.types";
 import { CohortAdministrationCard } from "./cohort-administration-card";

@@ -2,6 +2,8 @@
 
 Repository-level configuration and deterministic build validation belong here.
 
+- `admin-module-imports.json` keeps administration modules importing each
+  other through their `index.ts`; see `features/admin/README.md`.
 - `architecture-boundaries.json` defines allowed dependency directions.
 - `zod-restrictions.json` lists the Zod calls lint bans; see
   `core/api/schemas/README.md`.

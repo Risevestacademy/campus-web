@@ -8,7 +8,7 @@ import { parsePageNumber } from "@/shared/lib/search-params";
 import { buttonVariants } from "@/shared/ui/button";
 
 import { cohortAdministrationHref } from "../../cohort-administration-href";
-import { listTracks } from "../../tracks/services/track-api.adapter";
+import { listTracks } from "../../tracks";
 import { readCohortTracks } from "../services/cohort-track-api.adapter";
 import {
   AttachCohortTrackForm,

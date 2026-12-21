@@ -8,11 +8,36 @@ import storybook from "eslint-plugin-storybook";
 import unicornPlugin from "eslint-plugin-unicorn";
 import unusedImportsPlugin from "eslint-plugin-unused-imports";
 
+import adminModuleImports from "./config/admin-module-imports.json" with { type: "json" };
 import architectureBoundaries from "./config/architecture-boundaries.json" with { type: "json" };
 import livekitImportRestrictions from "./config/livekit-imports.json" with { type: "json" };
 import phosphorImportRestrictions from "./config/phosphor-imports.json" with { type: "json" };
 import reactImportRestrictions from "./config/react-imports.json" with { type: "json" };
 import zodRestrictions from "./config/zod-restrictions.json" with { type: "json" };
+
+const restrictedImports = {
+  paths: [
+    ...reactImportRestrictions.paths,
+    ...phosphorImportRestrictions.paths,
+    ...livekitImportRestrictions.paths,
+  ],
+  patterns: [
+    ...phosphorImportRestrictions.patterns,
+    ...livekitImportRestrictions.patterns,
+  ],
+};
+
+// A rule's options in a later block replace the earlier ones, so each admin
+// block repeats the base restrictions and adds its own.
+function restrictedImportsWith(patterns) {
+  return [
+    "error",
+    {
+      ...restrictedImports,
+      patterns: [...restrictedImports.patterns, ...patterns],
+    },
+  ];
+}
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -29,20 +54,7 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-explicit-any": "error",
       "@next/next/no-img-element": "warn",
       "no-console": ["warn", { allow: ["error", "warn"] }],
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: [
-            ...reactImportRestrictions.paths,
-            ...phosphorImportRestrictions.paths,
-            ...livekitImportRestrictions.paths,
-          ],
-          patterns: [
-            ...phosphorImportRestrictions.patterns,
-            ...livekitImportRestrictions.patterns,
-          ],
-        },
-      ],
+      "no-restricted-imports": ["error", restrictedImports],
       "unicorn/no-array-callback-reference": "off",
       "unicorn/no-array-for-each": "off",
       "unicorn/no-array-reduce": "off",
@@ -77,6 +89,22 @@ const eslintConfig = defineConfig([
           argsIgnorePattern: "^_",
         },
       ],
+    },
+  },
+  {
+    files: ["features/admin/*/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": restrictedImportsWith(
+        adminModuleImports.moduleFiles,
+      ),
+    },
+  },
+  {
+    files: ["features/admin/*/*/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": restrictedImportsWith(
+        adminModuleImports.moduleInternalFiles,
+      ),
     },
   },
   {

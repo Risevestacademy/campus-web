@@ -16,7 +16,7 @@ import {
 import { Label } from "@/shared/ui/label";
 
 import { forbiddenCopy } from "../../problem-copy";
-import type { TrackSummary } from "../../tracks/types/track.types";
+import type { TrackSummary } from "../../tracks";
 import {
   useAttachCohortTrack,
   useDetachCohortTrack,

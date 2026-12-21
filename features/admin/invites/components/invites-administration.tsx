@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { getServerApi } from "@/core/api/client/server";
 
-import { CataloguePagination } from "../../catalogue/catalogue-presentation";
+import { CataloguePagination } from "../../catalogue";
 import { Notice } from "../../notice";
 import { invitesHref } from "../invites-href";
 import { INVITE_TABS, parseInvitesQuery } from "../schemas/invite-query.schema";
