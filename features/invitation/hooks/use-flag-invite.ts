@@ -1,8 +1,5 @@
-import { useMutation } from "@tanstack/react-query";
-
 import { browserApi } from "@/core/api/client/browser";
-import { SIGN_IN_PATH } from "@/core/navigation";
-import { replaceDocument } from "@/shared/lib/document-navigation";
+import { useOutcomeMutation } from "@/core/mutations";
 
 import { flagInvite } from "../services/invite.service";
 import type {
@@ -22,25 +19,26 @@ export function useFlagInvite({
   onFlagged,
   onSettled,
 }: FlagInviteOptions) {
-  // Not retried: campus-api emails the admin on the first flag, and a second
-  // send could only be a 409.
-  const flag = useMutation({
+  const { mutate, isPending, outcome, reset } = useOutcomeMutation({
     mutationFn: (message: string) =>
       flagInvite(browserApi, { message, inviteId }),
-    retry: false,
-    onSuccess: (outcome: InviteFlagging) => {
-      if (outcome.kind === "flagged") onFlagged();
-      else if (outcome.problem === "signed-out") replaceDocument(SIGN_IN_PATH);
-      else if (outcome.problem !== "unavailable") onSettled(outcome.problem);
+    onOutcome: (flagging: InviteFlagging) => {
+      if (flagging.kind === "flagged") onFlagged();
+      // "signed-out" never reaches here; naming it narrows the type.
+      else if (
+        flagging.problem !== "signed-out" &&
+        flagging.problem !== "unavailable"
+      ) {
+        onSettled(flagging.problem);
+      }
     },
   });
 
   return {
-    send: (message: string) => flag.mutate(message),
-    isPending: flag.isPending,
+    send: mutate,
+    isPending,
     // Nothing was recorded; the message stays in the field to send again.
-    failed:
-      flag.data?.kind === "problem" && flag.data.problem === "unavailable",
-    reset: flag.reset,
+    failed: outcome?.kind === "problem" && outcome.problem === "unavailable",
+    reset,
   };
 }

@@ -1,14 +1,8 @@
-import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useRef } from "react";
 
-import { SIGN_IN_PATH } from "@/core/navigation";
-import { replaceDocument } from "@/shared/lib/document-navigation";
+import { type Outcome, useOutcomeMutation } from "@/core/mutations";
 
-// `kind` is never read here, but without a required member TypeScript rejects
-// success outcomes such as `{ kind: "updated" }` as sharing no properties.
-interface AdminMutationOutcome<TProblem extends string> {
-  kind: string;
+interface AdminMutationOutcome<TProblem extends string> extends Outcome {
   problem?: TProblem;
 }
 
@@ -37,43 +31,20 @@ export function useAdminMutation<
   refreshAfterSuccess = true,
 }: AdminMutationOptions<TVariables, TProblem, TOutcome>) {
   const router = useRouter();
-  const inFlight = useRef(false);
 
-  const mutation = useMutation({
+  const { outcome, ...controls } = useOutcomeMutation({
     mutationFn,
-    // A retried request whose first response was lost can duplicate the
-    // record or answer 409 for one that now exists.
-    retry: false,
-    onSuccess: (outcome, variables) => {
-      if (outcome.problem === "signed-out") {
-        replaceDocument(SIGN_IN_PATH);
-        return;
-      }
-      if (outcome.problem) return;
+    onOutcome: (settled: TOutcome, variables: TVariables) => {
+      if (settled.problem) return;
 
-      onSucceeded(variables, outcome);
+      onSucceeded(variables, settled);
       const refresh =
         typeof refreshAfterSuccess === "function"
-          ? refreshAfterSuccess(outcome)
+          ? refreshAfterSuccess(settled)
           : refreshAfterSuccess;
       if (refresh) router.refresh();
     },
-    onSettled: () => {
-      inFlight.current = false;
-    },
   });
 
-  function mutate(variables: TVariables) {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    mutation.reset();
-    mutation.mutate(variables);
-  }
-
-  return {
-    mutate,
-    isPending: mutation.isPending,
-    problem: mutation.data?.problem,
-    reset: mutation.reset,
-  };
+  return { ...controls, problem: outcome?.problem };
 }

@@ -10,6 +10,9 @@ Implemented concerns:
   and the policy-enforcing browser proxy. See `api/client/README.md`.
 - `api/schemas`: Zod schemas for API vocabulary shared by features, bound to
   the generated types. See `api/schemas/README.md`.
+- `mutations`: one outcome mutation for every feature: a double press sends
+  once, nothing is retried, and "signed-out" goes to sign-in. See
+  `mutations/README.md`.
 - `navigation`: canonical, framework-independent route construction shared
   across features.
 - `observability`: structured application logging. See
