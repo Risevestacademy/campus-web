@@ -1,5 +1,6 @@
 import type { Route } from "next";
 
+import { cohortAdministrationHref } from "../cohort-administration-href";
 import { DEFAULT_FILTER } from "./schemas/feedback-query.schema";
 import type { FeedbackFilter, FeedbackTab } from "./types/feedback.types";
 
@@ -21,8 +22,5 @@ export function feedbackAdministrationHref(
   if (view.page && view.page > 1) search.set("page", String(view.page));
   if (view.itemId) search.set("item", view.itemId);
 
-  const query = search.toString();
-  const path = `/campus/${encodeURIComponent(cohortId)}/feedback`;
-
-  return (query ? `${path}?${query}` : path) as Route;
+  return cohortAdministrationHref(cohortId, "feedback", search);
 }

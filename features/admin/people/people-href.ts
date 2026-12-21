@@ -1,5 +1,6 @@
 import type { Route } from "next";
 
+import { cohortAdministrationHref } from "../cohort-administration-href";
 import type { PeopleQuery } from "./types/people.types";
 
 export function peopleHref(
@@ -14,12 +15,9 @@ export function peopleHref(
   if (view.trackId) search.set("track", view.trackId);
   if (view.page && view.page > 1) search.set("page", String(view.page));
 
-  const query = search.toString();
-  const path = `/campus/${encodeURIComponent(cohortId)}/people`;
-
-  return (query ? `${path}?${query}` : path) as Route;
+  return cohortAdministrationHref(cohortId, "people", search);
 }
 
 export function personHref(cohortId: string, userId: string): Route {
-  return `/campus/${encodeURIComponent(cohortId)}/people/${encodeURIComponent(userId)}` as Route;
+  return `${cohortAdministrationHref(cohortId, "people")}/${encodeURIComponent(userId)}` as Route;
 }

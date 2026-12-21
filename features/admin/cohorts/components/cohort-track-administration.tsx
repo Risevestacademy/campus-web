@@ -16,7 +16,11 @@ import {
 } from "./cohort-track-actions";
 
 function pageHref(cohortId: string, page: number): Route {
-  return `${cohortAdministrationHref(cohortId, "tracks")}?page=${page}` as Route;
+  return cohortAdministrationHref(
+    cohortId,
+    "tracks",
+    new URLSearchParams({ page: String(page) }),
+  );
 }
 
 export async function CohortTrackAdministration({

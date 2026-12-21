@@ -4,10 +4,10 @@ import { CalendarBlankIcon } from "@phosphor-icons/react/dist/ssr/CalendarBlank"
 import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { MapTrifoldIcon } from "@phosphor-icons/react/dist/ssr/MapTrifold";
 import { cn } from "cn";
-import type { Route } from "next";
 import Link from "next/link";
 
 import { getServerApi } from "@/core/api/client/server";
+import { campusHref } from "@/core/navigation";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
 import {
@@ -115,7 +115,7 @@ export async function CohortAdministrationOverview({
             <CaretDownIcon aria-hidden />
           </Button>
           <Link
-            href={`/campus/${encodeURIComponent(cohortId)}` as Route}
+            href={campusHref(cohortId)}
             className={cn(buttonVariants({ size: "sm" }))}
           >
             <MapTrifoldIcon aria-hidden />
