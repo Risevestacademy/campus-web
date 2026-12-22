@@ -27,3 +27,12 @@ The rules behind these live in "Validation and Data Privacy" in
 | `lib/forms/`               | `parseForm(schema, form)`: typed data or field errors ([README](lib/forms/README.md)) |
 | `lib/without-undefined.ts` | create bodies: drop keys read as absent                                               |
 | `lib/changed-fields.ts`    | update bodies: send only the fields that changed                                      |
+
+## Formatting helpers
+
+How a value reads on screen, the same on every page.
+
+| Helper               | Use it for                                                                                                 |
+| -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `lib/avatar.ts`      | `initialOf(name)` and `avatarToneOf(id)` for an avatar                                                     |
+| `lib/person-name.ts` | `nameOf(displayName)` ("Campus member" when blank) and `firstNameOf(displayName)` (`undefined` when blank) |

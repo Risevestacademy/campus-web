@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 
+import { nameOf } from "@/shared/lib/person-name";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
@@ -12,12 +13,8 @@ import type { CohortPerson } from "./schemas/people.schema";
 
 const MAX_SHOWN = 50;
 
-function nameOf(person: CohortPerson): string {
-  return person.displayName?.trim() || "Unnamed member";
-}
-
 function nameKey(person: CohortPerson): string {
-  return nameOf(person).toLowerCase();
+  return nameOf(person.displayName).toLowerCase();
 }
 
 // People with no name can't be told apart by it, so they are not marked.
@@ -49,7 +46,7 @@ function PersonPicker({
   const needle = search.trim().toLowerCase();
   const sharedNames = namesShared(people);
   const found = people.filter((person) =>
-    nameOf(person).toLowerCase().includes(needle),
+    nameOf(person.displayName).toLowerCase().includes(needle),
   );
   const matches = found.slice(0, MAX_SHOWN);
 
@@ -79,7 +76,7 @@ function PersonPicker({
             className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-normal hover:bg-[#E9ECF6] dark:hover:bg-[#2B3B5F]"
           >
             <RadioGroupItem value={person.id} />
-            {nameOf(person)}
+            {nameOf(person.displayName)}
             {sharedNames.has(nameKey(person)) ? (
               <span className="text-foreground-secondary text-xs">
                 Same name as someone else
@@ -101,7 +98,7 @@ function PersonPicker({
       ) : null}
       {selected ? (
         <p className="text-foreground-secondary text-sm">
-          Reporting {nameOf(selected)}
+          Reporting {nameOf(selected.displayName)}
           {sharedNames.has(nameKey(selected))
             ? ". Someone else has this name, so say where you saw them in the details."
             : null}

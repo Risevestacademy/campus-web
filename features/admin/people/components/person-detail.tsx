@@ -10,7 +10,7 @@ import { buttonVariants } from "@/shared/ui/button";
 
 import { LocalClassTime } from "../../local-time";
 import { RoleBadge } from "../../role-badge";
-import { firstNameOf, personName } from "../people-format";
+import { personFirstName, personName } from "../people-format";
 import { peopleHref } from "../people-href";
 import {
   attendanceStats,
@@ -56,7 +56,7 @@ export function PersonDetail({
   attendance: PersonAttendanceRead;
 }) {
   const name = personName(person);
-  const firstName = firstNameOf(person);
+  const firstName = personFirstName(person);
   const stats = attendanceStats(attendance);
   const runs = attendance.kind === "loaded" ? recentRuns(attendance) : [];
 

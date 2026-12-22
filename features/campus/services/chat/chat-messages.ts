@@ -6,10 +6,9 @@ import {
 } from "@/core/presence";
 import type { ChatAttachment } from "@/core/realtime";
 import { avatarToneOf, initialOf } from "@/shared/lib/avatar";
+import { nameOf } from "@/shared/lib/person-name";
 
 import { OWN_NAME } from "../own-name";
-
-const UNNAMED_SPEAKER = "Campus member";
 
 type ChatPresence = Pick<Presence, "chat" | "selfId" | "participants">;
 
@@ -40,14 +39,12 @@ export function selectChatLines(presence: ChatPresence): readonly ChatLine[] {
   return chatInOwnSpace(presence);
 }
 
-function nameOf(
+function speakerNameOf(
   line: ChatLine,
   participants: ReadonlyMap<string, Participant>,
 ): string {
-  return (
-    line.senderName?.trim() ||
-    participants.get(line.userId)?.displayName?.trim() ||
-    UNNAMED_SPEAKER
+  return nameOf(
+    line.senderName?.trim() || participants.get(line.userId)?.displayName,
   );
 }
 
@@ -56,12 +53,12 @@ export function messageOf(
   { selfId, participants }: Pick<ChatPresence, "selfId" | "participants">,
 ): ChatMessage {
   const isOwn = line.userId === selfId;
-  const name = isOwn ? OWN_NAME : nameOf(line, participants);
+  const name = isOwn ? OWN_NAME : speakerNameOf(line, participants);
   return {
     id: line.id,
     userId: line.userId,
     name,
-    initial: initialOf(isOwn ? nameOf(line, participants) : name),
+    initial: initialOf(isOwn ? speakerNameOf(line, participants) : name),
     avatarClassName: avatarToneOf(line.userId),
     text: line.text,
     attachment: line.attachment,

@@ -1,4 +1,5 @@
 import { COHORT_ROLE_PLURALS } from "@/core/api/schemas";
+import { firstNameOf } from "@/shared/lib/person-name";
 
 import type { PeopleChip, Person, RosterMember } from "./types/people.types";
 
@@ -14,10 +15,10 @@ export function personName(
   return person.displayName?.trim() || full || person.email;
 }
 
-export function firstNameOf(
+export function personFirstName(
   person: Pick<Person, "displayName" | "firstName" | "lastName" | "email">,
 ): string {
-  return person.firstName?.trim() || personName(person).split(/\s+/)[0] || "";
+  return person.firstName?.trim() || firstNameOf(personName(person)) || "";
 }
 
 // How a former member's place ended. A removal sets no student status, and a

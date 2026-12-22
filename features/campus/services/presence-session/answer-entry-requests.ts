@@ -4,8 +4,7 @@ import {
   type PresenceStore,
 } from "@/core/presence";
 import type { WorldSocial } from "@/core/realtime";
-
-const UNNAMED_PERSON = "Campus member";
+import { firstNameOf, UNNAMED_MEMBER } from "@/shared/lib/person-name";
 
 export interface EntryAnswerToast {
   askerId: string;
@@ -22,10 +21,6 @@ export interface AnswerPorts {
   presence: Pick<PresenceStore, "getState" | "subscribe">;
   show: (toast: EntryAnswerToast) => void;
   social: Pick<WorldSocial, "sendAnswerEntryRequest">;
-}
-
-function firstNameOf(displayName: string | null | undefined): string {
-  return displayName?.trim().split(/\s+/)[0] || UNNAMED_PERSON;
 }
 
 function toastIdOf(requestId: string) {
@@ -73,7 +68,9 @@ export function answerEntryRequests({
   ) {
     show({
       askerId: userId,
-      askerName: firstNameOf(current.participants.get(userId)?.displayName),
+      askerName:
+        firstNameOf(current.participants.get(userId)?.displayName) ??
+        UNNAMED_MEMBER,
       id: toastIdOf(requestId),
       onAnswer: (admit) => {
         if (!shown.has(requestId)) return;

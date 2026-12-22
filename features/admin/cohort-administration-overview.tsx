@@ -8,6 +8,7 @@ import Link from "next/link";
 
 import { getServerApi } from "@/core/api/client/server";
 import { campusHref } from "@/core/navigation";
+import { firstNameOf } from "@/shared/lib/person-name";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
 import { isMissingData, loadOpenFeedback } from "./feedback";
@@ -31,12 +32,6 @@ import {
   reviewStat,
 } from "./overview/services/overview-view.service";
 import { weekOf } from "./overview/services/overview-week";
-
-function firstNameOf(
-  displayName: string | null | undefined,
-): string | undefined {
-  return displayName?.trim().split(/\s+/)[0] || undefined;
-}
 
 export async function CohortAdministrationOverview({
   cohortId,

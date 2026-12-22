@@ -6,6 +6,7 @@ import { cn } from "cn";
 import { type ComponentType, type ReactNode, useState } from "react";
 
 import { avatarToneOf, initialOf } from "@/shared/lib/avatar";
+import { nameOf } from "@/shared/lib/person-name";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import {
@@ -106,8 +107,7 @@ function AccountMenu({
   const [open, setOpen] = useState(false);
   const [isAskingToLogOut, setIsAskingToLogOut] = useState(false);
   const choice = useStatusChoice(cohortId);
-  const name =
-    profile?.summary?.displayName ?? viewer?.displayName ?? "Campus member";
+  const name = nameOf(profile?.summary?.displayName ?? viewer?.displayName);
   const initial = initialOf(
     profile?.summary?.displayName ?? viewer?.displayName,
   );
