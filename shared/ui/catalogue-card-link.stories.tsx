@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import campusMap from "@/assets/landing-page/editable-spatial-illustration.svg";
+import campusMapDark from "@/assets/landing-page/editable-spatial-illustration-dark.svg";
+
 import { CatalogueCardLink } from "./catalogue-card-link";
 
 const meta = {
@@ -9,6 +12,8 @@ const meta = {
     href: "/campus",
     title: "Cohort 1",
     description: "C1",
+    image: campusMap,
+    imageDark: campusMapDark,
   },
 } satisfies Meta<typeof CatalogueCardLink>;
 

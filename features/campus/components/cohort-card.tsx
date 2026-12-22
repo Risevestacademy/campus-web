@@ -1,3 +1,5 @@
+import campusMap from "@/assets/landing-page/editable-spatial-illustration.svg";
+import campusMapDark from "@/assets/landing-page/editable-spatial-illustration-dark.svg";
 import { campusJoinHref } from "@/core/navigation";
 import { CatalogueCardLink } from "@/shared/ui/catalogue-card-link";
 
@@ -9,6 +11,10 @@ export function CohortCard({ cohort }: { cohort: CohortSummary }) {
       href={campusJoinHref(cohort.id)}
       title={cohort.name}
       description={cohort.code}
+      // No campus map picture is published for a cohort yet, so every card
+      // shows the campus illustration.
+      image={campusMap}
+      imageDark={campusMapDark}
     />
   );
 }
