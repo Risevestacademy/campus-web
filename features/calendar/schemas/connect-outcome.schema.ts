@@ -24,8 +24,6 @@ export const connectOutcomeSchema = z.enum(["connected", ...FAILURES]);
 
 export type ConnectOutcome = z.infer<typeof connectOutcomeSchema>;
 
-export const CALENDAR_OUTCOME_PARAMETER = "calendar";
-
 export function parseConnectOutcome(
   value: unknown,
 ): ConnectOutcome | undefined {

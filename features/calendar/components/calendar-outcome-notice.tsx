@@ -3,13 +3,11 @@
 import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
 
+import { CALENDAR_OUTCOME_PARAMETER } from "@/core/navigation";
 import { useMountEffect } from "@/shared/lib/use-mount-effect";
 import { toast } from "@/shared/ui/toast";
 
-import {
-  CALENDAR_OUTCOME_PARAMETER,
-  type ConnectOutcome,
-} from "../schemas/connect-outcome.schema";
+import type { ConnectOutcome } from "../schemas/connect-outcome.schema";
 import { noticeForOutcome } from "../services/connect-outcome-notice";
 
 const CALENDAR_OUTCOME_TOAST_ID = "calendar-outcome";

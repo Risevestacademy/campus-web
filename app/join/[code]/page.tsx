@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { getServerApi } from "@/core/api/client/server";
-import { campusHref, campusPreJoinHref } from "@/core/navigation";
+import { campusPreJoinHref, campusWalkHref } from "@/core/navigation";
 import { requireRouteAccess, SessionUnavailable } from "@/features/auth";
 import {
   enterRoomLink,
@@ -27,10 +27,12 @@ export default async function RoomLinkPage({ params }: RoomLinkPageProps) {
 
   const entry = await enterRoomLink(await getServerApi(), code);
   if (entry.kind === "entered") {
-    const map = `${campusHref(entry.cohortId)}?${new URLSearchParams({
-      goToSpace: entry.spaceKey,
-    })}`;
-    redirect(campusPreJoinHref(entry.cohortId, map));
+    redirect(
+      campusPreJoinHref(
+        entry.cohortId,
+        campusWalkHref(entry.cohortId, entry.spaceKey),
+      ),
+    );
   }
 
   return <RoomLinkNotice kind={entry.kind} retryHref={`/join/${code}`} />;

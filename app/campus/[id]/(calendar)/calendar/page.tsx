@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
+import { CALENDAR_OUTCOME_PARAMETER } from "@/core/navigation";
 import { CohortGate } from "@/features/auth";
 import {
-  CALENDAR_OUTCOME_PARAMETER,
   CalendarOutcomeNotice,
   CalendarPage,
   parseConnectOutcome,

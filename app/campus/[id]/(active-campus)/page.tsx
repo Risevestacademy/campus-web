@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { GO_TO_SPACE_PARAMETER } from "@/core/navigation";
 import { CohortGate } from "@/features/auth";
 import {
   CampusWorld,
@@ -26,8 +27,9 @@ export default async function ActiveCampusPage({
     requireCohortId(params),
     searchParams,
   ]);
-  const { goToSpace } = firstSearchParameters(query);
-  const spaceKey = parseWalkTargetSpace(goToSpace);
+  const spaceKey = parseWalkTargetSpace(
+    firstSearchParameters(query)[GO_TO_SPACE_PARAMETER],
+  );
 
   return (
     <CohortGate cohortId={id}>

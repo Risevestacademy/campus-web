@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import logoMark from "@/assets/icon-inverse.svg";
-import { calendarHref } from "@/core/navigation";
+import { calendarOutcomeHref } from "@/core/navigation";
 import {
   AdministrationCatalogue,
   parseAdministrationQuery,
@@ -17,7 +17,6 @@ import {
   SessionUnavailable,
 } from "@/features/auth";
 import {
-  CALENDAR_OUTCOME_PARAMETER,
   CalendarOutcomeNotice,
   CONNECT_RETURN_COOKIE,
   parseConnectOutcome,
@@ -50,10 +49,7 @@ export default async function CampusPage({ searchParams }: CampusPageProps) {
     kind: "campus-index",
     returningTo,
     destination: outcome
-      ? (cohortId) =>
-          `${calendarHref(cohortId)}?${new URLSearchParams({
-            [CALENDAR_OUTCOME_PARAMETER]: outcome,
-          })}`
+      ? (cohortId) => calendarOutcomeHref(cohortId, outcome)
       : undefined,
   });
 

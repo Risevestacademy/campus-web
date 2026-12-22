@@ -19,8 +19,9 @@ here.
 
 The route does the rest. It asks auth for access (`kind: "room-link"`: any
 full-access session may arrive), enters on the server, and redirects through
-`campusPreJoinHref(cohortId, "/campus/{cohortId}?goToSpace={spaceKey}")`. The
-map's page reads `goToSpace` and walks the member there once world is ready
+`campusPreJoinHref(cohortId, campusWalkHref(cohortId, spaceKey))`
+(`/campus/{cohortId}?goToSpace={spaceKey}`). The map's page reads
+`GO_TO_SPACE_PARAMETER` and walks the member there once world is ready
 (`WalkOnArrival` in `campus-world`).
 
 ### Decisions
