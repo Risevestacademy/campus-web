@@ -1,20 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  firstSearchParameter,
-  firstSearchParameters,
-  parsePageNumber,
-} from "./search-params";
-
-describe("firstSearchParameter", () => {
-  it.each([
-    [undefined, undefined],
-    ["2", "2"],
-    [["2", "abc"], "2"],
-  ])("reads %j as %j", (value, expected) => {
-    expect(firstSearchParameter(value)).toBe(expected);
-  });
-});
+import { firstSearchParameters, parsePageNumber } from "./search-params";
 
 describe("firstSearchParameters", () => {
   it("keeps each key's first value and reads an empty list as absent", () => {

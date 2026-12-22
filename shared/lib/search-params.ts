@@ -15,7 +15,7 @@ export type SearchParams = Readonly<
   Record<string, string | string[] | undefined>
 >;
 
-export function firstSearchParameter(
+function firstSearchParameter(
   value: string | string[] | undefined,
 ): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -26,10 +26,9 @@ export function firstSearchParameters(
   params: SearchParams,
 ): Record<string, string | undefined> {
   return Object.fromEntries(
-    Object.entries(params).map(([key, value]) => [
-      key,
-      firstSearchParameter(value),
-    ]),
+    Object.entries(params).map(
+      ([key, value]) => [key, firstSearchParameter(value)] as const,
+    ),
   );
 }
 
