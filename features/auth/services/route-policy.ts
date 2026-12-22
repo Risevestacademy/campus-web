@@ -3,6 +3,8 @@ import type { Route } from "next";
 import {
   campusJoinHref,
   campusPreJoinHref,
+  INVITATION_PATH,
+  PREVIEW_PATH,
   SIGN_IN_PATH,
 } from "@/core/navigation";
 
@@ -19,8 +21,6 @@ import type { SessionRead } from "./session.service";
 import { isSystemAdministrator } from "./system-role";
 
 const CAMPUS_HOME_PATH: Route = "/campus";
-const INVITATION_PATH: Route = "/invitation";
-const PREVIEW_PATH: Route = "/preview";
 const INVITE_REQUIRED_PATH = "/sign-in?error=invite_required" as Route;
 const SESSION_REFRESH_PATH = "/session/refresh";
 
