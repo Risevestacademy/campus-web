@@ -201,6 +201,10 @@ browser media or `localStorage`.
   cohort's words never show in another.
 - Chat panel state is read through `hooks/use-chat-panel.ts`. Never write the
   saved sidebar choice to make room for chat, and never save chat state.
+- In-memory panel state (`store/chat-panel-store.ts`,
+  `store/chat-file-send-store.ts`, `store/feedback-panel-store.ts`) is a Zustand
+  vanilla store. React reads it with `useStore` and a selector; code outside
+  React calls the store's commands.
 - Do not add a meeting lock control until a real meeting capability owns it.
 - Cohort Administration opens in Administration mode; Active Campus restores
   the stored mode. Members never get the Administration control.

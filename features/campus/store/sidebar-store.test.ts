@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { closeChat, getChatOpenSnapshot, openChat } from "./chat-panel-store";
+import { chatPanelStore, closeChat, openChat } from "./chat-panel-store";
 import { SIDEBAR_STORAGE_KEY } from "./sidebar-preferences";
 import {
   getActivePanelSnapshot,
@@ -102,6 +102,6 @@ describe("sidebar and chat panel", () => {
 
     setSidebarOpen(false);
 
-    expect(getChatOpenSnapshot()).toBe(true);
+    expect(chatPanelStore.getState().open).toBe(true);
   });
 });

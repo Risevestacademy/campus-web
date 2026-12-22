@@ -1,37 +1,15 @@
 "use client";
 
-const listeners = new Set<() => void>();
-let isOpen = false;
+import { createStore } from "zustand/vanilla";
 
-function setOpen(next: boolean): void {
-  if (isOpen === next) return;
-
-  isOpen = next;
-  listeners.forEach((listener) => listener());
-}
-
-export function getFeedbackPanelOpenSnapshot(): boolean {
-  return isOpen;
-}
-
-export function getServerFeedbackPanelOpenSnapshot(): boolean {
-  return false;
-}
+export const feedbackPanelStore = createStore<Readonly<{ open: boolean }>>(
+  () => ({ open: false }),
+);
 
 export function openFeedbackPanel(): void {
-  setOpen(true);
+  feedbackPanelStore.setState({ open: true });
 }
 
 export function closeFeedbackPanel(): void {
-  setOpen(false);
-}
-
-export function subscribeToFeedbackPanel(
-  onStoreChange: () => void,
-): () => void {
-  listeners.add(onStoreChange);
-
-  return () => {
-    listeners.delete(onStoreChange);
-  };
+  feedbackPanelStore.setState({ open: false });
 }

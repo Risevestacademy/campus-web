@@ -1,5 +1,8 @@
 "use client";
 
+import { createStore } from "zustand/vanilla";
+import { shallow } from "zustand/vanilla/shallow";
+
 export const CHAT_TABS = ["chat", "people", "resources"] as const;
 export type ChatTab = (typeof CHAT_TABS)[number];
 
@@ -29,52 +32,40 @@ const INITIAL_STATE: ChatPanelState = {
   tab: "chat",
 };
 
-const listeners = new Set<() => void>();
-let state: ChatPanelState = INITIAL_STATE;
+export const chatPanelStore = createStore<ChatPanelState>(() => INITIAL_STATE);
 
-function update(next: ChatPanelState): void {
-  if (
-    next.goneFileIds === state.goneFileIds &&
-    next.drafts === state.drafts &&
-    next.open === state.open &&
-    next.readThroughIds === state.readThroughIds &&
-    next.tab === state.tab
-  ) {
-    return;
-  }
-
-  state = next;
-  listeners.forEach((listener) => listener());
+// A change that alters nothing keeps the same state, so nobody is told.
+function update(change: Partial<ChatPanelState>): void {
+  chatPanelStore.setState((state) => {
+    const next = { ...state, ...change };
+    return shallow(next, state) ? state : next;
+  });
 }
 
-export function getChatOpenSnapshot(): boolean {
-  return state.open;
-}
-
-export function getServerChatOpenSnapshot(): boolean {
-  return false;
-}
-
-export function getChatTabSnapshot(): ChatTab {
-  return state.tab;
-}
-
-export function getServerChatTabSnapshot(): ChatTab {
-  return "chat";
-}
-
-export function getChatDraft(cohortId: string): string {
+export function draftOf(state: ChatPanelState, cohortId: string): string {
   return state.drafts[cohortId] ?? "";
 }
 
-export function getChatReadThrough(cohortId: string): string | null {
+export function readThroughOf(
+  state: ChatPanelState,
+  cohortId: string,
+): string | null {
   return state.readThroughIds[cohortId] ?? null;
+}
+
+export function getChatDraft(cohortId: string): string {
+  return draftOf(chatPanelStore.getState(), cohortId);
+}
+
+export function getChatReadThrough(cohortId: string): string | null {
+  return readThroughOf(chatPanelStore.getState(), cohortId);
 }
 
 export function setChatDraft(cohortId: string, draft: string): void {
   if (draft === getChatDraft(cohortId)) return;
 
-  update({ ...state, drafts: { ...state.drafts, [cohortId]: draft } });
+  const { drafts } = chatPanelStore.getState();
+  update({ drafts: { ...drafts, [cohortId]: draft } });
 }
 
 export function markChatReadThrough(
@@ -83,51 +74,34 @@ export function markChatReadThrough(
 ): void {
   if (readThroughId === getChatReadThrough(cohortId)) return;
 
-  update({
-    ...state,
-    readThroughIds: { ...state.readThroughIds, [cohortId]: readThroughId },
-  });
-}
-
-export function getGoneFileIdsSnapshot(): readonly string[] {
-  return state.goneFileIds;
-}
-
-export function getServerGoneFileIdsSnapshot(): readonly string[] {
-  return INITIAL_STATE.goneFileIds;
+  const { readThroughIds } = chatPanelStore.getState();
+  update({ readThroughIds: { ...readThroughIds, [cohortId]: readThroughId } });
 }
 
 export function markFileGone(mediaId: string): void {
-  if (state.goneFileIds.includes(mediaId)) return;
-  update({ ...state, goneFileIds: [...state.goneFileIds, mediaId] });
+  const { goneFileIds } = chatPanelStore.getState();
+  if (goneFileIds.includes(mediaId)) return;
+  update({ goneFileIds: [...goneFileIds, mediaId] });
 }
 
 export function openChat(): void {
-  update({ ...state, open: true });
+  update({ open: true });
 }
 
 export function closeChat(): void {
-  update({ ...state, open: false });
+  update({ open: false });
 }
 
 export function toggleChat(): void {
-  update({ ...state, open: !state.open });
+  update({ open: !chatPanelStore.getState().open });
 }
 
 // Leaving the Active Campus (another page, another cohort) closes the panel:
 // the store outlives the page, and another page has no way to close it.
 export function resetChat(): void {
-  update({ ...state, open: false, tab: "chat" });
+  update({ open: false, tab: "chat" });
 }
 
 export function setChatTab(tab: ChatTab): void {
-  update({ ...state, tab });
-}
-
-export function subscribeToChatPanel(onStoreChange: () => void): () => void {
-  listeners.add(onStoreChange);
-
-  return () => {
-    listeners.delete(onStoreChange);
-  };
+  update({ tab });
 }
