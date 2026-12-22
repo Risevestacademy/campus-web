@@ -9,19 +9,19 @@ acceptance belongs to `invitation`.
 
 `index.ts` is the only entry point.
 
-| Export                         | Composed by                                        |
-| ------------------------------ | -------------------------------------------------- |
-| `AdministrationCatalogue`      | `app/campus/page.tsx`                              |
-| `AdminSidebar`                 | both `app/campus/[id]` layouts                     |
-| `CohortAdministrationOverview` | `app/campus/[id]/(administration)/overview`        |
-| `FeedbackAdministration`       | `app/campus/[id]/(administration)/feedback`        |
-| `InvitesAdministration`        | `app/campus/[id]/(administration)/invites`         |
-| `PeopleAdministration`         | `app/campus/[id]/(administration)/people`          |
-| `PersonAdministration`         | `app/campus/[id]/(administration)/people/[userId]` |
-| `parsePersonId`                | the same route, to parse its `userId` segment      |
-| `CohortTrackAdministration`    | `app/campus/[id]/(administration)/tracks`          |
-| `MapsAdministration`           | `app/campus/[id]/(administration)/maps`            |
-| `CohortCatalogue`              | the Cohort create eval                             |
+| Export                         | Composed by                                                    |
+| ------------------------------ | -------------------------------------------------------------- |
+| `AdministrationCatalogue`      | `app/campus/page.tsx`                                          |
+| `AdminSidebar`                 | `app/campus/[id]/cohort-shell.tsx`, for a system administrator |
+| `CohortAdministrationOverview` | `app/campus/[id]/(administration)/overview`                    |
+| `FeedbackAdministration`       | `app/campus/[id]/(administration)/feedback`                    |
+| `InvitesAdministration`        | `app/campus/[id]/(administration)/invites`                     |
+| `PeopleAdministration`         | `app/campus/[id]/(administration)/people`                      |
+| `PersonAdministration`         | `app/campus/[id]/(administration)/people/[userId]`             |
+| `parsePersonId`                | the same route, to parse its `userId` segment                  |
+| `CohortTrackAdministration`    | `app/campus/[id]/(administration)/tracks`                      |
+| `MapsAdministration`           | `app/campus/[id]/(administration)/maps`                        |
+| `CohortCatalogue`              | the Cohort create eval                                         |
 
 Every route requires `requireRouteAccess({ kind: "system-admin" })` before
 rendering an export.
