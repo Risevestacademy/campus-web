@@ -25,19 +25,14 @@ import {
 import { type Reply, TEST_ORIGIN } from "@/tests/fixtures/mock-api";
 import { withQueryClient } from "@/tests/fixtures/query-client";
 
-const serverApi = await vi.hoisted(async () => {
-  const { createApiClient } = await import("@/core/api/client");
-  return createApiClient({ baseUrl: "https://api.example.test" });
+const { mockApi, serverApi } = await vi.hoisted(async () => {
+  const { startMockServerApi } = await import("@/tests/fixtures/mock-api");
+  return startMockServerApi("https://api.example.test");
 });
 
 vi.mock("@/core/api/client/server", () => ({
   getServerApi: () => Promise.resolve(serverApi),
 }));
-
-const mockApi = await vi.hoisted(async () => {
-  const { startMockApi } = await import("@/tests/fixtures/mock-api");
-  return startMockApi();
-});
 
 const navigations = vi.hoisted(() => [] as string[]);
 

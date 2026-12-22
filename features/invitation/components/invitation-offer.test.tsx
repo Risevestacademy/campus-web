@@ -7,19 +7,14 @@ import type { Reply } from "@/tests/fixtures/mock-api";
 
 import { InvitationOffer } from "../index";
 
-const serverApi = await vi.hoisted(async () => {
-  const { createApiClient } = await import("@/core/api/client");
-  return createApiClient({ baseUrl: "https://api.example.test" });
+const { mockApi, serverApi } = await vi.hoisted(async () => {
+  const { startMockServerApi } = await import("@/tests/fixtures/mock-api");
+  return startMockServerApi("https://api.example.test");
 });
 
 vi.mock("@/core/api/client/server", () => ({
   getServerApi: () => Promise.resolve(serverApi),
 }));
-
-const mockApi = await vi.hoisted(async () => {
-  const { startMockApi } = await import("@/tests/fixtures/mock-api");
-  return startMockApi();
-});
 
 const API_ORIGIN = "https://api.example.test";
 const PREVIEW_URL = `${API_ORIGIN}/v1/invites/preview`;
