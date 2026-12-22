@@ -9,6 +9,7 @@ import {
   type Presence,
 } from "@/core/presence";
 import type { Avatar, Direction, ServerMessage } from "@/core/realtime";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 const MAP = { id: "campus", version: "v1", width: 60, height: 40 };
 const PROTOTYPE_KEYS = [
@@ -41,7 +42,7 @@ function applyAll(messages: ServerMessage[], from: Presence = EMPTY_PRESENCE) {
 }
 
 function snapshot(...players: Avatar[]): ServerMessage {
-  return { type: "snapshot", map: MAP, players, spaces: [] };
+  return snapshotFrame({ map: MAP, players });
 }
 
 // Deterministic, so a failure replays exactly.
