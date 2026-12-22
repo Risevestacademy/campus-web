@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -30,7 +30,13 @@ vi.mock("@/features/campus", () => ({
       {children}
     </div>
   ),
-  PresenceSessionGate: ({ children }: { children: ReactNode }) => children,
+  PresenceSessionGate: ({
+    cohortId,
+    children,
+  }: {
+    cohortId: string;
+    children: ReactNode;
+  }) => <section aria-label={`Join gate for ${cohortId}`}>{children}</section>,
   SidebarCollapseButton: () => null,
 }));
 vi.mock("@/features/roster", () => ({ CampusOverviewPanel: () => null }));
@@ -53,6 +59,20 @@ function sessionAs(systemRole: Session["user"]["systemRole"]): Session {
 }
 
 describe("CohortShell", () => {
+  it("puts the page behind Join for its own cohort", () => {
+    render(
+      <CohortShell cohortId="c-1" session={sessionAs("user")}>
+        <p>Page</p>
+      </CohortShell>,
+    );
+
+    expect(
+      within(
+        screen.getByRole("region", { name: "Join gate for c-1" }),
+      ).getByText("Page"),
+    ).toBeVisible();
+  });
+
   it.each([
     ["user", false],
     ["admin", true],
