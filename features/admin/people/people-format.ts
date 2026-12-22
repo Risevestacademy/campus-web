@@ -1,4 +1,5 @@
 import { COHORT_ROLE_PLURALS } from "@/core/api/schemas";
+import { formatUtcDay } from "@/shared/lib/date-format";
 import { firstNameOf } from "@/shared/lib/person-name";
 
 import type { PeopleChip, Person, RosterMember } from "./types/people.types";
@@ -43,17 +44,10 @@ export function formerOutcomeOf(
 }
 
 // When the place ended: the day they left, or the day a guest's visit ran
-// out. A fixed zone, so the server and the browser print the same day.
+// out.
 export function formerEndedOn(
   member: Pick<RosterMember, "leftAt" | "accessExpiresAt">,
 ): string | undefined {
   const iso = member.leftAt ?? member.accessExpiresAt;
-  return iso
-    ? new Date(iso).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        timeZone: "UTC",
-      })
-    : undefined;
+  return iso ? formatUtcDay(iso) : undefined;
 }

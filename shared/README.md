@@ -32,7 +32,8 @@ The rules behind these live in "Validation and Data Privacy" in
 
 How a value reads on screen, the same on every page.
 
-| Helper               | Use it for                                                                                                 |
-| -------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `lib/avatar.ts`      | `initialOf(name)` and `avatarToneOf(id)` for an avatar                                                     |
-| `lib/person-name.ts` | `nameOf(displayName)` ("Campus member" when blank) and `firstNameOf(displayName)` (`undefined` when blank) |
+| Helper               | Use it for                                                                                                                                                |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lib/avatar.ts`      | `initialOf(name)` and `avatarToneOf(id)` for an avatar                                                                                                    |
+| `lib/date-format.ts` | `formatUtcDay(iso)` ("3 Oct 2026", en-GB in UTC, so server and browser agree) and `formatClockTime(at)` (hour and minute in the device's locale and zone) |
+| `lib/person-name.ts` | `nameOf(displayName)` ("Campus member" when blank) and `firstNameOf(displayName)` (`undefined` when blank)                                                |
