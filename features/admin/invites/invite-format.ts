@@ -1,4 +1,5 @@
 import { formatUtcDay } from "@/shared/lib/date-format";
+import { plural } from "@/shared/lib/plural";
 
 import type { Invite } from "./types/invite.types";
 
@@ -10,10 +11,6 @@ export interface InviteExpiry {
   text: string;
   // A pending invite with little time left.
   soon: boolean;
-}
-
-export function plural(count: number, unit: string, many = `${unit}s`): string {
-  return `${count} ${count === 1 ? unit : many}`;
 }
 
 export function sentOn(invite: Pick<Invite, "createdAt">): string {

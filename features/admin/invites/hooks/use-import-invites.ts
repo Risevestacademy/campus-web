@@ -1,8 +1,8 @@
 import { browserApi } from "@/core/api/client/browser";
+import { plural } from "@/shared/lib/plural";
 import { toast } from "@/shared/ui/toast";
 
 import { useAdminMutation } from "../../use-admin-mutation";
-import { plural } from "../invite-format";
 import { importInvites } from "../services/invite-api.adapter";
 import type {
   InviteImport,

@@ -1,5 +1,6 @@
 "use client";
 
+import { plural } from "@/shared/lib/plural";
 import { Button } from "@/shared/ui/button";
 import { LogoLoader } from "@/shared/ui/logo-loader";
 
@@ -31,7 +32,7 @@ function RetryControl({ cooldownMs, onRetry }: RetryControlProps) {
       </Button>
       <p aria-live="polite" className="text-muted-foreground text-sm">
         {remainingMs > 0
-          ? `You can try again in ${remainingSeconds} ${remainingSeconds === 1 ? "second" : "seconds"}.`
+          ? `You can try again in ${plural(remainingSeconds, "second")}.`
           : null}
       </p>
     </div>

@@ -1,4 +1,5 @@
-import { plural } from "../../invites";
+import { plural } from "@/shared/lib/plural";
+
 import type {
   AttendanceRun,
   PersonAttendance,
