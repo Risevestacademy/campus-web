@@ -601,10 +601,10 @@ variables, and content published to Sanity.
    `core/api/schemas`.
 5. **Send an allow-list.** Request bodies and analytics events name what they
    send (a `Pick` type, `changedFields`, a per-event schema). Never spread a
-   received object into a request, and never build one with `.omit`, which
-   sends any field added later.
+   received object into a request, and never build one with `.omit` (lint
+   bans it), which sends any field added later.
 6. **Refine last.** Keep an unrefined base schema and add `.refine` at the
-   end; `.pick`, `.omit` and `parseForm` need the base shape.
+   end; `.pick` and `parseForm` need the base shape.
 7. **No input in errors.** Error messages and Zod issues name the field, never
    the value that failed. `reportInput` is banned.
 8. **One parse per page for params.** A page parses its search params once,
