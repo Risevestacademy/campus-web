@@ -1,8 +1,8 @@
 import { useStore } from "zustand";
 
 import {
-  type ChatTab,
   chatPanelStore,
+  type ChatTab,
   draftOf,
   readThroughOf,
 } from "../store/chat-panel-store";
