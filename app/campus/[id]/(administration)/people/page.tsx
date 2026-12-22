@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { PeopleAdministration, parsePeopleQuery } from "@/features/admin";
+import { parsePeopleQuery, PeopleAdministration } from "@/features/admin";
 import { requireRouteAccess, SessionUnavailable } from "@/features/auth";
 import type { SearchParams } from "@/shared/lib/search-params";
 
