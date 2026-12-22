@@ -11,6 +11,7 @@ export {
   paginationMetaSchema,
   paginationMetaWithTotalSchema,
 } from "./pagination";
+export { COHORT_ROLE_LABELS, COHORT_ROLE_PLURALS } from "./role-labels";
 export {
   cohortRoleSchema,
   sessionScopeSchema,

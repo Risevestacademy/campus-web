@@ -1,11 +1,10 @@
+import { COHORT_ROLE_PLURALS } from "@/core/api/schemas";
+
 import type { PeopleChip, Person, RosterMember } from "./types/people.types";
 
 export const CHIP_LABELS: Readonly<Record<PeopleChip, string>> = {
   all: "All",
-  student: "Students",
-  professor: "Professors",
-  mentor: "Mentors",
-  guest: "Guests",
+  ...COHORT_ROLE_PLURALS,
 };
 
 export function personName(

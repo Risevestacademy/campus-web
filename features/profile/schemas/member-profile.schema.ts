@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { avatarUrlSchema, cohortRoleSchema } from "@/core/api/schemas";
+import {
+  avatarUrlSchema,
+  COHORT_ROLE_LABELS,
+  cohortRoleSchema,
+} from "@/core/api/schemas";
 
 import type { MemberProfile } from "../types";
 
@@ -26,13 +30,6 @@ export function parseMemberProfile(body: unknown): MemberProfile | undefined {
   return memberProfileSchema.safeParse(body).data;
 }
 
-export const ROLE_LABELS = {
-  student: "Student",
-  professor: "Professor",
-  mentor: "Mentor",
-  guest: "Guest",
-} as const;
-
 // The card's name: the display name, else the full name, else what the
 // caller already shows for them.
 export function cardNameOf(profile: MemberProfile, fallback: string): string {
@@ -52,7 +49,7 @@ export function roleLineOf(
     (membership) => membership.cohort.id === cohortId,
   );
   if (!place) return null;
-  return [ROLE_LABELS[place.role], place.track?.name]
+  return [COHORT_ROLE_LABELS[place.role], place.track?.name]
     .filter(Boolean)
     .join(" · ");
 }

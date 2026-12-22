@@ -2,13 +2,13 @@
 
 import { type FormEvent, useId, useState } from "react";
 
+import { COHORT_ROLE_LABELS } from "@/core/api/schemas";
 import { Button } from "@/shared/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
 
 import type { useSaveOwnProfile } from "../hooks/use-save-own-profile";
-import { ROLE_LABELS } from "../schemas/member-profile.schema";
 import {
   parseProfileEdit,
   PROFILE_FIELD_LIMITS,
@@ -187,7 +187,7 @@ export function ProfileForm({
           {[
             ["Cohort", place.cohort.name],
             ["Track", place.track?.name ?? "None"],
-            ["Role", ROLE_LABELS[place.role]],
+            ["Role", COHORT_ROLE_LABELS[place.role]],
           ].map(([term, detail]) => (
             <div
               key={term}
