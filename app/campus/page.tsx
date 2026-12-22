@@ -6,7 +6,10 @@ import Link from "next/link";
 
 import logoMark from "@/assets/icon-inverse.svg";
 import { calendarHref } from "@/core/navigation";
-import { AdministrationCatalogue } from "@/features/admin";
+import {
+  AdministrationCatalogue,
+  parseAdministrationQuery,
+} from "@/features/admin";
 import {
   AccountMenu,
   isSystemAdministrator,
@@ -22,25 +25,24 @@ import {
 } from "@/features/calendar";
 import { CohortChooser } from "@/features/campus";
 import { avatarToneOf, initialOf } from "@/shared/lib/avatar";
-import { firstSearchParameter } from "@/shared/lib/search-params";
+import {
+  firstSearchParameters,
+  type SearchParams,
+} from "@/shared/lib/search-params";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 
 export const metadata: Metadata = { title: "Your campuses" };
 
 interface CampusPageProps {
-  searchParams: Promise<{
-    calendar?: string | string[];
-    view?: string | string[];
-    page?: string | string[];
-  }>;
+  searchParams: Promise<SearchParams>;
 }
 
 export default async function CampusPage({ searchParams }: CampusPageProps) {
-  const { calendar, view, page } = await searchParams;
+  const query = await searchParams;
   // Google sends the member here after connecting a calendar. They go on to
   // the calendar of the cohort they connected from, or of their only cohort,
   // which says how it went. With neither, they are told here.
-  const outcome = parseConnectOutcome(firstSearchParameter(calendar));
+  const outcome = parseConnectOutcome(firstSearchParameters(query).calendar);
   const returningTo = outcome
     ? parseConnectReturn((await cookies()).get(CONNECT_RETURN_COOKIE)?.value)
     : undefined;
@@ -62,10 +64,7 @@ export default async function CampusPage({ searchParams }: CampusPageProps) {
   const cohortSelection = isSystemAdministrator(
     access.session.user.systemRole,
   ) ? (
-    <AdministrationCatalogue
-      view={firstSearchParameter(view)}
-      page={firstSearchParameter(page)}
-    />
+    <AdministrationCatalogue query={parseAdministrationQuery(query)} />
   ) : (
     <CohortChooser viewer={access.session} />
   );

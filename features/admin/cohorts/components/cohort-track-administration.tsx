@@ -4,7 +4,6 @@ import type { Route } from "next";
 import Link from "next/link";
 
 import { getServerApi } from "@/core/api/client/server";
-import { parsePageNumber } from "@/shared/lib/search-params";
 import { buttonVariants } from "@/shared/ui/button";
 
 import { cohortAdministrationHref } from "../../cohort-administration-href";
@@ -25,12 +24,11 @@ function pageHref(cohortId: string, page: number): Route {
 
 export async function CohortTrackAdministration({
   cohortId,
-  page,
+  page: requestedPage,
 }: {
   cohortId: string;
-  page: string | undefined;
+  page: number;
 }) {
-  const requestedPage = parsePageNumber(page);
   const api = await getServerApi();
   const [cohortRead, catalogueRead] = await Promise.all([
     readCohortTracks(api, cohortId),

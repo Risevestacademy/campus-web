@@ -13,6 +13,7 @@ import {
 import { withQueryClient } from "@/tests/fixtures/query-client";
 
 import { AdministrationCatalogue } from "./administration-catalogue";
+import { parseAdministrationQuery } from "./catalogue/administration-query.schema";
 
 const mockApi = await vi.hoisted(async () => {
   const { startMockApi } = await import("@/tests/fixtures/mock-api");
@@ -64,7 +65,9 @@ describe("AdministrationCatalogue", () => {
   it("falls back to Cohorts page 1 for an invalid query", async () => {
     render(
       withQueryClient(
-        await AdministrationCatalogue({ view: "unknown", page: "abc" }),
+        await AdministrationCatalogue({
+          query: parseAdministrationQuery({ view: "unknown", page: "abc" }),
+        }),
       ),
     );
     expect(
@@ -79,7 +82,9 @@ describe("AdministrationCatalogue", () => {
   it("switches to Tracks while preserving the requested page", async () => {
     render(
       withQueryClient(
-        await AdministrationCatalogue({ view: "tracks", page: "2" }),
+        await AdministrationCatalogue({
+          query: parseAdministrationQuery({ view: "tracks", page: "2" }),
+        }),
       ),
     );
     expect(await screen.findByText("Computer Science")).toBeInTheDocument();

@@ -10,10 +10,7 @@ import { getServerApi } from "@/core/api/client/server";
 
 import { CataloguePagination } from "../../catalogue";
 import { feedbackAdministrationHref } from "../feedback-href";
-import {
-  filtersFor,
-  parseFeedbackQuery,
-} from "../schemas/feedback-query.schema";
+import { filtersFor } from "../schemas/feedback-query.schema";
 import {
   type FeedbackView,
   loadFeedbackView,
@@ -327,12 +324,11 @@ export function FeedbackAdministrationView({
 
 export async function FeedbackAdministration({
   cohortId,
-  rawQuery,
+  query,
 }: {
   cohortId: string;
-  rawQuery: { tab?: string; filter?: string; page?: string; item?: string };
+  query: FeedbackQuery;
 }) {
-  const query = parseFeedbackQuery(rawQuery);
   const view = await loadFeedbackView(await getServerApi(), query);
 
   return (

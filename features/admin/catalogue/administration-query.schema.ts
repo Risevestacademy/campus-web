@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-import { FIRST_PAGE, pageNumberSchema } from "@/shared/lib/search-params";
+import {
+  FIRST_PAGE,
+  firstSearchParameters,
+  pageNumberSchema,
+  type SearchParams,
+} from "@/shared/lib/search-params";
 
 const DEFAULT_QUERY = { view: "cohorts", page: FIRST_PAGE } as const;
 
@@ -15,8 +20,8 @@ const administrationQuerySchema = z
 export type AdministrationQuery = z.output<typeof administrationQuerySchema>;
 
 export function parseAdministrationQuery(
-  view: string | undefined,
-  page: string | undefined,
+  params: SearchParams,
 ): AdministrationQuery {
+  const { view, page } = firstSearchParameters(params);
   return administrationQuerySchema.parse({ view, page });
 }

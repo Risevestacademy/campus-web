@@ -8,7 +8,7 @@ import { getServerApi } from "@/core/api/client/server";
 import { CataloguePagination } from "../../catalogue";
 import { Notice } from "../../notice";
 import { invitesHref } from "../invites-href";
-import { INVITE_TABS, parseInvitesQuery } from "../schemas/invite-query.schema";
+import { INVITE_TABS } from "../schemas/invite-query.schema";
 import {
   type InvitesView,
   loadInvitesView,
@@ -150,12 +150,11 @@ export function InvitesAdministrationView({
 
 export async function InvitesAdministration({
   cohortId,
-  rawQuery,
+  query,
 }: {
   cohortId: string;
-  rawQuery: { status?: string; page?: string };
+  query: InvitesQuery;
 }) {
-  const query = parseInvitesQuery(rawQuery);
   const view = await loadInvitesView(await getServerApi(), cohortId, query);
 
   return (

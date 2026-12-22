@@ -19,6 +19,7 @@ vi.mock("@/features/admin", () => ({
   AdministrationCatalogue: () => (
     <nav aria-label="Campus catalogues">Administration</nav>
   ),
+  parseAdministrationQuery: () => ({ view: "cohorts", page: 1 }),
 }));
 vi.mock("@/features/auth", () => ({
   AccountMenu: ({ children }: { children: ReactNode }) => children,

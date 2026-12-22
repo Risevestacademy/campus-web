@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-import { FIRST_PAGE, pageNumberSchema } from "@/shared/lib/search-params";
+import {
+  FIRST_PAGE,
+  firstSearchParameters,
+  pageNumberSchema,
+  type SearchParams,
+} from "@/shared/lib/search-params";
 
 import type { InvitesQuery, InviteTab } from "../types/invite.types";
 
@@ -16,10 +21,7 @@ const querySchema = z.object({
   page: pageNumberSchema.catch(FIRST_PAGE),
 });
 
-export function parseInvitesQuery(raw: {
-  status?: string;
-  page?: string;
-}): InvitesQuery {
-  const { status, page } = querySchema.parse(raw);
+export function parseInvitesQuery(params: SearchParams): InvitesQuery {
+  const { status, page } = querySchema.parse(firstSearchParameters(params));
   return { tab: status, page };
 }

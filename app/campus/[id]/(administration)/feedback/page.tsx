@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { FeedbackAdministration } from "@/features/admin";
+import { FeedbackAdministration, parseFeedbackQuery } from "@/features/admin";
 import { requireRouteAccess, SessionUnavailable } from "@/features/auth";
-import { firstSearchParameter } from "@/shared/lib/search-params";
+import type { SearchParams } from "@/shared/lib/search-params";
 
 import { requireCohortId } from "../../require-cohort-id";
 
@@ -10,12 +10,7 @@ export const metadata: Metadata = { title: "Feedback" };
 
 interface FeedbackPageProps {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{
-    tab?: string | string[];
-    filter?: string | string[];
-    page?: string | string[];
-    item?: string | string[];
-  }>;
+  searchParams: Promise<SearchParams>;
 }
 
 export default async function FeedbackPage({
@@ -33,14 +28,6 @@ export default async function FeedbackPage({
   }
 
   return (
-    <FeedbackAdministration
-      cohortId={id}
-      rawQuery={{
-        tab: firstSearchParameter(query.tab),
-        filter: firstSearchParameter(query.filter),
-        page: firstSearchParameter(query.page),
-        item: firstSearchParameter(query.item),
-      }}
-    />
+    <FeedbackAdministration cohortId={id} query={parseFeedbackQuery(query)} />
   );
 }

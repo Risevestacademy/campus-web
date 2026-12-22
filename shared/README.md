@@ -20,13 +20,13 @@ Shared UI may consume approved semantic design tokens. It must not import from
 The rules behind these live in "Validation and Data Privacy" in
 `docs/architectural-plan.md`. Use a helper before writing a new one.
 
-| Helper                     | Use it for                                                                            |
-| -------------------------- | ------------------------------------------------------------------------------------- |
-| `lib/parse-json.ts`        | `parseJson(schema, text)`: stored or received JSON, `undefined` when invalid          |
-| `lib/search-params.ts`     | `parsePageNumber` and `firstSearchParameter`, parsed once at a page's entry           |
-| `lib/forms/`               | `parseForm(schema, form)`: typed data or field errors ([README](lib/forms/README.md)) |
-| `lib/without-undefined.ts` | create bodies: drop keys read as absent                                               |
-| `lib/changed-fields.ts`    | update bodies: send only the fields that changed                                      |
+| Helper                     | Use it for                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `lib/parse-json.ts`        | `parseJson(schema, text)`: stored or received JSON, `undefined` when invalid                                       |
+| `lib/search-params.ts`     | `SearchParams` (what Next hands a page), `firstSearchParameters`, `parsePageNumber`, parsed once at a page's entry |
+| `lib/forms/`               | `parseForm(schema, form)`: typed data or field errors ([README](lib/forms/README.md))                              |
+| `lib/without-undefined.ts` | create bodies: drop keys read as absent                                                                            |
+| `lib/changed-fields.ts`    | update bodies: send only the fields that changed                                                                   |
 
 ## Formatting helpers
 

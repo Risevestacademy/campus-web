@@ -8,7 +8,10 @@ import {
   VisualsDisplay,
 } from "@/features/campus";
 import { CampusMapPreparationGate } from "@/features/campus-world";
-import { firstSearchParameter } from "@/shared/lib/search-params";
+import {
+  firstSearchParameters,
+  type SearchParams,
+} from "@/shared/lib/search-params";
 
 import { requireCohortId } from "../require-cohort-id";
 
@@ -16,21 +19,19 @@ export const metadata: Metadata = { title: "Join campus" };
 
 interface JoinPageProps {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ returnTo?: string | string[] }>;
+  searchParams: Promise<SearchParams>;
 }
 
 export default async function JoinPage({
   params,
   searchParams,
 }: JoinPageProps) {
-  const [id, { returnTo }] = await Promise.all([
+  const [id, query] = await Promise.all([
     requireCohortId(params),
     searchParams,
   ]);
-  const destination = normalizeCohortReturnTo(
-    id,
-    firstSearchParameter(returnTo),
-  );
+  const { returnTo } = firstSearchParameters(query);
+  const destination = normalizeCohortReturnTo(id, returnTo);
 
   return (
     <CohortGate cohortId={id}>

@@ -7,7 +7,6 @@ import { getServerApi } from "@/core/api/client/server";
 import { CataloguePagination } from "../../catalogue";
 import { Notice } from "../../notice";
 import { peopleHref } from "../people-href";
-import { parsePeopleQuery } from "../schemas/people-query.schema";
 import {
   loadPeopleView,
   type PeopleView,
@@ -106,20 +105,13 @@ export function PeopleAdministrationView({
 
 export async function PeopleAdministration({
   cohortId,
-  rawQuery,
+  query,
   viewer,
 }: {
   cohortId: string;
-  rawQuery: {
-    members?: string;
-    role?: string;
-    q?: string;
-    track?: string;
-    page?: string;
-  };
+  query: PeopleQuery;
   viewer: PeopleViewer;
 }) {
-  const query = parsePeopleQuery(rawQuery);
   const view = await loadPeopleView(await getServerApi(), cohortId, query);
 
   return (

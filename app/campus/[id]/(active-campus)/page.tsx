@@ -6,7 +6,10 @@ import {
   parseWalkTargetSpace,
   WalkOnArrival,
 } from "@/features/campus-world";
-import { firstSearchParameter } from "@/shared/lib/search-params";
+import {
+  firstSearchParameters,
+  type SearchParams,
+} from "@/shared/lib/search-params";
 
 import { requireCohortId } from "../require-cohort-id";
 
@@ -17,13 +20,14 @@ export default async function ActiveCampusPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ goToSpace?: string | string[] }>;
+  searchParams: Promise<SearchParams>;
 }) {
-  const [id, { goToSpace }] = await Promise.all([
+  const [id, query] = await Promise.all([
     requireCohortId(params),
     searchParams,
   ]);
-  const spaceKey = parseWalkTargetSpace(firstSearchParameter(goToSpace));
+  const { goToSpace } = firstSearchParameters(query);
+  const spaceKey = parseWalkTargetSpace(goToSpace);
 
   return (
     <CohortGate cohortId={id}>

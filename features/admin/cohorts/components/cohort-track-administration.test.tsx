@@ -102,7 +102,7 @@ async function renderAdministration() {
   render(
     <>
       {withQueryClient(
-        await CohortTrackAdministration({ cohortId: COHORT_ID, page: "1" }),
+        await CohortTrackAdministration({ cohortId: COHORT_ID, page: 1 }),
       )}
       <Toaster />
     </>,

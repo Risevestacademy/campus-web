@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { InvitesAdministration } from "@/features/admin";
+import { InvitesAdministration, parseInvitesQuery } from "@/features/admin";
 import { requireRouteAccess, SessionUnavailable } from "@/features/auth";
-import { firstSearchParameter } from "@/shared/lib/search-params";
+import type { SearchParams } from "@/shared/lib/search-params";
 
 import { requireCohortId } from "../../require-cohort-id";
 
@@ -10,10 +10,7 @@ export const metadata: Metadata = { title: "Invites" };
 
 interface InvitesPageProps {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{
-    status?: string | string[];
-    page?: string | string[];
-  }>;
+  searchParams: Promise<SearchParams>;
 }
 
 export default async function InvitesPage({
@@ -31,12 +28,6 @@ export default async function InvitesPage({
   }
 
   return (
-    <InvitesAdministration
-      cohortId={id}
-      rawQuery={{
-        status: firstSearchParameter(query.status),
-        page: firstSearchParameter(query.page),
-      }}
-    />
+    <InvitesAdministration cohortId={id} query={parseInvitesQuery(query)} />
   );
 }
