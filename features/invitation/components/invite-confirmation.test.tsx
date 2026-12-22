@@ -16,7 +16,6 @@ import {
   vi,
 } from "vitest";
 
-import { createApiClient } from "@/core/api/client";
 import { toast, Toaster } from "@/shared/ui/toast";
 import {
   acceptedDecision,
@@ -28,6 +27,15 @@ import { inOrder, type Reply, TEST_ORIGIN } from "@/tests/fixtures/mock-api";
 import { withQueryClient } from "@/tests/fixtures/query-client";
 
 import { InviteConfirmation } from "../index";
+
+const serverApi = await vi.hoisted(async () => {
+  const { createApiClient } = await import("@/core/api/client");
+  return createApiClient({ baseUrl: "https://api.example.test" });
+});
+
+vi.mock("@/core/api/client/server", () => ({
+  getServerApi: () => Promise.resolve(serverApi),
+}));
 
 const mockApi = await vi.hoisted(async () => {
   const { startMockApi } = await import("@/tests/fixtures/mock-api");
@@ -57,8 +65,6 @@ const DECLINED_SIGN_IN = "replace document /sign-in?error=invite_declined";
 const FLAG_FAILURE =
   "We couldn't send your message. Check your connection and try again.";
 
-const serverApi = createApiClient({ baseUrl: API_ORIGIN });
-
 const json =
   (body: unknown, status = 200): Reply =>
   () =>
@@ -86,7 +92,7 @@ const flagPosts = () => mockApi.requests.filter(({ url }) => url === FLAG_URL);
 async function renderConfirmation() {
   render(
     <>
-      {withQueryClient(await InviteConfirmation({ api: serverApi }))}
+      {withQueryClient(await InviteConfirmation())}
       <Toaster />
     </>,
   );

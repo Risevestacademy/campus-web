@@ -11,11 +11,11 @@ here.
 
 `index.ts` is the only entry point.
 
-| Export              | Composed by                |
-| ------------------- | -------------------------- |
-| `parseRoomLinkCode` | `app/join/[code]/page.tsx` |
-| `enterRoomLink`     | `app/join/[code]/page.tsx` |
-| `RoomLinkNotice`    | `app/join/[code]/page.tsx` |
+| Export              | Composed by                                                        |
+| ------------------- | ------------------------------------------------------------------ |
+| `parseRoomLinkCode` | `app/join/[code]/page.tsx`                                         |
+| `enterRoomLink`     | `app/join/[code]/page.tsx` (reads through `getServerApi()` itself) |
+| `RoomLinkNotice`    | `app/join/[code]/page.tsx`                                         |
 
 The route does the rest. It asks auth for access (`kind: "room-link"`: any
 full-access session may arrive), enters on the server, and redirects through

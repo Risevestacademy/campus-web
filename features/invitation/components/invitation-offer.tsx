@@ -1,7 +1,7 @@
 import { cn } from "cn";
 
 import { GoogleSVG } from "@/assets/svgs/google";
-import type { ApiClient } from "@/core/api/client";
+import { getServerApi } from "@/core/api/client/server";
 import { buttonVariants } from "@/shared/ui/button";
 
 import { previewInvite } from "../services/invite.service";
@@ -36,14 +36,10 @@ function offerCopy(preview: InvitePreview) {
   };
 }
 
-export async function InvitationOffer({
-  api,
-  token,
-}: {
-  api: ApiClient;
-  token: string;
-}) {
-  const read = await previewInvite(api, token);
+export async function InvitationOffer({ token }: { token: string }) {
+  // The preview needs no session, but campus-api rate-limits per client
+  // address and only the default server client forwards the visitor's.
+  const read = await previewInvite(await getServerApi(), token);
   if (read.kind === "problem") {
     return inviteReadProblem(read.problem, INVITATION_PATH);
   }

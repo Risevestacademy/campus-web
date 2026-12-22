@@ -12,7 +12,6 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import type { ReactNode } from "react";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
-import { createApiClient } from "@/core/api/client";
 import { InvitationOffer, InviteConfirmation } from "@/features/invitation";
 import type { InviteDecision } from "@/features/invitation/types/invite.types";
 import { toast, Toaster } from "@/shared/ui/toast";
@@ -25,6 +24,15 @@ import {
 } from "@/tests/fixtures/invites";
 import { type Reply, TEST_ORIGIN } from "@/tests/fixtures/mock-api";
 import { withQueryClient } from "@/tests/fixtures/query-client";
+
+const serverApi = await vi.hoisted(async () => {
+  const { createApiClient } = await import("@/core/api/client");
+  return createApiClient({ baseUrl: "https://api.example.test" });
+});
+
+vi.mock("@/core/api/client/server", () => ({
+  getServerApi: () => Promise.resolve(serverApi),
+}));
 
 const mockApi = await vi.hoisted(async () => {
   const { startMockApi } = await import("@/tests/fixtures/mock-api");
@@ -53,8 +61,6 @@ const ANSWER_FAILURES = [ACCEPT_FAILURE, DECLINE_FAILURE];
 const FLAG_FAILURE =
   "We couldn't send your message. Check your connection and try again.";
 const FLAGGED_STATUS = "Your Campus admin has your message.";
-
-const serverApi = createApiClient({ baseUrl: API_ORIGIN });
 
 const json =
   (body: unknown, status = 200): Reply =>
@@ -230,7 +236,7 @@ async function observeAnswer(
   );
   render(
     <>
-      {withQueryClient(await InviteConfirmation({ api: serverApi }))}
+      {withQueryClient(await InviteConfirmation())}
       <Toaster />
     </>,
   );
@@ -273,7 +279,7 @@ async function observeFlag(reply: Reply): Promise<string> {
   );
   render(
     <>
-      {withQueryClient(await InviteConfirmation({ api: serverApi }))}
+      {withQueryClient(await InviteConfirmation())}
       <Toaster />
     </>,
   );
@@ -356,9 +362,7 @@ describe("Invitation eval (threshold: 0 mismatched outcomes, 0 automatic retries
       answers.map(({ name, reply, read }) => ({ name, reply, expected: read })),
       (reply) => {
         mockApi.server.use(http.post(PREVIEW_URL, reply));
-        return observeRead(() =>
-          InvitationOffer({ api: serverApi, token: "t" }),
-        );
+        return observeRead(() => InvitationOffer({ token: "t" }));
       },
     );
 
@@ -380,7 +384,7 @@ describe("Invitation eval (threshold: 0 mismatched outcomes, 0 automatic retries
       answers.map(({ name, reply, read }) => ({ name, reply, expected: read })),
       (reply) => {
         mockApi.server.use(http.get(VALIDATE_URL, reply));
-        return observeRead(() => InviteConfirmation({ api: serverApi }));
+        return observeRead(() => InviteConfirmation());
       },
     );
 

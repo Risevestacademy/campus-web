@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import { getServerApi } from "@/core/api/client/server";
 import { campusPreJoinHref, campusWalkHref } from "@/core/navigation";
 import { requireRouteAccess, SessionUnavailable } from "@/features/auth";
 import {
@@ -25,7 +24,7 @@ export default async function RoomLinkPage({ params }: RoomLinkPageProps) {
     return <SessionUnavailable retryHref={access.retryHref} />;
   }
 
-  const entry = await enterRoomLink(await getServerApi(), code);
+  const entry = await enterRoomLink(code);
   if (entry.kind === "entered") {
     redirect(
       campusPreJoinHref(

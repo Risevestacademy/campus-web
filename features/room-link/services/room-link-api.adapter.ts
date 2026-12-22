@@ -12,7 +12,7 @@ export type RoomLinkEntryRead =
   | { kind: "unusable" }
   | { kind: "unavailable" };
 
-export async function enterRoomLink(
+export async function requestRoomLinkEntry(
   api: ApiClient,
   code: string,
 ): Promise<RoomLinkEntryRead> {
