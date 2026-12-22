@@ -15,8 +15,8 @@ export const SIDEBAR_CHANGE_EVENT = "campus-sidebar-change";
 export const DEFAULT_ACTIVE_PANEL: SidebarPanelId = "map";
 export const DEFAULT_SIDEBAR_OPEN = true;
 
-// Inlined before hydration, where nothing can be imported: the one storage
-// read that guards by hand instead of parsing with Zod.
+// Inlined before hydration, where nothing can be imported, so its storage
+// read guards by hand instead of parsing with Zod.
 export const sidebarInitializerScript = String.raw`
 (() => {
   let sidebarOpen = ${DEFAULT_SIDEBAR_OPEN};

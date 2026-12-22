@@ -617,8 +617,8 @@ variables, and content published to Sanity.
 10. **Storage is untrusted.** Read JSON from `localStorage` with
     `parseJson(schema, text)` and fall back to defaults. Bound any stored value
     that schedules work: a stored session expiry is ignored when it is more
-    than one access-token lifetime ahead. The sidebar's pre-hydration inline
-    script is the one hand-written guard, because it cannot import Zod.
+    than one access-token lifetime ahead. The pre-hydration inline scripts
+    (theme, motion, sidebar) guard by hand, because they cannot import Zod.
 11. **Pin hosts.** A URL taken from data (a published manifest, an asset link)
     must match the configured origin before anything fetches it.
     Configuration that is interpolated into a hostname is validated at build
