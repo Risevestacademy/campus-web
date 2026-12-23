@@ -50,25 +50,36 @@ test("the sidebar snaps shut instead of animating its width", async ({
   const sidebar = page.locator('[data-slot="campus-sidebar"]');
   await expect.poll(() => widthOf(sidebar)).toBeGreaterThan(300);
 
-  // Every frame for 400ms after the click: a width animation passes through
-  // the values in between, a snap never does.
+  // Every frame from before the click until 400ms after the width first
+  // changes: a width animation passes through the values in between, a snap
+  // never does.
   const sampling = sidebar.evaluate(
     (element) =>
       new Promise<number[]>((resolve) => {
         const widths: number[] = [];
         const start = performance.now();
-        const sample = () => {
-          widths.push(element.getBoundingClientRect().width);
-          if (performance.now() - start < 400) requestAnimationFrame(sample);
-          else resolve(widths);
+        let changedAt: number | undefined;
+        const sample = (now: number) => {
+          const width = element.getBoundingClientRect().width;
+          if (changedAt === undefined && width !== (widths[0] ?? width)) {
+            changedAt = now;
+          }
+          widths.push(width);
+          document.documentElement.dataset.widthSampling = "running";
+          const settled = changedAt !== undefined && now - changedAt >= 400;
+          if (settled || now - start > 3000) resolve(widths);
+          else requestAnimationFrame(sample);
         };
         requestAnimationFrame(sample);
       }),
   );
+  await expect(page.locator("html[data-width-sampling]")).toHaveCount(1);
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
   const widths = await sampling;
 
-  // Open and closed (the closed column keeps its 1px borders): nothing else.
+  // Sampled open first, then closed (the closed column keeps its 1px
+  // borders), and nothing in between.
+  expect(widths[0]).toBeGreaterThan(300);
   expect(new Set(widths.map(Math.round)).size).toBeLessThanOrEqual(2);
   expect(widths.at(-1)).toBeLessThan(10);
 });

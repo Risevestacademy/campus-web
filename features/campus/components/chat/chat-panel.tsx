@@ -1,7 +1,6 @@
 "use client";
 
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
-import { cn } from "cn";
 import { type KeyboardEvent, useRef } from "react";
 
 import { useMountEffect } from "@/shared/lib/use-mount-effect";
@@ -19,11 +18,7 @@ import {
   resetChat,
   setChatTab,
 } from "../../store/chat-panel-store";
-import {
-  SHELL_PANEL_CONTENT_ENTRANCE,
-  SHELL_PANEL_WIDTH_STYLE,
-} from "../campus-shell/shell-panel-motion";
-import { SIDEBAR_WIDTH } from "../campus-shell/sidebar-width";
+import { ShellPanel } from "../campus-shell/shell-panel";
 import { ChatConversation } from "./chat-conversation";
 import { CHAT_PANEL_ID, focusChatToggle } from "./chat-ids";
 import { PeopleTab } from "./people-tab";
@@ -64,8 +59,7 @@ function ChatPanelContent({ cohortId }: Readonly<{ cohortId: string }>) {
       ref={panel}
       role="presentation"
       onKeyDown={closeOnEscape}
-      style={{ width: SIDEBAR_WIDTH }}
-      className="flex h-full flex-col"
+      className="flex h-full w-(--shell-panel-width) flex-col"
     >
       <Tabs
         value={tab}
@@ -138,22 +132,15 @@ export function ChatPanel({ cohortId }: Readonly<{ cohortId: string }>) {
   // As wide as the sidebar, so swapping one for the other does not move the
   // meeting.
   return (
-    <aside
+    <ShellPanel
+      as="aside"
       id={CHAT_PANEL_ID}
       aria-label="Meeting chat"
       data-slot="chat-panel"
-      style={SHELL_PANEL_WIDTH_STYLE}
-      className="bg-shell-panel border-shell-line w-(--shell-panel-width) shrink-0 overflow-hidden rounded-xl border"
     >
-      <div
-        className={cn(
-          "h-full",
-          SHELL_PANEL_CONTENT_ENTRANCE,
-          "motion-safe:slide-in-from-right-3",
-        )}
-      >
+      <div className="animate-in fade-in-0 motion-safe:slide-in-from-right-3 h-full duration-(--duration-base) ease-out">
         <ChatPanelContent cohortId={cohortId} />
       </div>
-    </aside>
+    </ShellPanel>
   );
 }
