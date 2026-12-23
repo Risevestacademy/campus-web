@@ -34,6 +34,27 @@ Typed PostHog product analytics for Campus by Rise.
   break that order.
 - Logout captures its event before calling `resetAnalyticsUser()`.
 
+## Transport
+
+- The browser posts to `/relay` on Campus's own origin
+  (`ANALYTICS_PROXY_PATH`), so a blocker that matches `*.posthog.com` does
+  not drop events. `app/relay/[...path]/route.ts` serves it with
+  `createAnalyticsProxy` from `core/analytics/proxy`.
+- The relay forwards only `accept`, `content-encoding`, `content-type` and
+  `user-agent`, plus the member's address from Railway's `X-Real-IP` as
+  `X-Forwarded-For`, so PostHog places events where the member is. Cookies,
+  `Authorization` and a client-sent `X-Forwarded-For` never leave.
+- `static/` and `array/` paths go to the region's assets host, everything
+  else to `NEXT_PUBLIC_POSTHOG_HOST`. Both origins are pinned, so no path
+  reaches another host. Answers keep only caching and type headers.
+- Next redirects `/relay/e/` to `/relay/e` (308) before the route runs, one
+  same-origin round trip per batch; the relay puts PostHog's trailing slash
+  back on API paths. `skipTrailingSlashRedirect` is not used: the invite
+  token proxy and several page checks compare exact, slashless pathnames.
+- Server code posts to `NEXT_PUBLIC_POSTHOG_HOST` directly.
+- To rename the path, change `ANALYTICS_PROXY_PATH` and the `app/relay/`
+  folder together; `proxy.test.ts` fails when they differ.
+
 ## Successful business operations
 
 The owning feature application service chooses each trusted event after its DAL
