@@ -4,6 +4,7 @@ import { MegaphoneIcon } from "@phosphor-icons/react/dist/ssr/Megaphone";
 import { useStore } from "zustand";
 
 import { presenceFor } from "@/core/presence";
+import { LiveRegion } from "@/shared/ui/live-region";
 
 import { liveBroadcasts } from "../services/media-session/contracts";
 import { useMediaSession } from "../services/media-session/media-session-provider";
@@ -64,13 +65,13 @@ export function BroadcastStatus({ cohortId }: Readonly<{ cohortId: string }>) {
   );
 
   return (
-    <div role="status" className="empty:hidden">
+    <LiveRegion>
       <BroadcastStatusView
         speakers={[
           ...(speakingYourself ? [OWN_NAME] : []),
           ...new Set(speakers),
         ]}
       />
-    </div>
+    </LiveRegion>
   );
 }
