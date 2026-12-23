@@ -1,7 +1,7 @@
 /* Paths run clockwise from the left. The sixth slot, the "C" opening between
    paths 3 and 4, keeps its 200ms beat so the chase pauses there. */
 .chase path {
-  animation: chase 1200ms cubic-bezier(0.645, 0.045, 0.355, 1) infinite both;
+  animation: chase 1200ms var(--ease-in-out-cubic) infinite both;
 }
 .chase path:nth-child(2) {
   animation-delay: 200ms;
@@ -29,8 +29,14 @@
   }
 }
 
+/* Reduced motion slows the chase rather than stopping it: stopped, every path
+   sits at full opacity and the loader looks finished. It only fades. */
 @media (prefers-reduced-motion: reduce) {
   .chase path {
-    animation: none;
+    animation-duration: 2400ms;
   }
+}
+
+:global(:root[data-motion="reduce"]) .chase path {
+  animation-duration: 2400ms;
 }
