@@ -55,7 +55,7 @@ export function FeaturesSection() {
         <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {featureCards.map(({ title, description, illustration }) => (
             <li key={title}>
-              <article className="dark:text-foreground flex h-full flex-col gap-[18px] rounded-2xl bg-neutral-50 p-6 text-neutral-950 transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-sm dark:bg-[#2b3b5f]/50">
+              <article className="dark:text-foreground flex h-full flex-col gap-[18px] rounded-2xl bg-neutral-50 p-6 text-neutral-950 transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-sm motion-reduce:hover:translate-y-0 dark:bg-[#2b3b5f]/50">
                 <figure
                   aria-hidden="true"
                   className="mx-auto h-[190px] w-full overflow-hidden rounded-xl"
