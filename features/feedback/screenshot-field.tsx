@@ -50,7 +50,7 @@ export function ScreenshotField({
       />
 
       {screenshot ? (
-        <div className="flex items-center gap-3 rounded-2xl border border-dashed border-[#9DB6C6] bg-[#EFFAFF] p-3 dark:border-[#4A5C85] dark:bg-[#2B3B5F]">
+        <div className="dark:bg-shell-hover flex items-center gap-3 rounded-2xl border border-dashed border-[#9DB6C6] bg-[#EFFAFF] p-3 dark:border-[#4A5C85]">
           {/* eslint-disable-next-line @next/next/no-img-element -- a local data URL, not an optimisable asset */}
           <img
             src={screenshot.previewUrl}
@@ -81,7 +81,7 @@ export function ScreenshotField({
           onDragLeave={() => setIsDragging(false)}
           onDrop={drop}
           data-dragging={isDragging ? "true" : undefined}
-          className="focus-visible:ring-ring/50 data-[dragging=true]:border-cobalt-500 flex w-full items-center gap-3 rounded-2xl border border-dashed border-[#9DB6C6] bg-[#EFFAFF] p-4 text-left outline-none focus-visible:ring-3 dark:border-[#4A5C85] dark:bg-[#2B3B5F]"
+          className="focus-visible:ring-ring/50 data-[dragging=true]:border-cobalt-500 dark:bg-shell-hover flex w-full items-center gap-3 rounded-2xl border border-dashed border-[#9DB6C6] bg-[#EFFAFF] p-4 text-left outline-none focus-visible:ring-3 dark:border-[#4A5C85]"
         >
           <PaperclipIcon
             aria-hidden

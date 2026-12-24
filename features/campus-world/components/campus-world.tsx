@@ -36,7 +36,7 @@ export function CampusWorld({
     >
       <div
         aria-hidden={isStarting ? undefined : true}
-        className="bg-cobalt-950 text-foreground-inverse pointer-events-none absolute inset-0 z-10 grid place-items-center text-sm transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] data-[state=closed]:opacity-0"
+        className="bg-cobalt-950 text-foreground-inverse pointer-events-none absolute inset-0 z-10 grid place-items-center text-sm transition-opacity duration-(--duration-base) ease-out data-[state=closed]:opacity-0"
         data-state={isStarting ? "open" : "closed"}
       >
         <p

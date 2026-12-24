@@ -15,7 +15,7 @@ export function FormerMembersTable({
   members: readonly RosterMember[];
 }) {
   return (
-    <div className="border-border overflow-x-auto rounded-3xl border p-3 dark:border-[#2B3B5F]">
+    <div className="border-border dark:border-shell-line overflow-x-auto rounded-3xl border p-3">
       <table className="w-full min-w-176 border-separate border-spacing-0 text-left text-sm">
         <caption className="sr-only">Former members</caption>
         <thead>

@@ -4,9 +4,9 @@ import type { Invite, InviteTab } from "../types/invite.types";
 import { InviteActions } from "./invite-actions";
 import { InviteExpiry } from "./invite-expiry";
 
-const HEADER_CELL = "bg-[#EFFAFF] px-4 py-3 font-medium dark:bg-[#2B3B5F]";
+const HEADER_CELL = "bg-[#EFFAFF] px-4 py-3 font-medium dark:bg-shell-hover";
 const BODY_CELL =
-  "border-border border-b px-4 py-4 group-last/row:border-b-0 dark:border-[#2B3B5F]";
+  "border-border border-b px-4 py-4 group-last/row:border-b-0 dark:border-shell-line";
 
 // What the last data column holds depends on the tab: time left on a pending
 // invite, how an expired one ended, the day a revoked one was revoked. An
@@ -29,7 +29,7 @@ export function InvitesTable({
   const endLabel = END_COLUMN_LABELS[tab];
 
   return (
-    <div className="border-border overflow-x-auto rounded-3xl border p-3 dark:border-[#2B3B5F]">
+    <div className="border-border dark:border-shell-line overflow-x-auto rounded-3xl border p-3">
       <table className="w-full min-w-176 border-separate border-spacing-0 text-left text-sm">
         <caption className="sr-only">Invites</caption>
         <thead>

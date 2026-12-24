@@ -31,6 +31,9 @@ export default defineConfig({
       reporter: ["text", "html", "lcov"],
       reportsDirectory: "coverage",
     },
+    // One worker per spare core starves long tests when the machine runs other
+    // work. Root, not per project: a run fails when projects' caps differ.
+    maxWorkers: "50%",
     projects: [
       {
         extends: true,
