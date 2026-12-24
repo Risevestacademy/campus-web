@@ -32,21 +32,39 @@ export function recentRuns(attendance: PersonAttendance): AttendanceRun[] {
   return attendance.runs.slice(0, HISTORY_LENGTH);
 }
 
+const NO_VALUE = "—";
+
 function dashes(note: string): AttendanceStat[] {
-  return LABELS.map((label) => ({ label, value: "—", unit: "", note }));
+  return LABELS.map((label) => ({ label, value: NO_VALUE, unit: "", note }));
+}
+
+// The average divides by the listed runs, so without them it has no value.
+// The other two cards come from the totals and stand without the list.
+function averageTime(runs: AttendanceRun[], across: string): AttendanceStat {
+  if (runs.length === 0) {
+    return {
+      label: LABELS[1],
+      value: NO_VALUE,
+      unit: "",
+      note: "No classes listed",
+    };
+  }
+
+  const seconds = runs.reduce((sum, run) => sum + run.presentSeconds, 0);
+  return {
+    label: LABELS[1],
+    value: String(minutes(seconds / runs.length)),
+    unit: "min",
+    note: across,
+  };
 }
 
 // The attendance, time in class and missed-class cards, in the order shown.
 export function attendanceStats(read: PersonAttendanceRead): AttendanceStat[] {
   if (read.kind === "unavailable") return dashes("Couldn't load attendance");
-  // `classes` and `runs` come from one answer, but the average divides by the
-  // runs, so it is they that must not be empty.
-  if (read.classes === 0 || read.runs.length === 0) {
-    return dashes("No classes tallied yet");
-  }
+  if (read.classes === 0) return dashes("No classes tallied yet");
 
   const across = `Across ${plural(read.classes, "class", "classes")}`;
-  const seconds = read.runs.reduce((sum, run) => sum + run.presentSeconds, 0);
 
   return [
     {
@@ -55,12 +73,7 @@ export function attendanceStats(read: PersonAttendanceRead): AttendanceStat[] {
       unit: "",
       note: across,
     },
-    {
-      label: LABELS[1],
-      value: String(minutes(seconds / read.runs.length)),
-      unit: "min",
-      note: across,
-    },
+    averageTime(read.runs, across),
     {
       label: LABELS[2],
       value: String(read.absent),
