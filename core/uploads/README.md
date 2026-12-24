@@ -36,15 +36,19 @@ A problem is `type-not-allowed` (with the `allowed` types), `too-large` (with
 Nothing is thrown. An upload nothing uses is deleted by campus-api within the
 hour, so a picked file that is dropped needs no call.
 
+`uploadProblemMessage(problem, { noun, formats })` words a problem for the
+member, and answers `undefined` for `signed-out` and `cancelled`.
+
 ## Modules
 
-| Module             | Owns                                                       |
-| ------------------ | ---------------------------------------------------------- |
-| `upload-media.ts`  | limits check, signing, the one retry, and the result       |
-| `put-file.ts`      | the PUT to storage with progress and cancel                |
-| `upload.schema.ts` | parsing the limits, the signed upload and the 413/415 body |
-| `types.ts`         | the kinds, results and problems                            |
-| `whole-megabytes`  | how a size limit is read out to the member                 |
+| Module                      | Owns                                                                                                        |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `upload-media.ts`           | limits check, signing, the one retry, and the result                                                        |
+| `put-file.ts`               | the PUT to storage with progress and cancel                                                                 |
+| `upload.schema.ts`          | parsing the limits, the signed upload and the 413/415 body                                                  |
+| `types.ts`                  | the kinds, results and problems                                                                             |
+| `whole-megabytes`           | how a size limit is read out to the member                                                                  |
+| `upload-problem-message.ts` | the sentence a member reads for each problem, worded with the caller's noun ("file", "picture") and formats |
 
 ## Contributing
 

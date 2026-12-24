@@ -6,6 +6,7 @@ import { PaperPlaneTiltIcon } from "@phosphor-icons/react/dist/ssr/PaperPlaneTil
 import { UserPlusIcon } from "@phosphor-icons/react/dist/ssr/UserPlus";
 import { type FormEvent, type ReactNode, useId, useState } from "react";
 
+import { plural } from "@/shared/lib/plural";
 import { Button } from "@/shared/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/shared/ui/field";
 
@@ -20,7 +21,6 @@ import {
   parseInviteRole,
   readInviteForm,
 } from "../invite-form";
-import { plural } from "../invite-format";
 import type {
   InviteCreateProblem,
   InviteFailure,

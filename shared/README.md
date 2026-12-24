@@ -29,3 +29,14 @@ The rules behind these live in "Validation and Data Privacy" in
 | `lib/changed-fields.ts`    | update bodies: send only the fields that changed                                      |
 | `lib/parse-origin.ts`      | `readRequiredOrigin` and `readOptionalOrigin`: an origin from an environment variable |
 | `lib/stored-preference.ts` | `createStoredPreference`: one `localStorage` choice, kept in step across tabs         |
+
+## Formatting helpers
+
+How a value reads on screen, the same on every page.
+
+| Helper               | Use it for                                                                                                 |
+| -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `lib/avatar.ts`      | `initialOf(name)` and `avatarToneOf(id)` for an avatar                                                     |
+| `lib/date-format.ts` | `formatClockTime(at)`: hour and minute in the device's locale and zone                                     |
+| `lib/plural.ts`      | `plural(count, one, other?)`: "1 invite", "3 invites", English rules                                       |
+| `lib/person-name.ts` | `nameOf(displayName)` ("Campus member" when blank) and `firstNameOf(displayName)` (`undefined` when blank) |

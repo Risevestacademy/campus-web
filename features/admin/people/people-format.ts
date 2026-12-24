@@ -1,11 +1,12 @@
+import { firstNameOf } from "@/shared/lib/person-name";
+
+import { COHORT_ROLE_PLURALS } from "../role-labels";
+import { formatUtcDay } from "../utc-day";
 import type { PeopleChip, Person, RosterMember } from "./types/people.types";
 
 export const CHIP_LABELS: Readonly<Record<PeopleChip, string>> = {
   all: "All",
-  student: "Students",
-  professor: "Professors",
-  mentor: "Mentors",
-  guest: "Guests",
+  ...COHORT_ROLE_PLURALS,
 };
 
 export function personName(
@@ -15,10 +16,10 @@ export function personName(
   return person.displayName?.trim() || full || person.email;
 }
 
-export function firstNameOf(
+export function personFirstName(
   person: Pick<Person, "displayName" | "firstName" | "lastName" | "email">,
 ): string {
-  return person.firstName?.trim() || personName(person).split(/\s+/)[0] || "";
+  return person.firstName?.trim() || firstNameOf(personName(person)) || "";
 }
 
 // How a former member's place ended. A removal sets no student status, and a
@@ -43,17 +44,10 @@ export function formerOutcomeOf(
 }
 
 // When the place ended: the day they left, or the day a guest's visit ran
-// out. A fixed zone, so the server and the browser print the same day.
+// out.
 export function formerEndedOn(
   member: Pick<RosterMember, "leftAt" | "accessExpiresAt">,
 ): string | undefined {
   const iso = member.leftAt ?? member.accessExpiresAt;
-  return iso
-    ? new Date(iso).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        timeZone: "UTC",
-      })
-    : undefined;
+  return iso ? formatUtcDay(iso) : undefined;
 }

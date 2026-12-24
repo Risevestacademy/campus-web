@@ -1,8 +1,8 @@
 import { z } from "zod";
 
+import { COHORT_ROLE_LABELS } from "@/core/api/schemas";
 import { parseForm } from "@/shared/lib/forms";
 
-import { ROLE_LABELS } from "../role-labels";
 import type { InviteRequest, InviteRole } from "./types/invite.types";
 
 // One popup sends one request per address, one after another. A longer list
@@ -22,7 +22,7 @@ export function parseInviteRole(value: string): InviteRole | undefined {
 
 // The cohort roles read as they do everywhere else; an admin is not one.
 export function inviteRoleLabel(role: InviteRole): string {
-  return role === "admin" ? "Admin" : ROLE_LABELS[role];
+  return role === "admin" ? "Admin" : COHORT_ROLE_LABELS[role];
 }
 
 type FieldRule = "required" | "optional" | "off";

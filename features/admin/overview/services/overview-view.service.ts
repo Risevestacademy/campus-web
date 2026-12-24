@@ -1,3 +1,5 @@
+import { plural } from "@/shared/lib/plural";
+
 import {
   attentionItems,
   describeAge,
@@ -5,7 +7,6 @@ import {
   openCounts,
   type OpenFeedback,
 } from "../../feedback";
-import { plural } from "../../invites";
 import type { AttentionItem } from "../needs-attention-card";
 import type { OverviewStat } from "../overview-data";
 import type {

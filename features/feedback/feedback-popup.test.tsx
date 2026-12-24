@@ -222,7 +222,7 @@ describe("FeedbackPopup", () => {
       });
 
       expect(within(group).getAllByRole("radio")).toHaveLength(3);
-      for (const name of ["Ada L.", "Bola Ade", "Unnamed member"]) {
+      for (const name of ["Ada L.", "Bola Ade", "Campus member"]) {
         expect(within(group).getByRole("radio", { name })).toBeVisible();
       }
       expect(screen.queryByRole("radio", { name: "Joseph Okoro" })).toBeNull();

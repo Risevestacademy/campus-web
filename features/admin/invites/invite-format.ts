@@ -1,3 +1,6 @@
+import { plural } from "@/shared/lib/plural";
+
+import { formatUtcDay } from "../utc-day";
 import type { Invite } from "./types/invite.types";
 
 const HOUR = 3_600_000;
@@ -10,22 +13,8 @@ export interface InviteExpiry {
   soon: boolean;
 }
 
-export function plural(count: number, unit: string, many = `${unit}s`): string {
-  return `${count} ${count === 1 ? unit : many}`;
-}
-
-// A fixed zone, so the server and the browser print the same day.
-function dayOf(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
-
 export function sentOn(invite: Pick<Invite, "createdAt">): string {
-  return dayOf(invite.createdAt);
+  return formatUtcDay(invite.createdAt);
 }
 
 export function describeExpiry(
@@ -52,7 +41,7 @@ export function describeExpiry(
     }
     case "revoked":
       return {
-        text: dayOf(invite.revokedAt ?? invite.expiresAt),
+        text: formatUtcDay(invite.revokedAt ?? invite.expiresAt),
         soon: false,
       };
     case "accepted":

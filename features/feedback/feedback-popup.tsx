@@ -4,6 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import { type RefObject, useState } from "react";
 
+import { firstNameOf } from "@/shared/lib/person-name";
 import { Button } from "@/shared/ui/button";
 
 import { FeedbackForm } from "./feedback-form";
@@ -36,10 +37,6 @@ const SEND_PROBLEM_MESSAGES: Record<FeedbackSendProblem, string | undefined> = {
   unavailable:
     "We couldn't send your feedback. Check your connection and try again.",
 };
-
-function firstNameOf(userName: string | null | undefined): string | undefined {
-  return userName?.trim().split(/\s+/)[0] || undefined;
-}
 
 export function FeedbackPopup({
   isOpen,

@@ -1,4 +1,5 @@
 import type { components } from "@/core/api/client";
+import { COHORT_ROLE_LABELS } from "@/core/api/schemas";
 
 import type {
   InvitePreview,
@@ -14,10 +15,7 @@ export interface InviteDetail {
 }
 
 const ROLE_LABELS: Readonly<Record<Role, string>> = {
-  student: "Student",
-  professor: "Professor",
-  mentor: "Mentor",
-  guest: "Guest",
+  ...COHORT_ROLE_LABELS,
   admin: "Admin",
   super_admin: "Super Admin",
   user: "Member",

@@ -1,4 +1,5 @@
 import type { components } from "@/core/api/client";
+import { COHORT_ROLE_LABELS } from "@/core/api/schemas";
 
 type Schemas = components["schemas"];
 
@@ -7,15 +8,18 @@ export interface AdminRole {
   role: Schemas["CohortRole"] | undefined;
 }
 
-export const ROLE_LABELS: Readonly<Record<Schemas["CohortRole"], string>> = {
-  student: "Student",
-  professor: "Professor",
-  mentor: "Mentor",
-  guest: "Guest",
+// Typed by role, so a new role fails typecheck until it has its plural.
+export const COHORT_ROLE_PLURALS: Readonly<
+  Record<Schemas["CohortRole"], string>
+> = {
+  student: "Students",
+  professor: "Professors",
+  mentor: "Mentors",
+  guest: "Guests",
 };
 
 // A system administrator reads as Admin whatever their cohort role.
 export function roleLabelOf({ systemRole, role }: AdminRole): string {
   if (systemRole !== "user") return "Admin";
-  return role ? ROLE_LABELS[role] : "Member";
+  return role ? COHORT_ROLE_LABELS[role] : "Member";
 }

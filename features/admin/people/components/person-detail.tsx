@@ -3,14 +3,14 @@ import { EnvelopeSimpleIcon } from "@phosphor-icons/react/dist/ssr/EnvelopeSimpl
 import { cn } from "cn";
 import Link from "next/link";
 
+import { COHORT_ROLE_LABELS } from "@/core/api/schemas";
 import { avatarToneOf, initialOf } from "@/shared/lib/avatar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import { buttonVariants } from "@/shared/ui/button";
 
 import { LocalClassTime } from "../../local-time";
 import { RoleBadge } from "../../role-badge";
-import { ROLE_LABELS } from "../../role-labels";
-import { firstNameOf, personName } from "../people-format";
+import { personFirstName, personName } from "../people-format";
 import { peopleHref } from "../people-href";
 import {
   attendanceStats,
@@ -56,7 +56,7 @@ export function PersonDetail({
   attendance: PersonAttendanceRead;
 }) {
   const name = personName(person);
-  const firstName = firstNameOf(person);
+  const firstName = personFirstName(person);
   const stats = attendanceStats(attendance);
   const runs = attendance.kind === "loaded" ? recentRuns(attendance) : [];
 
@@ -83,7 +83,7 @@ export function PersonDetail({
             </h1>
             <p className="text-foreground-secondary mt-1">
               {[
-                person.role ? ROLE_LABELS[person.role] : undefined,
+                person.role ? COHORT_ROLE_LABELS[person.role] : undefined,
                 person.trackName,
                 cohortName,
               ]

@@ -6,10 +6,10 @@ import {
 } from "@/core/presence";
 import type { ChatAttachment } from "@/core/realtime";
 import { avatarToneOf, initialOf } from "@/shared/lib/avatar";
+import { formatClockTime } from "@/shared/lib/date-format";
+import { nameOf } from "@/shared/lib/person-name";
 
 import { OWN_NAME } from "../own-name";
-
-const UNNAMED_SPEAKER = "Campus member";
 
 type ChatPresence = Pick<Presence, "chat" | "selfId" | "participants">;
 
@@ -40,14 +40,12 @@ export function selectChatLines(presence: ChatPresence): readonly ChatLine[] {
   return chatInOwnSpace(presence);
 }
 
-function nameOf(
+function speakerNameOf(
   line: ChatLine,
   participants: ReadonlyMap<string, Participant>,
 ): string {
-  return (
-    line.senderName?.trim() ||
-    participants.get(line.userId)?.displayName?.trim() ||
-    UNNAMED_SPEAKER
+  return nameOf(
+    line.senderName?.trim() || participants.get(line.userId)?.displayName,
   );
 }
 
@@ -56,12 +54,12 @@ export function messageOf(
   { selfId, participants }: Pick<ChatPresence, "selfId" | "participants">,
 ): ChatMessage {
   const isOwn = line.userId === selfId;
-  const name = isOwn ? OWN_NAME : nameOf(line, participants);
+  const name = isOwn ? OWN_NAME : speakerNameOf(line, participants);
   return {
     id: line.id,
     userId: line.userId,
     name,
-    initial: initialOf(isOwn ? nameOf(line, participants) : name),
+    initial: initialOf(isOwn ? speakerNameOf(line, participants) : name),
     avatarClassName: avatarToneOf(line.userId),
     text: line.text,
     attachment: line.attachment,
@@ -101,15 +99,10 @@ export function groupMessages(
   return groups.map((group) => ({ key: group.first.id, ...group }));
 }
 
-const TIME = new Intl.DateTimeFormat(undefined, {
-  hour: "2-digit",
-  minute: "2-digit",
-});
-
 // The time of day on this device, or nothing for a time that does not parse.
 export function formatChatTime(at: string | number): string {
   const time = typeof at === "number" ? at : Date.parse(at);
-  return Number.isNaN(time) ? "" : TIME.format(time);
+  return Number.isNaN(time) ? "" : formatClockTime(time);
 }
 
 // Lines from other people after the newest one the member has seen. A marker

@@ -8,7 +8,7 @@ import { Input } from "@/shared/ui/input";
 import { NativeSelect } from "@/shared/ui/native-select";
 
 import { forbiddenCopy } from "../../problem-copy";
-import { ROLE_LABELS } from "../../role-labels";
+import { COHORT_ROLE_PLURALS } from "../../role-labels";
 import { usePersonSearch } from "../hooks/use-person-search";
 import { useSpaceGrants } from "../hooks/use-space-grants";
 import type {
@@ -70,7 +70,7 @@ export function subjectLabel(subject: GrantSubject): string {
       return `${subject.groupName ?? "A"} mentorship group`;
     case "cohort_role":
       return subject.cohortRole
-        ? `All ${ROLE_LABELS[subject.cohortRole].toLowerCase()}s`
+        ? `All ${COHORT_ROLE_PLURALS[subject.cohortRole].toLowerCase()}`
         : "Everyone with a role";
     case "system_role":
       return subject.systemRole
@@ -184,10 +184,12 @@ export function SpaceAccessList({
         ) : addKind === "cohort_role" ? (
           <OptionPicker
             label="Role"
-            options={Object.entries(ROLE_LABELS).map(([value, name]) => ({
-              id: value,
-              name: `All ${name.toLowerCase()}s`,
-            }))}
+            options={Object.entries(COHORT_ROLE_PLURALS).map(
+              ([value, name]) => ({
+                id: value,
+                name: `All ${name.toLowerCase()}`,
+              }),
+            )}
             empty=""
             busy={granting.isPending}
             onPick={(role) => {

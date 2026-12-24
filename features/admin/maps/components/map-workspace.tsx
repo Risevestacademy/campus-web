@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import { useMemo, useState } from "react";
 
+import { plural } from "@/shared/lib/plural";
 import { Button } from "@/shared/ui/button";
 import { Switch } from "@/shared/ui/switch";
 
@@ -117,7 +118,7 @@ function statusLine(
       : "Already up to date: the campus matches what is published.";
   }
   return result.dryRun
-    ? `Preview: syncing would make ${changes} ${changes === 1 ? "change" : "changes"} here. Nothing is kept yet.`
+    ? `Preview: syncing would make ${plural(changes, "change")} here. Nothing is kept yet.`
     : "Synced. Set up any new spaces, then publish.";
 }
 
@@ -205,7 +206,7 @@ export function MapWorkspace({
               {syncing.isPending
                 ? "Syncing…"
                 : changes > 0
-                  ? `Sync ${changes} ${changes === 1 ? "change" : "changes"}`
+                  ? `Sync ${plural(changes, "change")}`
                   : "Sync"}
             </Button>
           ) : null}

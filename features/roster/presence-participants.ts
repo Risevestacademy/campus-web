@@ -5,20 +5,15 @@ import {
   statusTimeLeft,
 } from "@/core/presence";
 import { avatarToneOf, initialOf } from "@/shared/lib/avatar";
+import { nameOf } from "@/shared/lib/person-name";
 
 import type { Participant, ParticipantStatus } from "./types";
-
-const UNNAMED_MEMBER = "Campus member";
 
 const STATUS_DETAILS: Record<ParticipantStatus, string> = {
   available: "Available",
   busy: "Busy",
   away: "Away",
 };
-
-function shownName(displayName: string | null): string {
-  return displayName?.trim() || UNNAMED_MEMBER;
-}
 
 function statusOf({ status }: PresenceParticipant): ParticipantStatus {
   return status === "busy" || status === "away" ? status : "available";
@@ -53,7 +48,7 @@ function rowOf(
   status: Participant["status"],
   detail: string,
 ): Participant {
-  const name = shownName(displayName);
+  const name = nameOf(displayName);
   return {
     id,
     name,

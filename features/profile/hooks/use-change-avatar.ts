@@ -4,11 +4,7 @@ import { useRef, useState } from "react";
 
 import { browserApi } from "@/core/api/client/browser";
 import { SIGN_IN_PATH } from "@/core/navigation";
-import {
-  uploadMedia,
-  type UploadProblem,
-  wholeMegabytes,
-} from "@/core/uploads";
+import { uploadMedia, uploadProblemMessage } from "@/core/uploads";
 import { replaceDocument } from "@/shared/lib/document-navigation";
 import { toast } from "@/shared/ui/toast";
 
@@ -22,23 +18,10 @@ export type AvatarActivity =
   | { kind: "saving" }
   | { kind: "removing" };
 
-function uploadMessage(problem: UploadProblem): string | undefined {
-  switch (problem.kind) {
-    case "type-not-allowed":
-      return "Campus couldn't take this picture's format. Choose a JPEG, PNG or WebP picture.";
-    case "too-large":
-      return problem.maxBytes
-        ? `That picture is over ${wholeMegabytes(problem.maxBytes)}. Choose a smaller one.`
-        : "That picture is too big. Choose a smaller one.";
-    case "rate-limited":
-      return "You've uploaded a lot just now. Wait a few minutes and try again.";
-    case "unavailable":
-      return "We couldn't upload your picture. Check your connection and try again.";
-    case "signed-out":
-    case "cancelled":
-      return undefined;
-  }
-}
+const PICTURE_WORDING = {
+  noun: "picture",
+  formats: "a JPEG, PNG or WebP picture",
+};
 
 const AVATAR_MESSAGES: Record<AvatarProblem, string | undefined> = {
   expired: "Your picture didn't finish saving. Try again.",
@@ -90,7 +73,7 @@ export function useChangeAvatar() {
         if (uploaded.problem.kind === "signed-out") {
           replaceDocument(SIGN_IN_PATH);
         }
-        setProblem(uploadMessage(uploaded.problem));
+        setProblem(uploadProblemMessage(uploaded.problem, PICTURE_WORDING));
         return false;
       }
       setActivity({ kind: "saving" });

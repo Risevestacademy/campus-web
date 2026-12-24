@@ -4,6 +4,7 @@ import { FileTextIcon } from "@phosphor-icons/react/dist/ssr/FileText";
 import { PaperPlaneTiltIcon } from "@phosphor-icons/react/dist/ssr/PaperPlaneTilt";
 import { useRef, useState } from "react";
 
+import { plural } from "@/shared/lib/plural";
 import { Button } from "@/shared/ui/button";
 import { DialogClose } from "@/shared/ui/dialog";
 
@@ -16,7 +17,6 @@ import {
   TEMPLATE_FILE_NAME,
   templateHref,
 } from "../invite-csv";
-import { plural } from "../invite-format";
 import type {
   InviteImport,
   InviteImportProblem,

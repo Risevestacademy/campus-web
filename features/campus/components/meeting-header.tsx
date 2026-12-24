@@ -6,6 +6,7 @@ import { SidebarSimpleIcon } from "@phosphor-icons/react/dist/ssr/SidebarSimple"
 import { cn } from "cn";
 import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 
+import { plural } from "@/shared/lib/plural";
 import { Button } from "@/shared/ui/button";
 
 import { useSidebarVisible } from "../hooks/use-sidebar-state";
@@ -84,7 +85,7 @@ function MeetingParticipantStack({
             className="bg-neutral-200 dark:bg-neutral-800"
             index={shown.length}
             initials={`+${remaining}`}
-            label={`${remaining} more ${remaining === 1 ? "participant" : "participants"}`}
+            label={plural(remaining, "more participant", "more participants")}
             reduceMotion={reduceMotion}
           />
         ) : null}

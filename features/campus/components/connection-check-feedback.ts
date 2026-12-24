@@ -1,3 +1,5 @@
+import { plural } from "@/shared/lib/plural";
+
 import type { ConnectionCheckResult } from "../services/connection-check/check-connection";
 import type { ConnectionCheckStep } from "../services/connection-check/run-connection-check";
 
@@ -31,10 +33,6 @@ const SIGNED_OUT: ConnectionCheckFeedback = {
   hint: "Reload the page, then test again.",
 };
 
-function seconds(count: number) {
-  return count === 1 ? "1 second" : `${count} seconds`;
-}
-
 export function describeConnectionCheck(
   result: ConnectionCheckResult,
 ): ConnectionCheckFeedback {
@@ -45,7 +43,7 @@ export function describeConnectionCheck(
       return stepFailures[result.step];
     case "rate-limited":
       return {
-        title: `You've tested a few times. Try again in ${seconds(result.retryAfterSeconds)}.`,
+        title: `You've tested a few times. Try again in ${plural(result.retryAfterSeconds, "second")}.`,
       };
     case "unavailable":
       return { title: "Calls aren't available on this campus yet." };

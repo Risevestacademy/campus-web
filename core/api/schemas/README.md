@@ -2,7 +2,8 @@
 
 Runtime Zod schemas for Campus API vocabulary that more than one feature
 reads: session scopes, roles, cohort statuses, feedback types and statuses,
-pagination meta, and the error envelope. Each schema is bound to
+pagination meta, and the error envelope, plus the words each cohort role
+reads as. Each schema is bound to
 its generated OpenAPI type with `z.toZod`, so a value added or removed upstream
 fails `pnpm typecheck` here instead of drifting silently.
 
@@ -32,6 +33,10 @@ import {
   `undefined` for anything else.
 - `Simplify<T>`: flattens a `Pick<…> & {…}` type so `z.toZod` can compare
   it with a schema's inferred output.
+- `COHORT_ROLE_LABELS`: "Student" for each `CohortRole`. Typed
+  `Record<CohortRole, string>`, so a new role fails `pnpm typecheck` until it
+  has its word. The plurals ("Students") are read by administration only and
+  live in `features/admin/role-labels.ts`.
 
 ## Rules
 
