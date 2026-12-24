@@ -1,10 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+import { INVITATION_PATH } from "@/core/navigation";
+
 import { parseInviteToken } from "../schemas/invite-token.schema";
-import {
-  INVITATION_PATH,
-  INVITE_TOKEN_COOKIE_SCOPE,
-} from "./invite-token-cookie";
+import { INVITE_TOKEN_COOKIE_SCOPE } from "./invite-token-cookie";
 
 const INVITE_TOKEN_PARAM = "token";
 const INVITE_TOKEN_COOKIE_MAX_AGE_SECONDS = 30 * 60;

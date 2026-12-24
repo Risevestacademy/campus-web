@@ -1,4 +1,4 @@
-import type { TiledTileLayer } from "./layer-bands";
+import type { TiledTileLayer } from "../../schemas/campus-map.schema";
 import { type DecodedTileGid, decodeTileGid } from "./tile-frames";
 
 export interface DrawTileset {

@@ -31,6 +31,7 @@ import type {
   SpaceSettings,
   SpaceUpdateProblem,
 } from "../types/maps.types";
+import { isOptionOf } from "./is-option-of";
 import { SpaceAccessList } from "./space-access-list";
 import {
   ACCESS_LABELS,
@@ -241,7 +242,10 @@ function SpaceForm({
             id={`${id}-access`}
             name="access"
             value={access}
-            onChange={(event) => setAccess(event.target.value as SpaceAccess)}
+            onChange={(event) => {
+              const { value } = event.target;
+              if (isOptionOf(ACCESS_LABELS, value)) setAccess(value);
+            }}
           >
             {Object.entries(ACCESS_LABELS).map(([value, label]) => (
               <option key={value} value={value}>

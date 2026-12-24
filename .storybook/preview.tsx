@@ -1,14 +1,9 @@
 import "../app/globals.css";
+import "./fonts.css";
 
 import type { Preview } from "@storybook/nextjs-vite";
 
-import { fontVariableClasses } from "@/shared/styles/fonts";
-
-globalThis.document?.documentElement.classList.add(
-  ...fontVariableClasses.split(/\s+/),
-  "font-sans",
-  "antialiased",
-);
+globalThis.document?.documentElement.classList.add("font-sans", "antialiased");
 
 const preview: Preview = {
   parameters: {

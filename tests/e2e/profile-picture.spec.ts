@@ -16,7 +16,7 @@ test.skip(
 );
 
 const PEOPLE = "/campus/c-3/people";
-const STORAGE = "https://storage.e2e.test";
+const STORAGE = "https://e2e.r2.cloudflarestorage.com";
 const MEDIA = "https://media.e2e.test";
 const NEW_PICTURE = `${MEDIA}/avatars/ada.webp`;
 

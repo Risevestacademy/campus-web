@@ -35,6 +35,7 @@ describe("Zod schema restrictions", () => {
     [".catchall()", "base.catchall(z.string());"],
     [".strict()", "z.object({}).strict();"],
     [".merge()", "z.object({}).merge(other);"],
+    [".omit() on a schema variable", "userSchema.omit({ email: true });"],
     [
       "reportInput in a parse",
       "schema.safeParse(value, { reportInput: true });",
@@ -48,6 +49,7 @@ describe("Zod schema restrictions", () => {
   it.each([
     ["z.object", "z.object({ id: z.string() }).safeParse(body);"],
     [".extend()", "base.extend({ id: z.string() });"],
+    [".pick()", "userSchema.pick({ id: true });"],
     ["the zod namespace import", 'import { z } from "zod";'],
     ["a non-Zod merge", "lodash.merge(a, b);"],
     ["a non-Zod strict", "assert.strict(actual, expected);"],

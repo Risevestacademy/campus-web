@@ -6,18 +6,19 @@ import {
   type Presence,
 } from "@/core/presence";
 import type { Avatar } from "@/core/realtime";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 import { buildAvatarDrawList } from "./avatar-draw-list";
 
 const TILE = { tilewidth: 16, tileheight: 16 };
 
 function presenceOf(selfId: string | null, ...players: Avatar[]): Presence {
-  const placed = applyServerMessage(EMPTY_PRESENCE, {
-    type: "snapshot",
-    map: { id: "campus", version: "v1", width: 60, height: 40 },
-    players,
-    spaces: [],
-  });
+  const placed = applyServerMessage(
+    EMPTY_PRESENCE,
+    snapshotFrame({
+      players,
+    }),
+  );
   return { ...placed, selfId };
 }
 

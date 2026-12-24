@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 export type Theme = "light" | "dark";
 // What the member chose: a theme, or "system" to follow the operating system.
 export type ThemePreference = Theme | "system";
@@ -7,17 +9,19 @@ export const THEME_CHANGE_EVENT = "campus-theme-change";
 export const SERVER_THEME: Theme = "light";
 export const SERVER_THEME_PREFERENCE: ThemePreference = "system";
 
-export function isTheme(value: string | null): value is Theme {
-  return value === "light" || value === "dark";
+const storedThemeSchema = z.enum(["light", "dark"]).optional().catch(undefined);
+
+// Storage, another tab's storage event and the document's data-theme are all
+// editable by anything on the page, so each is parsed, never trusted.
+export function parseStoredTheme(value: unknown): Theme | undefined {
+  return storedThemeSchema.parse(value);
 }
 
 export function resolveTheme(
-  storedTheme: string | null,
+  storedTheme: unknown,
   prefersDark: boolean,
 ): Theme {
-  if (isTheme(storedTheme)) return storedTheme;
-
-  return prefersDark ? "dark" : "light";
+  return parseStoredTheme(storedTheme) ?? (prefersDark ? "dark" : "light");
 }
 
 export const themeInitializerScript = String.raw`

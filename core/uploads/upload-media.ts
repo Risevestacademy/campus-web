@@ -15,11 +15,11 @@ import {
   parseUploadLimits,
 } from "./upload.schema";
 
-type Signing =
-  | { kind: "signed"; upload: SignedUpload }
-  | { kind: "problem"; problem: UploadProblem };
+type Problem = Extract<UploadResult, { kind: "problem" }>;
 
-const problem = (value: UploadProblem): UploadResult => ({
+type Signing = { kind: "signed"; upload: SignedUpload } | Problem;
+
+const problem = (value: UploadProblem): Problem => ({
   kind: "problem",
   problem: value,
 });
@@ -62,28 +62,22 @@ async function sign(
     const upload = parseSignedUpload(data);
     return upload
       ? { kind: "signed", upload }
-      : { kind: "problem", problem: { kind: "unavailable" } };
+      : problem({ kind: "unavailable" });
   }
   switch (response.status) {
     case 401:
-      return { kind: "problem", problem: { kind: "signed-out" } };
+      return problem({ kind: "signed-out" });
     case 413:
-      return {
-        kind: "problem",
-        problem: { kind: "too-large", maxBytes: maxBytesOf(error) ?? 0 },
-      };
+      return problem({ kind: "too-large", maxBytes: maxBytesOf(error) ?? 0 });
     case 415:
-      return {
-        kind: "problem",
-        problem: {
-          kind: "type-not-allowed",
-          allowed: allowedTypesOf(error) ?? [],
-        },
-      };
+      return problem({
+        kind: "type-not-allowed",
+        allowed: allowedTypesOf(error) ?? [],
+      });
     case 429:
-      return { kind: "problem", problem: { kind: "rate-limited" } };
+      return problem({ kind: "rate-limited" });
     default:
-      return { kind: "problem", problem: { kind: "unavailable" } };
+      return problem({ kind: "unavailable" });
   }
 }
 

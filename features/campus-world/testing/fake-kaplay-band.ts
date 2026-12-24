@@ -2,8 +2,10 @@ import type { KAPLAYCtx } from "kaplay";
 import { vi } from "vitest";
 
 import { addMapBand, type RenderTileset } from "../game/map-renderer";
-import type { TiledTileLayer } from "../services/map/layer-bands";
-import type { CampusTiledMap } from "../services/map/load-campus-map";
+import type {
+  CampusTiledMap,
+  TiledTileLayer,
+} from "../schemas/campus-map.schema";
 
 const TILE = 16;
 

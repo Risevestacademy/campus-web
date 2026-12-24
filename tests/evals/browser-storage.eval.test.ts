@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { sharedSessionExpiry } from "@/features/auth/services/browser-session";
 import { parseStoredSidebarPreferences } from "@/features/campus/schemas/sidebar-preferences.schema";
@@ -10,6 +10,8 @@ import {
   parseMotionPreference,
 } from "@/shared/motion/motion";
 import { subscribeToMotionPreference } from "@/shared/motion/motion-store";
+import { parseStoredTheme, THEME_STORAGE_KEY } from "@/shared/theme/theme";
+import { subscribeToTheme } from "@/shared/theme/theme-store";
 
 // Anyone with the page open (an extension, a script, a stale build) can edit
 // localStorage, so every value read back is treated as untrusted input.
@@ -23,6 +25,10 @@ const INVENTED_PLACEHOLDER_ID = /^(?:audioinput|videoinput|audiooutput)-\d+$/;
 beforeEach(() => {
   localStorage.clear();
   delete document.documentElement.dataset.motion;
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 describe("Browser storage eval (threshold: every case holds)", () => {
@@ -221,5 +227,64 @@ describe("Browser storage eval (threshold: every case holds)", () => {
       new Function(motionInitializerScript)();
       expect(document.documentElement).not.toHaveAttribute("data-motion");
     });
+  });
+
+  // Only the exact "light" or "dark" is a choice; anything else follows the
+  // device's colour scheme, as if nothing were stored.
+  describe("a stored theme only ever restores light, dark or the device scheme", () => {
+    const HOSTILE = [
+      "not json",
+      "",
+      '"dark"',
+      "dark ",
+      " dark",
+      "DARK",
+      "Dark",
+      "system",
+      "{}",
+      '{"theme":"dark"}',
+      '["dark"]',
+      "null",
+      "true",
+      "__proto__",
+      "dark\u0000",
+    ];
+
+    it.each(HOSTILE)("parses %j as no choice", (value) => {
+      expect(parseStoredTheme(value)).toBeUndefined();
+    });
+
+    it.each(HOSTILE)(
+      "follows the device when another tab writes %j",
+      (value) => {
+        vi.stubGlobal(
+          "matchMedia",
+          vi.fn(() => ({
+            matches: true,
+            addEventListener: () => undefined,
+            removeEventListener: () => undefined,
+          })),
+        );
+        document.documentElement.dataset.theme = "light";
+        const unsubscribe = subscribeToTheme(() => {});
+
+        window.dispatchEvent(
+          new StorageEvent("storage", {
+            key: THEME_STORAGE_KEY,
+            newValue: value,
+          }),
+        );
+        unsubscribe();
+
+        expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+      },
+    );
+
+    it.each(["light", "dark"])(
+      "restores %s, a theme the member chose",
+      (value) => {
+        expect(parseStoredTheme(value)).toBe(value);
+      },
+    );
   });
 });

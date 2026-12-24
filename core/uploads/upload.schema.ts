@@ -43,11 +43,14 @@ export function parseUploadLimits(body: unknown): UploadLimits[] | undefined {
   return uploadLimitsSchema.safeParse(body).data?.kinds;
 }
 
+// campus-api signs PUTs against Cloudflare R2 (`r2Connection` in the server's
+// packages/media/src/r2.ts). Any other host is not sent the member's file.
+const R2_HOSTNAME = /^[a-z0-9-]+\.r2\.cloudflarestorage\.com$/;
+
 const signedUploadSchema = z.toZod<SignedUpload>()(
   z.object({
     mediaId: z.string().min(1),
-    // Storage is reached over https only; anything else is not sent the file.
-    uploadUrl: z.url({ protocol: /^https$/ }),
+    uploadUrl: z.url({ protocol: /^https$/, hostname: R2_HOSTNAME }),
     headers: z.record(z.string(), z.string()),
   }),
 );
