@@ -128,7 +128,6 @@
   --duration-instant: 100ms;
   --duration-fast: 150ms;
   --duration-base: 200ms;
-  --duration-morph: 260ms;
   --duration-toast: 400ms;
   --default-transition-timing-function: var(--ease-out);
   --default-transition-duration: var(--duration-fast);

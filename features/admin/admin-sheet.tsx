@@ -38,7 +38,7 @@ export function AdminSheet({
 }) {
   const sections = (
     <>
-      <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#D6E3EC] px-6 py-5 dark:border-[#2B3B5F]">
+      <header className="dark:border-shell-line flex shrink-0 items-start justify-between gap-4 border-b border-[#D6E3EC] px-6 py-5">
         <div className="grid gap-1">
           <DialogTitle className="font-display text-3xl font-semibold">
             {title}
@@ -52,7 +52,7 @@ export function AdminSheet({
             <Button
               variant="ghost"
               size="icon-sm"
-              className="hover:bg-error-500 hover:text-error-50 dark:hover:bg-error-500 dark:hover:text-error-50 size-9 rounded-full bg-[#E6F2F7] dark:bg-[#2B3B5F]"
+              className="hover:bg-error-500 hover:text-error-50 dark:hover:bg-error-500 dark:hover:text-error-50 dark:bg-shell-hover size-9 rounded-full bg-[#E6F2F7]"
             />
           }
         >
@@ -63,7 +63,7 @@ export function AdminSheet({
 
       <div className="grid flex-1 content-start gap-5 p-6">{children}</div>
 
-      <footer className="flex items-center justify-end gap-3 border-t border-[#D6E3EC] p-6 dark:border-[#2B3B5F]">
+      <footer className="dark:border-shell-line flex items-center justify-end gap-3 border-t border-[#D6E3EC] p-6">
         {footer}
       </footer>
     </>
@@ -74,7 +74,7 @@ export function AdminSheet({
       {trigger}
       <DialogContent
         showCloseButton={false}
-        className="bg-background top-3 right-3 left-auto h-[calc(100dvh-1.5rem)] max-w-none translate-x-0 translate-y-0 grid-rows-[1fr] gap-0 overflow-y-auto rounded-3xl border border-[#D6E3EC] p-0 shadow-2xl ring-0 sm:max-w-xl dark:border-[#2B3B5F] dark:bg-[#1F2940]"
+        className="bg-background dark:border-shell-line dark:bg-shell-panel top-3 right-3 left-auto h-[calc(100dvh-1.5rem)] max-w-none translate-x-0 translate-y-0 grid-rows-[1fr] gap-0 overflow-y-auto rounded-3xl border border-[#D6E3EC] p-0 shadow-2xl ring-0 sm:max-w-xl"
       >
         {onSubmit ? (
           <form noValidate onSubmit={onSubmit} className="flex flex-col">
@@ -104,7 +104,7 @@ export function AdminSheetCancel({
           type="button"
           variant="outline"
           size="sm"
-          className="hover:border-error-500 hover:bg-error-500 hover:text-error-50 dark:hover:border-error-500 dark:hover:bg-error-500 dark:hover:text-error-50 h-11 px-6 text-base dark:border-[#2B3B5F]"
+          className="hover:border-error-500 hover:bg-error-500 hover:text-error-50 dark:hover:border-error-500 dark:hover:bg-error-500 dark:hover:text-error-50 dark:border-shell-line h-11 px-6 text-base"
         />
       }
     >

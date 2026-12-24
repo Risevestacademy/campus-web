@@ -17,9 +17,9 @@ import { PersonActions } from "./person-actions";
 import { PersonStatus } from "./person-status";
 
 export const HEADER_CELL =
-  "bg-[#EFFAFF] px-4 py-3 font-medium dark:bg-[#2B3B5F]";
+  "bg-[#EFFAFF] px-4 py-3 font-medium dark:bg-shell-hover";
 export const BODY_CELL =
-  "border-border border-b px-4 py-4 group-last/row:border-b-0 dark:border-[#2B3B5F]";
+  "border-border border-b px-4 py-4 group-last/row:border-b-0 dark:border-shell-line";
 
 export function PeopleTable({
   cohortId,
@@ -34,7 +34,7 @@ export function PeopleTable({
   tracks: readonly TrackOption[];
 }) {
   return (
-    <div className="border-border overflow-x-auto rounded-3xl border p-3 dark:border-[#2B3B5F]">
+    <div className="border-border dark:border-shell-line overflow-x-auto rounded-3xl border p-3">
       <table className="w-full min-w-176 border-separate border-spacing-0 text-left text-sm">
         <caption className="sr-only">People</caption>
         <thead>
@@ -68,7 +68,7 @@ export function PeopleTable({
                 key={person.id}
                 className={cn(
                   "group/row relative",
-                  !suspended && "hover:bg-[#E9ECF6] dark:hover:bg-[#2B3B5F]",
+                  !suspended && "hover:bg-shell-hover",
                 )}
               >
                 <td className={BODY_CELL}>

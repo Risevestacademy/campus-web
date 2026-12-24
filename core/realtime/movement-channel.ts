@@ -22,7 +22,8 @@ export type WorldMovementMessage = Extract<
       | "moveResult"
       | "walking"
       | "walkEnded"
-      | "positionCorrected";
+      | "positionCorrected"
+      | "staffAction";
   }
 >;
 
@@ -69,7 +70,8 @@ export function createWorldMovementChannel(): WorldMovementChannel {
         message.type === "moveResult" ||
         message.type === "walking" ||
         message.type === "walkEnded" ||
-        message.type === "positionCorrected"
+        message.type === "positionCorrected" ||
+        message.type === "staffAction"
       ) {
         publish(message);
       }

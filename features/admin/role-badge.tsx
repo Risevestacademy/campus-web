@@ -9,7 +9,7 @@ function toneFor({ systemRole, role }: AdminRole) {
   if (role === "professor" || role === "mentor") {
     return "bg-[#E9E4FB] text-[#6D3FD6] dark:bg-[#3A3366] dark:text-[#B9A8F5]";
   }
-  return "text-foreground-secondary bg-[#EFFAFF] dark:bg-[#2B3B5F]";
+  return "text-foreground-secondary bg-[#EFFAFF] dark:bg-shell-hover";
 }
 
 export function RoleBadge({ person }: { person: AdminRole }) {

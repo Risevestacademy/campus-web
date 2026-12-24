@@ -12,11 +12,7 @@ import type {
   SidebarMode,
   SidebarPanelId,
 } from "../../store/sidebar-preferences";
-import {
-  SHELL_PANEL_CONTENT_TRANSITION,
-  SHELL_PANEL_WIDTH_STYLE,
-} from "./shell-panel-motion";
-import { SIDEBAR_WIDTH } from "./sidebar-width";
+import { ShellPanel } from "./shell-panel";
 
 type CampusSidebarProps = {
   administrationPanel?: ReactNode;
@@ -39,26 +35,19 @@ export function CampusSidebar({
   );
 
   return (
-    <div
-      data-slot="campus-sidebar"
-      style={SHELL_PANEL_WIDTH_STYLE}
-      className={cn(
-        "bg-shell-panel border-shell-line shrink-0 overflow-hidden rounded-xl border",
-        isOpen ? "w-(--shell-panel-width)" : "w-0",
-      )}
-    >
+    <ShellPanel data-slot="campus-sidebar" open={isOpen}>
+      {/* Closing is clipped by the zero-wide column, so only opening is seen. */}
       <div
-        style={{ width: SIDEBAR_WIDTH }}
+        inert={!isOpen}
         className={cn(
-          "flex h-full flex-col",
-          SHELL_PANEL_CONTENT_TRANSITION,
-          !isOpen && "pointer-events-none opacity-0 motion-safe:-translate-x-3",
+          "flex h-full w-(--shell-panel-width) flex-col transition-[opacity,translate] duration-(--duration-base) ease-out",
+          !isOpen && "opacity-0 motion-safe:-translate-x-3",
         )}
       >
         {sidebarMode === "admin" && administrationPanel
           ? administrationPanel
           : panels[activePanel]}
       </div>
-    </div>
+    </ShellPanel>
   );
 }
