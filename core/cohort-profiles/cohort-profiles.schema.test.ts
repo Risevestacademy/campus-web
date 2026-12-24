@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { parseCohortDirectory } from "./directory.schema";
+import { parseCohortProfiles } from "./cohort-profiles.schema";
 
-describe("parseCohortDirectory", () => {
+describe("parseCohortProfiles", () => {
   it("keeps the id and name of each person and drops the rest", () => {
     expect(
-      parseCohortDirectory([
+      parseCohortProfiles([
         { id: "a", displayName: "Ada", spriteKey: "placeholder-1", email: "x" },
         { id: "b", displayName: null, spriteKey: null },
       ]),
@@ -21,6 +21,6 @@ describe("parseCohortDirectory", () => {
     ["a row with an empty id", [{ id: "", displayName: "Ada" }]],
     ["a row without a name field", [{ id: "a" }]],
   ])("reads %s as nothing", (_, body) => {
-    expect(parseCohortDirectory(body)).toBeUndefined();
+    expect(parseCohortProfiles(body)).toBeUndefined();
   });
 });

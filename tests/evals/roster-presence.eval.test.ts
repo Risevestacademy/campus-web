@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 
+import { parseCohortProfiles } from "@/core/cohort-profiles";
 import {
   applyServerMessage,
   EMPTY_PRESENCE,
@@ -9,7 +10,6 @@ import {
 } from "@/core/presence";
 import type { ServerMessage } from "@/core/realtime";
 import { toRosterParticipants } from "@/features/roster/presence-participants";
-import { parseCohortDirectory } from "@/features/roster/schemas/directory.schema";
 import {
   avatar,
   snapshot,
@@ -158,7 +158,7 @@ describe("roster rows from presence", () => {
 
 describe("the cohort directory", () => {
   it("keeps only each person's id and name", () => {
-    const people = parseCohortDirectory([
+    const people = parseCohortProfiles([
       {
         id: "bola",
         displayName: "Bola",
@@ -174,7 +174,7 @@ describe("the cohort directory", () => {
 
   it("reads one malformed row as an unreadable directory, not a partial one", () => {
     expect(
-      parseCohortDirectory([
+      parseCohortProfiles([
         { id: "bola", displayName: "Bola" },
         { id: 7, displayName: "Seven" },
       ]),

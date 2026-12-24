@@ -68,6 +68,7 @@ Contains infrastructure that supports multiple features.
 core/  
 ├── analytics/  
 ├── api/  
+├── cohort-profiles/  
 ├── navigation/  
 ├── observability/  
 ├── presence/  
