@@ -5,7 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 
 import logoMark from "@/assets/icon-inverse.svg";
-import { calendarOutcomeHref } from "@/core/navigation";
+import {
+  CALENDAR_OUTCOME_PARAMETER,
+  calendarOutcomeHref,
+} from "@/core/navigation";
 import {
   AdministrationCatalogue,
   parseAdministrationQuery,
@@ -41,7 +44,9 @@ export default async function CampusPage({ searchParams }: CampusPageProps) {
   // Google sends the member here after connecting a calendar. They go on to
   // the calendar of the cohort they connected from, or of their only cohort,
   // which says how it went. With neither, they are told here.
-  const outcome = parseConnectOutcome(firstSearchParameters(query).calendar);
+  const outcome = parseConnectOutcome(
+    firstSearchParameters(query)[CALENDAR_OUTCOME_PARAMETER],
+  );
   const returningTo = outcome
     ? parseConnectReturn((await cookies()).get(CONNECT_RETURN_COOKIE)?.value)
     : undefined;
