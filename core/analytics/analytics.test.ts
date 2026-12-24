@@ -154,7 +154,7 @@ describe("browser analytics", () => {
       "phc_non_production",
       {
         advanced_disable_flags: true,
-        api_host: "https://eu.i.posthog.com",
+        api_host: "/relay",
         autocapture: false,
         before_send: [expect.any(Function), expect.any(Function)],
         capture_dead_clicks: false,
@@ -170,6 +170,7 @@ describe("browser analytics", () => {
         opt_out_capturing_by_default: true,
         opt_out_persistence_by_default: true,
         person_profiles: "identified_only",
+        ui_host: "https://eu.posthog.com",
       },
     );
   });
