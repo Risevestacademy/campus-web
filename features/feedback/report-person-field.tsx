@@ -71,12 +71,12 @@ function PersonPicker({
         aria-labelledby={`${id}-label`}
         value={selected?.id ?? ""}
         onValueChange={(value) => setSelectedId(String(value))}
-        className="border-input max-h-48 gap-0 overflow-y-auto rounded-xl border p-1 dark:border-[#2B3B5F]"
+        className="border-input dark:border-shell-line max-h-48 gap-0 overflow-y-auto rounded-xl border p-1"
       >
         {matches.map((person) => (
           <Label
             key={person.id}
-            className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-normal hover:bg-[#E9ECF6] dark:hover:bg-[#2B3B5F]"
+            className="hover:bg-shell-hover flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 font-normal"
           >
             <RadioGroupItem value={person.id} />
             {nameOf(person)}

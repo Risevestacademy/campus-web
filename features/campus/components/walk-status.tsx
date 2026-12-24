@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { keepFocus } from "@/shared/lib/keep-focus";
 import { Button } from "@/shared/ui/button";
+import { LiveRegion } from "@/shared/ui/live-region";
 
 import { useOwnWalk } from "../hooks/use-own-walk";
 import { StatusRow } from "./status-row";
@@ -56,8 +57,8 @@ export function WalkStatus({
   const { walking, stop } = useOwnWalk(cohortId);
 
   return (
-    <div role="status" className="empty:hidden">
+    <LiveRegion>
       {walking && <WalkStatusView hint={hint} onStop={stop} />}
-    </div>
+    </LiveRegion>
   );
 }

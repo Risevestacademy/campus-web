@@ -1,7 +1,6 @@
 "use client";
 
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
-import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import { type KeyboardEvent, useRef } from "react";
 
 import { useMountEffect } from "@/shared/lib/use-mount-effect";
@@ -19,19 +18,11 @@ import {
   resetChat,
   setChatTab,
 } from "../../store/chat-panel-store";
-import { SIDEBAR_WIDTH } from "../campus-shell/sidebar-width";
+import { ShellPanel } from "../campus-shell/shell-panel";
 import { ChatConversation } from "./chat-conversation";
 import { CHAT_PANEL_ID, focusChatToggle } from "./chat-ids";
 import { PeopleTab } from "./people-tab";
 import { ResourcesTab } from "./resources-tab";
-
-// The sidebar's width, so swapping one for the other does not move the
-// meeting.
-const PANEL_TRANSITION = {
-  type: "spring",
-  stiffness: 420,
-  damping: 42,
-} as const;
 
 function isChatTab(value: unknown): value is ChatTab {
   return CHAT_TABS.some((tab) => tab === value);
@@ -68,8 +59,7 @@ function ChatPanelContent({ cohortId }: Readonly<{ cohortId: string }>) {
       ref={panel}
       role="presentation"
       onKeyDown={closeOnEscape}
-      style={{ width: SIDEBAR_WIDTH }}
-      className="flex h-full flex-col"
+      className="flex h-full w-(--shell-panel-width) flex-col"
     >
       <Tabs
         value={tab}
@@ -134,27 +124,23 @@ function ChatPanelContent({ cohortId }: Readonly<{ cohortId: string }>) {
 // sidebar: opening one closes the other.
 export function ChatPanel({ cohortId }: Readonly<{ cohortId: string }>) {
   const open = useChatOpen();
-  const reduceMotion = Boolean(useReducedMotionConfig());
 
   useMountEffect(() => resetChat);
 
+  if (!open) return null;
+
+  // As wide as the sidebar, so swapping one for the other does not move the
+  // meeting.
   return (
-    <AnimatePresence initial={false}>
-      {open ? (
-        <motion.aside
-          key="chat-panel"
-          id={CHAT_PANEL_ID}
-          aria-label="Meeting chat"
-          data-slot="chat-panel"
-          initial={{ width: 0 }}
-          animate={{ width: SIDEBAR_WIDTH }}
-          exit={{ width: 0 }}
-          transition={reduceMotion ? { duration: 0 } : PANEL_TRANSITION}
-          className="bg-shell-panel border-shell-line shrink-0 overflow-hidden rounded-xl border"
-        >
-          <ChatPanelContent cohortId={cohortId} />
-        </motion.aside>
-      ) : null}
-    </AnimatePresence>
+    <ShellPanel
+      as="aside"
+      id={CHAT_PANEL_ID}
+      aria-label="Meeting chat"
+      data-slot="chat-panel"
+    >
+      <div className="animate-in fade-in-0 motion-safe:slide-in-from-right-3 h-full duration-(--duration-base) ease-out">
+        <ChatPanelContent cohortId={cohortId} />
+      </div>
+    </ShellPanel>
   );
 }

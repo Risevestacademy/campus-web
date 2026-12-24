@@ -21,7 +21,7 @@ export function QuickTransportList({
               type="button"
               aria-label={`Go to ${destination.label}`}
               onClick={() => onSelect?.(destination)}
-              className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2.5 text-left hover:bg-[#EFFAFF] dark:hover:bg-[#2B3B5F]"
+              className="dark:hover:bg-shell-hover flex w-full items-center gap-2.5 rounded-xl px-2 py-2.5 text-left hover:bg-[#EFFAFF]"
             >
               <span
                 aria-hidden

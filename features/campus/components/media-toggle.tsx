@@ -45,7 +45,7 @@ type MediaToggleProps = Readonly<{
   );
 
 const swapTransitionClassName =
-  "transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-focus-visible/media-toggle:transition-none";
+  "transition-opacity duration-(--duration-fast) ease-out group-focus-visible/media-toggle:transition-none";
 
 // The capsule of Phosphor's filled microphone (y 16-176 of its 256 box), so
 // the level fills the capsule and never the stand. Under reduced motion the
@@ -127,7 +127,7 @@ export function MediaToggle(props: MediaToggleProps) {
       data-media-status={status}
       title={title}
       onClick={() => void onToggle()}
-      className="group/media-toggle data-[media-state=off]:text-error-icon hover:bg-muted data-[media-state=off]:hover:bg-error/10 disabled:text-muted-foreground! transition-[background-color,color,scale,translate] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:transition-none active:scale-[0.97] disabled:opacity-100 motion-reduce:transition-none motion-reduce:active:scale-100"
+      className="group/media-toggle data-[media-state=off]:text-error-icon hover:bg-muted data-[media-state=off]:hover:bg-error/10 disabled:text-muted-foreground! transition-[background-color,color,scale,translate] duration-(--duration-fast) ease-out focus-visible:transition-none active:scale-[0.97] disabled:opacity-100 motion-reduce:transition-none motion-reduce:active:scale-100"
     >
       <span
         ref={levelRef}
