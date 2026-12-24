@@ -279,7 +279,10 @@ function OptionPicker({
       <NativeSelect
         aria-label={label}
         value={chosen}
-        onChange={(event) => setChosen(event.target.value)}
+        onChange={(event) => {
+          const { value } = event.target;
+          if (options.some((option) => option.id === value)) setChosen(value);
+        }}
         onKeyDown={holdEnter}
         className="min-w-0 flex-1"
       >

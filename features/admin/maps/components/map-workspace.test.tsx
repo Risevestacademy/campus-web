@@ -387,6 +387,46 @@ describe("MapWorkspace", () => {
     expect(sideEffects).toEqual([]);
   });
 
+  it("adds the listed track when its option value was edited in the page", async () => {
+    const grantsUrl = `${TEST_ORIGIN}/api/v1/spaces/id-room_space_1/memberships`;
+    const added: unknown[] = [];
+    mockApi.server.use(
+      http.get(grantsUrl, () => Response.json([])),
+      http.post(grantsUrl, async ({ request }) => {
+        added.push(await request.json());
+        return Response.json(
+          {
+            id: "grant-2",
+            spaceId: "id-room_space_1",
+            subject: { type: "cohort_track", cohortTrackId: "cohort-track-1" },
+            grantedBy: null,
+            validFrom: "2026-11-01T09:00:00.000Z",
+            validTo: null,
+            live: true,
+          },
+          { status: 201 },
+        );
+      }),
+    );
+    renderWorkspace();
+
+    fireEvent.click(screen.getByRole("button", { name: "Show me" }));
+    const sheet = await screen.findByRole("dialog");
+    fireEvent.change(within(sheet).getByLabelText("Who can enter"), {
+      target: { value: "designated" },
+    });
+    fireEvent.change(await within(sheet).findByLabelText("Add"), {
+      target: { value: "cohort_track" },
+    });
+    const track = within(sheet).getByLabelText<HTMLSelectElement>("Track");
+    track.options[0]!.value = "edited-track";
+    fireEvent.change(track, { target: { value: "edited-track" } });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Add" }));
+
+    expect(await screen.findByText("Added to the list")).toBeInTheDocument();
+    expect(added).toEqual([{ cohortTrackId: "cohort-track-1" }]);
+  });
+
   it("opens a space's settings in a sheet, and closes it", async () => {
     renderWorkspace();
 
