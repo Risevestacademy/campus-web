@@ -2,26 +2,26 @@
 
 import { useId, useState } from "react";
 
+import { type CohortProfile, useCohortProfiles } from "@/core/cohort-profiles";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 
 import { FIELD_CLASS, FieldError } from "./form-field";
-import { useCohortPeople } from "./hooks/use-cohort-people";
-import type { CohortPerson } from "./schemas/people.schema";
+import { reportablePeople } from "./schemas/reportable-people.schema";
 
 const MAX_SHOWN = 50;
 
-function nameOf(person: CohortPerson): string {
+function nameOf(person: CohortProfile): string {
   return person.displayName?.trim() || "Unnamed member";
 }
 
-function nameKey(person: CohortPerson): string {
+function nameKey(person: CohortProfile): string {
   return nameOf(person).toLowerCase();
 }
 
 // People with no name can't be told apart by it, so they are not marked.
-function namesShared(people: readonly CohortPerson[]): ReadonlySet<string> {
+function namesShared(people: readonly CohortProfile[]): ReadonlySet<string> {
   const seen = new Set<string>();
   const shared = new Set<string>();
   for (const person of people) {
@@ -39,7 +39,7 @@ function PersonPicker({
   error,
 }: {
   id: string;
-  people: readonly CohortPerson[];
+  people: readonly CohortProfile[];
   error: string | undefined;
 }) {
   const [search, setSearch] = useState("");
@@ -127,7 +127,7 @@ export function ReportPersonField({
   error: string | undefined;
 }) {
   const id = useId();
-  const read = useCohortPeople(cohortId);
+  const read = reportablePeople(useCohortProfiles(cohortId).data);
 
   if (cohortId !== undefined && read === undefined) {
     return (
