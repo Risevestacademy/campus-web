@@ -1,3 +1,5 @@
+import type { TiledTileset } from "../../schemas/campus-map.schema";
+
 const FLIPPED_HORIZONTALLY = 0x80000000;
 const FLIPPED_VERTICALLY = 0x40000000;
 const FLIPPED_DIAGONALLY = 0x20000000;
@@ -19,13 +21,6 @@ export interface SpriteFrame {
   w: number;
   x: number;
   y: number;
-}
-
-export interface TiledTileset extends FrameSource {
-  firstgid: number;
-  image: string;
-  name: string;
-  tileoffset?: { x?: number; y?: number };
 }
 
 export interface TilesetFrameTable extends TiledTileset {

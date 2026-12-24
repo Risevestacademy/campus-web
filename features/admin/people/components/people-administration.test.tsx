@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { presenceFor } from "@/core/presence";
 import type { Avatar } from "@/core/realtime";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 import type { PeopleView } from "../services/people-view.service";
 import type {
@@ -97,12 +98,12 @@ function avatar(userId: string, status: Avatar["status"]): Avatar {
 function seed(cohortId: string, players: Avatar[]) {
   presenceFor(cohortId)
     .getState()
-    .apply({
-      type: "snapshot",
-      map: { id: "campus", version: "v1", width: 10, height: 10 },
-      players,
-      spaces: [],
-    });
+    .apply(
+      snapshotFrame({
+        map: { id: "campus", version: "v1", width: 10, height: 10 },
+        players,
+      }),
+    );
 }
 
 afterEach(() => presenceFor("people-cohort").getState().clear());

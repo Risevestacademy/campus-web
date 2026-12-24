@@ -20,7 +20,7 @@ export async function AdministrationCatalogue({
     <section className="grid gap-8">
       <nav
         aria-label="Campus catalogues"
-        className="border-border flex gap-8 border-b dark:border-[#2B3B5F]"
+        className="border-border dark:border-shell-line flex gap-8 border-b"
       >
         <Link
           href="/campus?view=cohorts&page=1"

@@ -21,44 +21,44 @@ export function ReportsTable({
   now: number;
 }) {
   return (
-    <div className="border-border overflow-x-auto rounded-3xl border p-3 dark:border-[#2B3B5F]">
+    <div className="border-border dark:border-shell-line overflow-x-auto rounded-3xl border p-3">
       <table className="w-full min-w-208 border-separate border-spacing-0 text-left text-sm">
         <caption className="sr-only">Reports</caption>
         <thead>
           <tr className="text-foreground-secondary text-xs tracking-wider uppercase">
             <th
               scope="col"
-              className="min-w-44 rounded-l-[0.5rem] bg-[#EFFAFF] px-4 py-3 font-medium dark:bg-[#2B3B5F]"
+              className="dark:bg-shell-hover min-w-44 rounded-l-[0.5rem] bg-[#EFFAFF] px-4 py-3 font-medium"
             >
               Report
             </th>
             <th
               scope="col"
-              className="min-w-40 bg-[#EFFAFF] px-4 py-3 font-medium dark:bg-[#2B3B5F]"
+              className="dark:bg-shell-hover min-w-40 bg-[#EFFAFF] px-4 py-3 font-medium"
             >
               Reported
             </th>
             <th
               scope="col"
-              className="min-w-32 bg-[#EFFAFF] px-4 py-3 font-medium dark:bg-[#2B3B5F]"
+              className="dark:bg-shell-hover min-w-32 bg-[#EFFAFF] px-4 py-3 font-medium"
             >
               Where
             </th>
             <th
               scope="col"
-              className="bg-[#EFFAFF] px-4 py-3 font-medium dark:bg-[#2B3B5F]"
+              className="dark:bg-shell-hover bg-[#EFFAFF] px-4 py-3 font-medium"
             >
               Status
             </th>
             <th
               scope="col"
-              className="bg-[#EFFAFF] px-4 py-3 font-medium dark:bg-[#2B3B5F]"
+              className="dark:bg-shell-hover bg-[#EFFAFF] px-4 py-3 font-medium"
             >
               Received
             </th>
             <th
               scope="col"
-              className="rounded-r-[0.5rem] bg-[#EFFAFF] px-4 py-3 dark:bg-[#2B3B5F]"
+              className="dark:bg-shell-hover rounded-r-[0.5rem] bg-[#EFFAFF] px-4 py-3"
             >
               <span className="sr-only">Actions</span>
             </th>
@@ -70,10 +70,10 @@ export function ReportsTable({
 
             return (
               <tr key={report.id} className="group/row">
-                <td className="border-border border-b px-4 py-4 font-medium [overflow-wrap:anywhere] group-last/row:border-b-0 dark:border-[#2B3B5F]">
+                <td className="border-border dark:border-shell-line border-b px-4 py-4 font-medium [overflow-wrap:anywhere] group-last/row:border-b-0">
                   {report.title}
                 </td>
-                <td className="border-border border-b px-4 py-4 group-last/row:border-b-0 dark:border-[#2B3B5F]">
+                <td className="border-border dark:border-shell-line border-b px-4 py-4 group-last/row:border-b-0">
                   {reportedName ? (
                     <span className="flex items-center gap-3">
                       <Avatar size="default">
@@ -93,16 +93,16 @@ export function ReportsTable({
                     <span className="text-foreground-secondary">Not named</span>
                   )}
                 </td>
-                <td className="border-border text-foreground-secondary border-b px-4 py-4 [overflow-wrap:anywhere] group-last/row:border-b-0 dark:border-[#2B3B5F]">
+                <td className="border-border text-foreground-secondary dark:border-shell-line border-b px-4 py-4 [overflow-wrap:anywhere] group-last/row:border-b-0">
                   {report.about ?? "—"}
                 </td>
-                <td className="border-border border-b px-4 py-4 group-last/row:border-b-0 dark:border-[#2B3B5F]">
+                <td className="border-border dark:border-shell-line border-b px-4 py-4 group-last/row:border-b-0">
                   <FeedbackStatusLabel status={report.status} />
                 </td>
-                <td className="border-border text-foreground-secondary border-b px-4 py-4 group-last/row:border-b-0 dark:border-[#2B3B5F]">
+                <td className="border-border text-foreground-secondary dark:border-shell-line border-b px-4 py-4 group-last/row:border-b-0">
                   {describeAge(report.createdAt, now)}
                 </td>
-                <td className="border-border border-b px-4 py-4 text-right group-last/row:border-b-0 dark:border-[#2B3B5F]">
+                <td className="border-border dark:border-shell-line border-b px-4 py-4 text-right group-last/row:border-b-0">
                   <Link
                     href={feedbackAdministrationHref(cohortId, {
                       tab: "reports",

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createPresenceStore } from "@/core/presence";
 import type { Avatar, ServerMessage } from "@/core/realtime";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 import {
   answerEntryRequests,
@@ -38,8 +39,7 @@ function start(selfSpace = "room_1") {
       displayName: "Me",
       spriteKey: null,
     },
-    {
-      type: "snapshot",
+    snapshotFrame({
       map: { id: "campus", version: "v1", width: 20, height: 20 },
       players: [
         avatar("me", "Me", selfSpace),
@@ -49,7 +49,7 @@ function start(selfSpace = "room_1") {
       spaces: [{ spaceKey: "room_1", name: "Room 1" }],
       lockableSpaces: ["room_1"],
       lockedSpaces: ["room_1"],
-    },
+    }),
   ];
   frames.forEach((frame) => presence.getState().apply(frame));
   const show = vi.fn((_toast: EntryAnswerToast) => {});

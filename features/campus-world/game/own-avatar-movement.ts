@@ -1,14 +1,15 @@
 import { contains, type MapLayout, type Tile } from "campus-world-map";
 
 import type { Presence } from "@/core/presence";
-import type {
-  Direction,
-  MoveCorrection,
-  Player,
-  WalkEndedMessage,
-  WalkingMessage,
-  WorldMovement,
-  WorldMovementMessage,
+import {
+  type Direction,
+  type MoveCorrection,
+  ownRemovalPosition,
+  type Player,
+  type WalkEndedMessage,
+  type WalkingMessage,
+  type WorldMovement,
+  type WorldMovementMessage,
 } from "@/core/realtime";
 
 import { interpolatePlayer } from "../services/movement/interpolate-player";
@@ -206,6 +207,15 @@ export function createOwnAvatarMovement({
     }
     if (message.type === "positionCorrected") {
       snapTo(message.player);
+      return;
+    }
+    if (message.type === "staffAction") {
+      // Staff moved you out of a space; World sends you no move answer for it.
+      const player = ownRemovalPosition(message, readPresence().selfId);
+      if (player) {
+        onWalk = false;
+        snapTo(player);
+      }
       return;
     }
     if (message.type !== "moveResult" || !predicted) return;

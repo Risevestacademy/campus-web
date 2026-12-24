@@ -48,9 +48,9 @@ import {
   `Simplify<Pick<Dto, …>>`.
 - Lint (`config/zod-restrictions.json`) bans, in `app/`, `core/`,
   `features/` and `shared/`: `looseObject` and `strictObject` (called on `z`
-  or imported by name), `.loose()`, `.passthrough()` and `.catchall()` on any
-  receiver, `.strict()` and `.merge()` on a chain that starts at `z`, and a
-  `reportInput` key. `.strict()` or `.merge()` on a schema variable is not
+  or imported by name), `.loose()`, `.passthrough()`, `.catchall()` and
+  `.omit()` on any receiver, `.strict()` and `.merge()` on a chain that starts
+  at `z`, and a `reportInput` key. Name outbound fields with `.pick()`. `.strict()` or `.merge()` on a schema variable is not
   caught: review it. Response schemas strip with `z.object`; Zod
   issues never carry raw input.
 - Only vocabulary shared by two or more features lives here. A feature's own

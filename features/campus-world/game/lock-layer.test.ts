@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { createPresenceStore } from "@/core/presence";
 import type { Avatar, ServerMessage } from "@/core/realtime";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 import { fakeKaplay } from "../testing/fake-kaplay";
 import { addLockLayers } from "./lock-layer";
@@ -48,14 +49,13 @@ function startLayers(selfSpace: string, lockedSpaces: string[]) {
       displayName: "Ada",
       spriteKey: null,
     },
-    {
-      type: "snapshot",
+    snapshotFrame({
       map: { id: "campus", version: "v1", width: 20, height: 20 },
       players: [avatar("ada", selfSpace)],
       spaces: [{ spaceKey: "room_1", name: "Room 1" }],
       lockableSpaces: ["room_1"],
       lockedSpaces,
-    },
+    }),
   ];
   frames.forEach((frame) => presence.getState().apply(frame));
   addLockLayers(context.k, {
