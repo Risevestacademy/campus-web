@@ -2,13 +2,14 @@
 
 import { type KeyboardEvent, useId, useState } from "react";
 
-import { COHORT_ROLE_PLURALS, cohortRoleSchema } from "@/core/api/schemas";
+import { cohortRoleSchema } from "@/core/api/schemas";
 import { isOptionOf } from "@/shared/lib/is-option-of";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { NativeSelect } from "@/shared/ui/native-select";
 
 import { forbiddenCopy } from "../../problem-copy";
+import { COHORT_ROLE_PLURALS } from "../../role-labels";
 import { usePersonSearch } from "../hooks/use-person-search";
 import { useSpaceGrants } from "../hooks/use-space-grants";
 import type {

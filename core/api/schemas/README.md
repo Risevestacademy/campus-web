@@ -33,9 +33,10 @@ import {
   `undefined` for anything else.
 - `Simplify<T>`: flattens a `Pick<…> & {…}` type so `z.toZod` can compare
   it with a schema's inferred output.
-- `COHORT_ROLE_LABELS`, `COHORT_ROLE_PLURALS`: "Student" and "Students" for
-  each `CohortRole`. Typed `Record<CohortRole, string>`, so a new role fails
-  `pnpm typecheck` until it has both words.
+- `COHORT_ROLE_LABELS`: "Student" for each `CohortRole`. Typed
+  `Record<CohortRole, string>`, so a new role fails `pnpm typecheck` until it
+  has its word. The plurals ("Students") are read by administration only and
+  live in `features/admin/role-labels.ts`.
 
 ## Rules
 
