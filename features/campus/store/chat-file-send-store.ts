@@ -1,5 +1,7 @@
 "use client";
 
+import { createStore } from "zustand/vanilla";
+
 import { browserApi } from "@/core/api/client/browser";
 import { SIGN_IN_PATH } from "@/core/navigation";
 import { ownSpaceKeyOf, presenceFor } from "@/core/presence";
@@ -35,28 +37,25 @@ export type FileSend = Readonly<{
 
 const IDLE: FileSend = { activity: { kind: "idle" } };
 
+type FileSends = Readonly<Record<string, FileSend>>;
+
 // The file a member is sending, per cohort and outside React: the composer
 // leaves the screen when they change tab or close the panel, and the upload
 // does not. Its progress and Cancel are there when they come back, and a second
 // file waits its turn. Kept in memory only.
-const sends = new Map<string, FileSend>();
+export const fileSendStore = createStore<FileSends>(() => ({}));
 const uploads = new Map<string, AbortController>();
-const listeners = new Set<() => void>();
 
 function publish(cohortId: string, next: FileSend): void {
-  sends.set(cohortId, next);
-  listeners.forEach((listener) => listener());
+  fileSendStore.setState({ [cohortId]: next });
 }
 
-export function subscribeToFileSends(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+export function fileSendOf(sends: FileSends, cohortId: string): FileSend {
+  return sends[cohortId] ?? IDLE;
 }
 
-export function getFileSend(cohortId: string): FileSend {
-  return sends.get(cohortId) ?? IDLE;
+function getFileSend(cohortId: string): FileSend {
+  return fileSendOf(fileSendStore.getState(), cohortId);
 }
 
 export function setFileProblem(cohortId: string, problem?: string): void {
@@ -71,8 +70,7 @@ export function cancelFileSend(cohortId: string): void {
 export function resetFileSends(): void {
   uploads.forEach((upload) => upload.abort());
   uploads.clear();
-  sends.clear();
-  listeners.forEach((listener) => listener());
+  fileSendStore.setState({}, true);
 }
 
 // Why a file picked in one space must not go on.
