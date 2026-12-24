@@ -1,6 +1,8 @@
 import type { components } from "@/core/api/client";
 import type { Simplify } from "@/core/api/schemas";
 
+import type { RecordProblem } from "../../record-problem";
+
 type Schemas = components["schemas"];
 
 export type CohortRole = Schemas["CohortRole"];
@@ -143,14 +145,12 @@ export type PeopleViewer = Pick<Schemas["SessionUserDto"], "id" | "systemRole">;
 // `super_admin` is granted only by the seed, never through the API.
 export type AssignableSystemRole = Schemas["SetSystemRoleDto"]["systemRole"];
 
-export type PersonRecordProblem =
-  "invalid" | "signed-out" | "forbidden" | "missing" | "unavailable";
 // A 409: the account is a super admin's, or your own.
-export type PersonRoleProblem = PersonRecordProblem | "protected";
+export type PersonRoleProblem = RecordProblem | "protected";
 // A 409: the account is already suspended, or is your own.
-export type PersonSuspendProblem = PersonRecordProblem | "already-suspended";
+export type PersonSuspendProblem = RecordProblem | "already-suspended";
 // A 409: the account is not suspended.
-export type PersonReinstateProblem = PersonRecordProblem | "not-suspended";
+export type PersonReinstateProblem = RecordProblem | "not-suspended";
 
 export type PersonRoleChange =
   { kind: "changed" } | { kind: "problem"; problem: PersonRoleProblem };
@@ -166,13 +166,13 @@ export type SuspendRequest = Simplify<
 
 // A 409 on an ending: the membership has already ended, is not a student's
 // for a student-only ending, or is the caller's own.
-export type MembershipEndProblem = PersonRecordProblem | "not-endable";
+export type MembershipEndProblem = RecordProblem | "not-endable";
 // A 409 on a move: the membership has ended or is not a student's, the
 // student is already on the track, or the cohort does not run it.
-export type MembershipMoveProblem = PersonRecordProblem | "not-movable";
+export type MembershipMoveProblem = RecordProblem | "not-movable";
 // A 409 on an extension: the membership has left, is not a guest's, or the
 // visit has already ended.
-export type VisitExtendProblem = PersonRecordProblem | "visit-ended";
+export type VisitExtendProblem = RecordProblem | "visit-ended";
 
 // The four ways a student's place ends, and `remove`, which ends anyone's.
 export type MembershipEnd =

@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { DialogClose, DialogFooter } from "@/shared/ui/dialog";
 
+import { forbiddenCopy } from "../../problem-copy";
 import type { TrackCreationControls } from "../hooks/use-create-track";
 import { parseNewTrack } from "../schemas/track.schema";
 import type {
@@ -17,7 +18,7 @@ const PROBLEM_MESSAGES: Record<TrackCreationProblem, string | undefined> = {
   "signed-out": undefined,
   rejected:
     "campus-api rejected these details. Review the fields and try again.",
-  forbidden: "You no longer have permission to create Programme Tracks.",
+  forbidden: forbiddenCopy("create Programme Tracks"),
   unavailable:
     "We couldn't create this Programme Track. Check your connection and try again.",
 };

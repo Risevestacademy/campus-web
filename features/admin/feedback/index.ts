@@ -6,5 +6,6 @@ export {
   isMissingData,
   loadOpenFeedback,
   openCounts,
+  type OpenFeedback,
 } from "./services/open-feedback.service";
 export type { FeedbackType } from "./types/feedback.types";

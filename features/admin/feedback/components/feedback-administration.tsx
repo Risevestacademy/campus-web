@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 
 import { getServerApi } from "@/core/api/client/server";
 
-import { CataloguePagination } from "../../catalogue/catalogue-presentation";
+import { CataloguePagination } from "../../catalogue";
 import { feedbackAdministrationHref } from "../feedback-href";
 import {
   filtersFor,

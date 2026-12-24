@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/shared/ui/dialog";
 
+import { forbiddenCopy } from "../../problem-copy";
 import { useDeleteCohort } from "../hooks/use-delete-cohort";
 import type {
   CohortMutationProblem,
@@ -20,7 +21,7 @@ import type {
 const PROBLEM_MESSAGES: Record<CohortMutationProblem, string | undefined> = {
   "signed-out": undefined,
   invalid: "The Cohort identifier is invalid.",
-  forbidden: "You no longer have permission to delete Cohorts.",
+  forbidden: forbiddenCopy("delete Cohorts"),
   missing: "This Cohort no longer exists. Refresh the catalogue.",
   conflict:
     "This Cohort still has Programme Tracks, members, or Invitations. Remove those associations before deleting it.",

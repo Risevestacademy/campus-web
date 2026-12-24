@@ -20,6 +20,7 @@ import {
 } from "@/shared/ui/field";
 import { Textarea } from "@/shared/ui/textarea";
 
+import { forbiddenCopy } from "../../problem-copy";
 import {
   useReinstatePerson,
   useSetSystemRole,
@@ -47,7 +48,7 @@ const MISSING = "This account no longer exists. Refresh the page.";
 const ROLE_PROBLEMS: Messages<PersonRoleProblem> = {
   invalid: INVALID,
   "signed-out": undefined,
-  forbidden: "You no longer have permission to change roles.",
+  forbidden: forbiddenCopy("change roles"),
   missing: MISSING,
   protected: "A super admin's role, and your own, can't be changed here.",
   unavailable:

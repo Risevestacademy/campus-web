@@ -46,19 +46,19 @@ forwards the visitor's address, which campus-api rate-limits on.
 
 ## Modules
 
-| Module                                   | Owns                                                                                                                              | Seam          |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `services/invite.service.ts`             | preview, validate, decision, and flag calls; one outcome mapping                                                                  | `ApiClient`   |
-| `services/invite-token-proxy.service.ts` | token-to-cookie redirect for the root proxy                                                                                       | `NextRequest` |
-| `services/invite-token.service.ts`       | reads the token cookie for the page                                                                                               | `cookies()`   |
-| `schemas/invite.schema.ts`               | strips responses to the fields screens render                                                                                     | none          |
-| `schemas/invite-token.schema.ts`         | token bounds, checked on the way in and on every read                                                                             | none          |
-| `schemas/invite-flag.schema.ts`          | the flag message, trimmed and bounded as campus-api checks it                                                                     | `FormData`    |
-| `types/invite.types.ts`                  | the rendered picks of the generated DTOs, and `InviteProblem`                                                                     | none          |
-| `hooks/use-invite-decision.ts`           | the accept and decline mutation, analytics, full-load navigation                                                                  | `browserApi`  |
-| `hooks/use-flag-invite.ts`               | the flag mutation and where each answer leads                                                                                     | `browserApi`  |
-| `hooks/use-missing-invite-link-shown.ts` | counts each missing-link notice shown                                                                                             | none          |
-| `components/`                            | offer, confirmation, actions, flag and decline dialogs, details, one notice per problem, Google sign-in link, missing-link notice | none          |
+| Module                                   | Owns                                                                                                                              | Seam                             |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `services/invite.service.ts`             | preview, validate, decision, and flag calls; one outcome mapping                                                                  | `ApiClient`                      |
+| `services/invite-token-proxy.service.ts` | token-to-cookie redirect for the root proxy                                                                                       | `NextRequest`                    |
+| `services/invite-token.service.ts`       | reads the token cookie for the page                                                                                               | `cookies()`                      |
+| `schemas/invite.schema.ts`               | strips responses to the fields screens render                                                                                     | none                             |
+| `schemas/invite-token.schema.ts`         | token bounds, checked on the way in and on every read                                                                             | none                             |
+| `schemas/invite-flag.schema.ts`          | the flag message, trimmed and bounded as campus-api checks it                                                                     | `FormData`                       |
+| `types/invite.types.ts`                  | the rendered picks of the generated DTOs, and `InviteProblem`                                                                     | none                             |
+| `hooks/use-invite-decision.ts`           | the accept and decline mutation, analytics, full-load navigation                                                                  | `browserApi`                     |
+| `hooks/use-flag-invite.ts`               | the flag mutation and where each answer leads                                                                                     | `browserApi`, `@/core/mutations` |
+| `hooks/use-missing-invite-link-shown.ts` | counts each missing-link notice shown                                                                                             | none                             |
+| `components/`                            | offer, confirmation, actions, flag and decline dialogs, details, one notice per problem, Google sign-in link, missing-link notice | none                             |
 
 Reads run in Server Components and call the service directly: nothing
 refetches them, so a query layer would add only a loading state. The accept

@@ -13,6 +13,7 @@ import { Input } from "@/shared/ui/input";
 import { NativeSelect } from "@/shared/ui/native-select";
 import { Textarea } from "@/shared/ui/textarea";
 
+import { forbiddenCopy } from "../../problem-copy";
 import {
   useEndMembership,
   useExtendGuestVisit,
@@ -37,7 +38,7 @@ type Messages<TProblem extends string> = Readonly<
   Record<TProblem, string | undefined>
 >;
 
-const FORBIDDEN = "You no longer have permission to change memberships.";
+const FORBIDDEN = forbiddenCopy("change memberships");
 const UNAVAILABLE =
   "We couldn't make this change. Nothing was changed. Check your connection and try again.";
 

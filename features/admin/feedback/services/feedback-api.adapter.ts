@@ -1,5 +1,6 @@
 import type { ApiClient } from "@/core/api/client";
 
+import { recordProblem } from "../../record-problem";
 import {
   parseFeedbackList,
   parseFeedbackRecord,
@@ -11,7 +12,6 @@ import type {
   FeedbackRecordRead,
   FeedbackStatus,
   FeedbackStatusChange,
-  FeedbackStatusProblem,
   FeedbackSummary,
   FeedbackType,
 } from "../types/feedback.types";
@@ -135,13 +135,6 @@ export async function readFeedback(
   }
 }
 
-const statusProblems: Record<number, FeedbackStatusProblem> = {
-  400: "invalid",
-  401: "signed-out",
-  403: "forbidden",
-  404: "missing",
-};
-
 export async function setFeedbackStatus(
   api: ApiClient,
   id: string,
@@ -156,7 +149,7 @@ export async function setFeedbackStatus(
       ? { kind: "updated" }
       : {
           kind: "problem",
-          problem: statusProblems[response.status] ?? "unavailable",
+          problem: recordProblem(response.status),
         };
   } catch {
     return { kind: "problem", problem: "unavailable" };

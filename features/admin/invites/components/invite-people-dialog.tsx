@@ -9,6 +9,7 @@ import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/shared/ui/field";
 
+import { forbiddenCopy } from "../../problem-copy";
 import { useSendInvites } from "../hooks/use-send-invites";
 import {
   buildInviteRequests,
@@ -40,7 +41,7 @@ const FAILURE_MESSAGES: Record<InviteCreateProblem, string> = {
   conflict: "Already has a pending invite, or is already in this cohort.",
   invalid: "campus-api rejected this invite. Check the role, track and group.",
   "signed-out": "Your session ended. Sign in again, then send the rest.",
-  forbidden: "You no longer have permission to send invites.",
+  forbidden: forbiddenCopy("send invites"),
   missing: "The cohort, track or group no longer exists. Refresh the page.",
   "rate-limited": "Too many invites at once. Wait a moment and try again.",
   unavailable: "We couldn't send this. Check your connection and try again.",

@@ -2,6 +2,7 @@
 
 import { Button } from "@/shared/ui/button";
 
+import { forbiddenCopy } from "../../problem-copy";
 import { useResendInvite } from "../hooks/use-resend-invite";
 import { useRevokeInvite } from "../hooks/use-revoke-invite";
 import type {
@@ -13,7 +14,7 @@ import type {
 const RESEND_PROBLEMS: Record<InviteResendProblem, string | undefined> = {
   invalid: "campus-api rejected this request. Refresh the page and try again.",
   "signed-out": undefined,
-  forbidden: "You no longer have permission to resend invites.",
+  forbidden: forbiddenCopy("resend invites"),
   missing: "This invite no longer exists. Refresh the page.",
   settled: "This invite was answered or revoked. Refresh the page.",
   conflict:
@@ -25,7 +26,7 @@ const RESEND_PROBLEMS: Record<InviteResendProblem, string | undefined> = {
 const REVOKE_PROBLEMS: Record<InviteRevokeProblem, string | undefined> = {
   invalid: "campus-api rejected this request. Refresh the page and try again.",
   "signed-out": undefined,
-  forbidden: "You no longer have permission to revoke invites.",
+  forbidden: forbiddenCopy("revoke invites"),
   missing: "This invite no longer exists. Refresh the page.",
   settled: "This invite was already answered or revoked. Refresh the page.",
   expired: "This invite has expired, so there is nothing to revoke.",

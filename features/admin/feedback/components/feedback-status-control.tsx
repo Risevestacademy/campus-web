@@ -5,6 +5,7 @@ import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr/CheckCircle";
 
 import { Button } from "@/shared/ui/button";
 
+import { forbiddenCopy } from "../../problem-copy";
 import { useSetFeedbackStatus } from "../hooks/use-set-feedback-status";
 import type {
   FeedbackStatus,
@@ -14,7 +15,7 @@ import type {
 const PROBLEM_MESSAGES: Record<FeedbackStatusProblem, string | undefined> = {
   invalid: "campus-api rejected this change. Refresh the page and try again.",
   "signed-out": undefined,
-  forbidden: "You no longer have permission to update feedback.",
+  forbidden: forbiddenCopy("update feedback"),
   missing: "This feedback no longer exists. Refresh the page.",
   unavailable:
     "We couldn't update this feedback. Nothing was changed. Check your connection and try again.",

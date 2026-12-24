@@ -1,11 +1,11 @@
 import type { ApiClient } from "@/core/api/client";
 
+import { recordProblem } from "../../record-problem";
 import { parseCohortTrackCollection } from "../schemas/cohort-track.schema";
 import type {
   CohortTrackAttachment,
   CohortTrackDetachment,
   CohortTrackRead,
-  CohortTrackRecordProblem,
 } from "../types/cohort-track.types";
 
 export async function readCohortTracks(
@@ -28,19 +28,6 @@ export async function readCohortTracks(
   }
 }
 
-const COMMON_PROBLEMS: Readonly<
-  Partial<Record<number, CohortTrackRecordProblem>>
-> = {
-  400: "invalid",
-  401: "signed-out",
-  403: "forbidden",
-  404: "missing",
-};
-
-function commonProblem(status: number): CohortTrackRecordProblem {
-  return COMMON_PROBLEMS[status] ?? "unavailable";
-}
-
 export async function attachCohortTrack(
   api: ApiClient,
   cohortId: string,
@@ -55,10 +42,7 @@ export async function attachCohortTrack(
 
     return {
       kind: "problem",
-      problem:
-        response.status === 409
-          ? "already-attached"
-          : commonProblem(response.status),
+      problem: recordProblem(response.status, { 409: "already-attached" }),
     };
   } catch {
     return { kind: "problem", problem: "unavailable" };
@@ -78,8 +62,7 @@ export async function detachCohortTrack(
 
     return {
       kind: "problem",
-      problem:
-        response.status === 409 ? "in-use" : commonProblem(response.status),
+      problem: recordProblem(response.status, { 409: "in-use" }),
     };
   } catch {
     return { kind: "problem", problem: "unavailable" };

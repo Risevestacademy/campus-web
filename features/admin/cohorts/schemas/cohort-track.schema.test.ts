@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { TrackSummary } from "../../tracks/types/track.types";
+import type { TrackSummary } from "../../tracks";
 import {
   parseCohortTrackCollection,
   readTrackChoice,

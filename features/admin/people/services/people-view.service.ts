@@ -1,6 +1,6 @@
 import type { ApiClient } from "@/core/api/client";
 
-import { readCohortTracks } from "../../cohorts/services/cohort-track-api.adapter";
+import { readCohortTracks } from "../../cohorts";
 import { PEOPLE_CHIPS } from "../schemas/people-query.schema";
 import type {
   CohortRole,

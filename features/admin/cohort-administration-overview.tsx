@@ -4,28 +4,18 @@ import { CalendarBlankIcon } from "@phosphor-icons/react/dist/ssr/CalendarBlank"
 import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { MapTrifoldIcon } from "@phosphor-icons/react/dist/ssr/MapTrifold";
 import { cn } from "cn";
-import type { Route } from "next";
 import Link from "next/link";
 
 import { getServerApi } from "@/core/api/client/server";
+import { campusHref } from "@/core/navigation";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
-import {
-  attentionItems,
-  describeAge,
-  feedbackAdministrationHref,
-  isMissingData,
-  loadOpenFeedback,
-  openCounts,
-} from "./feedback";
+import { isMissingData, loadOpenFeedback } from "./feedback";
 import {
   OnlineNowCaption,
   OnlineNowValue,
 } from "./overview/components/online-now-value";
-import {
-  type AttentionItem,
-  NeedsAttentionCard,
-} from "./overview/needs-attention-card";
+import { NeedsAttentionCard } from "./overview/needs-attention-card";
 import type { OverviewStat } from "./overview/overview-data";
 import { OverviewGreeting } from "./overview/overview-greeting";
 import { OverviewStatCards } from "./overview/overview-stat-cards";
@@ -36,7 +26,9 @@ import {
 } from "./overview/services/overview-api.adapter";
 import {
   attendanceStat,
+  attentionOf,
   invitesStat,
+  reviewStat,
 } from "./overview/services/overview-view.service";
 import { weekOf } from "./overview/services/overview-week";
 
@@ -44,10 +36,6 @@ function firstNameOf(
   displayName: string | null | undefined,
 ): string | undefined {
   return displayName?.trim().split(/\s+/)[0] || undefined;
-}
-
-function countText(count: number | undefined): string {
-  return count === undefined ? "—" : String(count);
 }
 
 export async function CohortAdministrationOverview({
@@ -64,13 +52,6 @@ export async function CohortAdministrationOverview({
     readDashboard(api, cohortId),
     readWeekAttendance(api, cohortId, week),
   ]);
-  const counts = openCounts(open);
-  const reviewStat: OverviewStat = {
-    id: "review",
-    label: "Needs review",
-    value: countText(counts.all),
-    caption: `Reports: ${countText(counts.reports)} · Feedback: ${countText(counts.feedback)}`,
-  };
   const onlineStat: OverviewStat = {
     id: "online",
     label: "Online now",
@@ -82,16 +63,6 @@ export async function CohortAdministrationOverview({
       />
     ),
   };
-  const attention: AttentionItem[] = attentionItems(open).map((item) => ({
-    id: item.id,
-    type: item.type,
-    title: item.title,
-    age: describeAge(item.createdAt, open.now),
-    href: feedbackAdministrationHref(cohortId, {
-      tab: item.type === "report" ? "reports" : "feedback",
-      itemId: item.id,
-    }),
-  }));
 
   return (
     <section
@@ -115,7 +86,7 @@ export async function CohortAdministrationOverview({
             <CaretDownIcon aria-hidden />
           </Button>
           <Link
-            href={`/campus/${encodeURIComponent(cohortId)}` as Route}
+            href={campusHref(cohortId)}
             className={cn(buttonVariants({ size: "sm" }))}
           >
             <MapTrifoldIcon aria-hidden />
@@ -129,12 +100,12 @@ export async function CohortAdministrationOverview({
           onlineStat,
           invitesStat(dashboard),
           attendanceStat(attendance),
-          reviewStat,
+          reviewStat(open),
         ]}
       />
 
       <NeedsAttentionCard
-        items={attention}
+        items={attentionOf(open, cohortId)}
         emptyMessage={
           isMissingData(open)
             ? "We couldn't load feedback right now."

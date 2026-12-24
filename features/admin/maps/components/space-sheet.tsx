@@ -20,6 +20,7 @@ import {
   AdminSheetCancel,
   SHEET_ACTION_CLASS_NAME,
 } from "../../admin-sheet";
+import { forbiddenCopy } from "../../problem-copy";
 import { useUpdateSpace } from "../hooks/use-update-space";
 import {
   parseSpaceEdit,
@@ -49,7 +50,7 @@ const PROBLEM_MESSAGES: Readonly<
     "The campus already has one of this kind. Only one town hall and one notice board may exist.",
   missing: "This space no longer exists. Refresh the page.",
   "signed-out": undefined,
-  forbidden: "Only administrators can change spaces.",
+  forbidden: forbiddenCopy("change spaces"),
   unavailable:
     "We couldn't save this space. Check your connection and try again.",
 };

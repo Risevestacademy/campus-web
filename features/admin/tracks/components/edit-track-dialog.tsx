@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/shared/ui/dialog";
 
+import { forbiddenCopy } from "../../problem-copy";
 import { useEditTrack } from "../hooks/use-edit-track";
 import { parseTrackEdit } from "../schemas/track.schema";
 import type {
@@ -26,7 +27,7 @@ const PROBLEM_MESSAGES: Record<TrackEditProblem, string | undefined> = {
   "signed-out": undefined,
   invalid:
     "campus-api rejected these changes. Review the fields and try again.",
-  forbidden: "You no longer have permission to edit Programme Tracks.",
+  forbidden: forbiddenCopy("edit Programme Tracks"),
   missing: "This Programme Track no longer exists. Refresh the catalogue.",
   unavailable:
     "We couldn't update this Programme Track. Check your connection and try again.",

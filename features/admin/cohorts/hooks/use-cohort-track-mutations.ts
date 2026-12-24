@@ -1,7 +1,7 @@
 import { browserApi } from "@/core/api/client/browser";
 import { toast } from "@/shared/ui/toast";
 
-import type { TrackSummary } from "../../tracks/types/track.types";
+import type { TrackSummary } from "../../tracks";
 import { useAdminMutation } from "../../use-admin-mutation";
 import {
   attachCohortTrack,

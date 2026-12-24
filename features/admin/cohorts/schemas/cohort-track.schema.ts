@@ -4,8 +4,7 @@ import type { components } from "@/core/api/client";
 import type { Simplify } from "@/core/api/schemas";
 import { parseForm } from "@/shared/lib/forms";
 
-import { trackSummarySchema } from "../../tracks/schemas/track.schema";
-import type { TrackSummary } from "../../tracks/types/track.types";
+import { type TrackSummary, trackSummarySchema } from "../../tracks";
 import type {
   CohortTrackAssociation,
   CohortTrackCollection,

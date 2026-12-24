@@ -1,4 +1,12 @@
-import { plural } from "../../invites/invite-format";
+import {
+  attentionItems,
+  describeAge,
+  feedbackAdministrationHref,
+  openCounts,
+  type OpenFeedback,
+} from "../../feedback";
+import { plural } from "../../invites";
+import type { AttentionItem } from "../needs-attention-card";
 import type { OverviewStat } from "../overview-data";
 import type {
   AttendanceClass,
@@ -62,4 +70,35 @@ export function invitesStat(dashboard: DashboardRead): OverviewStat {
         value: String(dashboard.pendingInvites),
         caption: "waiting for an answer",
       };
+}
+
+function countText(count: number | undefined): string {
+  return count === undefined ? "—" : String(count);
+}
+
+export function reviewStat(open: OpenFeedback): OverviewStat {
+  const counts = openCounts(open);
+
+  return {
+    id: "review",
+    label: "Needs review",
+    value: countText(counts.all),
+    caption: `Reports: ${countText(counts.reports)} · Feedback: ${countText(counts.feedback)}`,
+  };
+}
+
+export function attentionOf(
+  open: OpenFeedback,
+  cohortId: string,
+): AttentionItem[] {
+  return attentionItems(open).map((item) => ({
+    id: item.id,
+    type: item.type,
+    title: item.title,
+    age: describeAge(item.createdAt, open.now),
+    href: feedbackAdministrationHref(cohortId, {
+      tab: item.type === "report" ? "reports" : "feedback",
+      itemId: item.id,
+    }),
+  }));
 }

@@ -476,7 +476,7 @@ const MUTATIONS: readonly Mutation[] = [
     },
     explanations: {
       400: "campus-api refused one of these values. Check them and try again.",
-      403: "Only administrators can change spaces.",
+      403: "You no longer have permission to change spaces.",
       404: "This space no longer exists. Refresh the page.",
       409: "The campus already has one of this kind. Only one town hall and one notice board may exist.",
       500: UNAVAILABLE_SPACE_UPDATE,
@@ -506,7 +506,7 @@ const MUTATIONS: readonly Mutation[] = [
     },
     explanations: {
       400: "campus-api refused the request. Refresh the page and try again.",
-      403: "Only administrators can publish maps.",
+      403: "You no longer have permission to publish maps.",
       404: "campus-api has no such map. Sync first, then publish.",
       409: "This map can't be published: only the map people enter on can be served, and it can't be retired. Sync, then try again.",
       500: UNAVAILABLE_MAP_PUBLISH,
