@@ -1,31 +1,7 @@
-export interface TiledTileLayer {
-  data: number[];
-  height: number;
-  name?: string;
-  offsetx?: number;
-  offsety?: number;
-  opacity?: number;
-  type: "tilelayer";
-  visible?: boolean;
-  width: number;
-  x?: number;
-  y?: number;
-}
-
-interface TiledGroupLayer {
-  layers: TiledLayer[];
-  name?: string;
-  type: "group";
-  visible?: boolean;
-}
-
-interface TiledOtherLayer {
-  name?: string;
-  type?: string;
-  visible?: boolean;
-}
-
-export type TiledLayer = TiledGroupLayer | TiledOtherLayer | TiledTileLayer;
+import type {
+  TiledLayer,
+  TiledTileLayer,
+} from "../../schemas/campus-map.schema";
 
 export interface LayerBands {
   above: TiledTileLayer[];

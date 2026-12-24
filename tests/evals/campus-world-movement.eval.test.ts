@@ -38,6 +38,7 @@ import {
   movementLayout,
   walksOneTileAtATime,
 } from "@/features/campus-world/testing/movement";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 // Sessions written from world's movement rules (apps/world/src/movement) on
 // the 5 × 4 test layout, wall at (2, 1). Frames are kept as world sends them
@@ -209,8 +210,7 @@ function playRemoteGap({ drawnAt, moved, path }: RemoteGap) {
     displayName: "Ada",
     spriteKey: null,
   };
-  const snapshot = {
-    type: "snapshot" as const,
+  const snapshot = snapshotFrame({
     map: { id: "campus", version: "v1", width: 5, height: 4 },
     players: [
       {
@@ -235,8 +235,7 @@ function playRemoteGap({ drawnAt, moved, path }: RemoteGap) {
         spaceKey: "_default",
       },
     ],
-    spaces: [],
-  };
+  });
   presence.getState().apply(welcome);
   presence.getState().apply(snapshot);
   movement.apply(welcome);
@@ -289,8 +288,7 @@ function startPacedOwnAvatar(start: Omit<Player, "userId">) {
     displayName: "Ada",
     spriteKey: null,
   };
-  const snapshot = {
-    type: "snapshot" as const,
+  const snapshot = snapshotFrame({
     map: { id: "campus", version: "v1", width: 5, height: 4 },
     players: [
       {
@@ -303,8 +301,7 @@ function startPacedOwnAvatar(start: Omit<Player, "userId">) {
         spaceKey: "_default",
       },
     ],
-    spaces: [],
-  };
+  });
   movement.bind((message) => {
     if (message.type !== "move") return false;
     const { direction, seq } = message;
@@ -434,9 +431,7 @@ function startCameraWorld(refuses: (seq: number, target: Tile) => boolean) {
     displayName: "Ada",
     spriteKey: null,
   };
-  const snapshot = {
-    type: "snapshot" as const,
-    map: { id: "campus", version: "v1", width: 60, height: 40 },
+  const snapshot = snapshotFrame({
     players: [
       {
         userId: ADA,
@@ -449,8 +444,7 @@ function startCameraWorld(refuses: (seq: number, target: Tile) => boolean) {
         spaceKey: "_default",
       },
     ],
-    spaces: [],
-  };
+  });
   presence.getState().apply(welcome);
   presence.getState().apply(snapshot);
   movement.apply(welcome);

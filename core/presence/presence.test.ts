@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Avatar, ServerMessage } from "@/core/realtime";
 import { callFrame, MEDIA_TOKEN } from "@/tests/fixtures/nearby-presence";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 import {
   applyServerMessage,
@@ -40,12 +41,10 @@ const GRACE: Avatar = {
 const MAP = { id: "campus", version: "v1", width: 60, height: 40 };
 
 function snapshotOf(...players: Avatar[]) {
-  return applyServerMessage(EMPTY_PRESENCE, {
-    type: "snapshot",
-    map: MAP,
-    players,
-    spaces: [],
-  });
+  return applyServerMessage(
+    EMPTY_PRESENCE,
+    snapshotFrame({ map: MAP, players }),
+  );
 }
 
 function afterNearby(presence: Presence, ...userIds: string[]) {
@@ -56,12 +55,12 @@ describe("applyServerMessage", () => {
   it("rebuilds who is here and where from a snapshot, dropping anyone it omits", () => {
     const before = snapshotOf(ADA, GRACE);
 
-    const presence = applyServerMessage(before, {
-      type: "snapshot",
-      map: { id: "campus", version: "v1", width: 60, height: 40 },
-      players: [{ ...ADA, x: 9 }],
-      spaces: [],
-    });
+    const presence = applyServerMessage(
+      before,
+      snapshotFrame({
+        players: [{ ...ADA, x: 9 }],
+      }),
+    );
 
     expect([...presence.participants]).toEqual([
       [
@@ -88,12 +87,13 @@ describe("applyServerMessage", () => {
   });
 
   it("clamps every authoritative position to the snapshot map", () => {
-    const presence = applyServerMessage(EMPTY_PRESENCE, {
-      type: "snapshot",
-      map: { id: "campus", version: "v1", width: 3, height: 2 },
-      players: [{ ...ADA, x: 99, y: 99 }],
-      spaces: [],
-    });
+    const presence = applyServerMessage(
+      EMPTY_PRESENCE,
+      snapshotFrame({
+        map: { id: "campus", version: "v1", width: 3, height: 2 },
+        players: [{ ...ADA, x: 99, y: 99 }],
+      }),
+    );
 
     expect(presence.positions.get("ada")).toEqual({
       x: 2,
@@ -469,12 +469,10 @@ describe("nearby", () => {
       "grace",
     );
 
-    const reconnected = applyServerMessage(near, {
-      type: "snapshot",
-      map: MAP,
-      players: [ADA, GRACE],
-      spaces: [],
-    });
+    const reconnected = applyServerMessage(
+      near,
+      snapshotFrame({ map: MAP, players: [ADA, GRACE] }),
+    );
     const closed = withoutRemoteParticipants(near);
 
     expect([reconnected.nearby, reconnected.encounter]).toEqual([[], 1]);
@@ -486,12 +484,14 @@ describe("nearby", () => {
   });
 
   it("is synced from a snapshot until the socket closes, and keeps the map and space names meanwhile", () => {
-    const joined = applyServerMessage(EMPTY_PRESENCE, {
-      type: "snapshot",
-      map: MAP,
-      players: [ADA, GRACE],
-      spaces: [{ spaceKey: "library", name: "Library" }],
-    });
+    const joined = applyServerMessage(
+      EMPTY_PRESENCE,
+      snapshotFrame({
+        map: MAP,
+        players: [ADA, GRACE],
+        spaces: [{ spaceKey: "library", name: "Library" }],
+      }),
+    );
     const closed = withoutRemoteParticipants(joined);
 
     expect(EMPTY_PRESENCE.synced).toBe(false);
@@ -500,12 +500,8 @@ describe("nearby", () => {
     expect(closed.map).toEqual(MAP);
     expect(spaceNameOf(closed, "library")).toBe("Library");
     expect(
-      applyServerMessage(closed, {
-        type: "snapshot",
-        map: MAP,
-        players: [ADA],
-        spaces: [],
-      }).synced,
+      applyServerMessage(closed, snapshotFrame({ map: MAP, players: [ADA] }))
+        .synced,
     ).toBe(true);
   });
 });
@@ -534,12 +530,7 @@ describe("meeting roster", () => {
         displayName: "Ada",
         spriteKey: null,
       } satisfies ServerMessage,
-      {
-        type: "snapshot",
-        map: MAP,
-        players,
-        spaces: [],
-      } satisfies ServerMessage,
+      snapshotFrame({ map: MAP, players }),
       ...messages,
     ].reduce(applyServerMessage, EMPTY_PRESENCE);
   }
@@ -592,12 +583,7 @@ describe("meeting roster", () => {
     ["your own step into another space", stepInto("ada", "_default")],
     [
       "a reconnect snapshot",
-      {
-        type: "snapshot",
-        map: MAP,
-        players: [ADA, inLibrary(GRACE), LIN],
-        spaces: [],
-      } satisfies ServerMessage,
+      snapshotFrame({ map: MAP, players: [ADA, inLibrary(GRACE), LIN] }),
     ],
   ])(
     "meets nobody after %s until World sends that space's call",
@@ -740,12 +726,10 @@ describe("the space whose call you are in", () => {
         displayName: "Ada",
         spriteKey: null,
       } satisfies ServerMessage,
-      {
-        type: "snapshot",
+      snapshotFrame({
         map: { id: "campus", version: "v1", width: 5, height: 4 },
         players: [ADA],
-        spaces: [],
-      } satisfies ServerMessage,
+      }),
       ...messages,
     ].reduce(applyServerMessage, EMPTY_PRESENCE);
   }
@@ -788,12 +772,13 @@ describe("the space whose call you are in", () => {
   it("is none after a snapshot, until the call comes again", () => {
     const inLibrary = placed(callIn(`space:${COHORT}:${LIBRARY}`));
 
-    const reconnected = applyServerMessage(inLibrary, {
-      type: "snapshot",
-      map: { id: "campus", version: "v1", width: 5, height: 4 },
-      players: [ADA],
-      spaces: [],
-    });
+    const reconnected = applyServerMessage(
+      inLibrary,
+      snapshotFrame({
+        map: { id: "campus", version: "v1", width: 5, height: 4 },
+        players: [ADA],
+      }),
+    );
 
     expect(reconnected.spaceId).toBeNull();
   });
@@ -809,12 +794,10 @@ describe("the space whose call you are in", () => {
 
 describe("space names", () => {
   function namedSnapshot(...spaces: { spaceKey: string; name: string }[]) {
-    return applyServerMessage(EMPTY_PRESENCE, {
-      type: "snapshot",
-      map: MAP,
-      players: [ADA],
-      spaces,
-    });
+    return applyServerMessage(
+      EMPTY_PRESENCE,
+      snapshotFrame({ map: MAP, players: [ADA], spaces }),
+    );
   }
 
   it("names each space from the snapshot", () => {
@@ -895,13 +878,7 @@ describe("own walk", () => {
     ["walkEnded arrived", (p) => applyServerMessage(p, walkEnded("arrived"))],
     [
       "a snapshot",
-      (p) =>
-        applyServerMessage(p, {
-          type: "snapshot",
-          map: MAP,
-          players: [ADA],
-          spaces: [],
-        }),
+      (p) => applyServerMessage(p, snapshotFrame({ map: MAP, players: [ADA] })),
     ],
     ["the socket closing", withoutRemoteParticipants],
     // Another tab took over: World says to stop drawing yourself walking.

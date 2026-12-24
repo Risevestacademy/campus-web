@@ -11,18 +11,13 @@ import {
 
 import type { WorldMap } from "@/core/presence";
 
-import { parseCampusTiledMap } from "../../schemas/campus-map.schema";
+import {
+  type CampusTiledMap,
+  parseCampusTiledMap,
+} from "../../schemas/campus-map.schema";
 import { CampusMapError } from "./campus-map-error";
-import {
-  type LayerBands,
-  splitLayerBands,
-  type TiledLayer,
-} from "./layer-bands";
-import {
-  buildTilesetFrameTables,
-  type TiledTileset,
-  type TilesetFrameTable,
-} from "./tile-frames";
+import { type LayerBands, splitLayerBands } from "./layer-bands";
+import { buildTilesetFrameTables, type TilesetFrameTable } from "./tile-frames";
 
 export type MapSource =
   | { kind: "entry" }
@@ -48,15 +43,6 @@ export function mapSourceFromSnapshot(map: WorldMap): MapSource {
         width: map.width,
         height: map.height,
       };
-}
-
-export interface CampusTiledMap {
-  height: number;
-  layers: TiledLayer[];
-  tileheight: number;
-  tilesets: TiledTileset[];
-  tilewidth: number;
-  width: number;
 }
 
 export interface LoadedCampusMap {

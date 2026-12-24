@@ -21,6 +21,7 @@ import {
   createTestMediaTrack,
 } from "@/features/campus/testing/media-session-test-utils";
 import { ADA, GRACE, LIN, MAYA } from "@/tests/fixtures/nearby-presence";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 import { serverFrames } from "@/tests/fixtures/world-frames";
 
 export function proximityCall() {
@@ -214,12 +215,12 @@ export function joinedMember() {
   }
 
   receive(serverFrames.welcome);
-  receive({
-    type: "snapshot",
-    map: serverFrames.snapshot.map,
-    players: [ADA, GRACE, LIN, MAYA],
-    spaces: [],
-  });
+  receive(
+    snapshotFrame({
+      map: serverFrames.snapshot.map,
+      players: [ADA, GRACE, LIN, MAYA],
+    }),
+  );
 
   return {
     captureRunning: () => screenTrack.stop.mock.calls.length === 0,

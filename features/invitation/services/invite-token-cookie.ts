@@ -1,4 +1,5 @@
-export const INVITATION_PATH = "/invitation";
+import { INVITATION_PATH } from "@/core/navigation";
+
 export const INVITE_TOKEN_COOKIE = "campus_invite_token";
 
 // Set, deleted, and expired with exactly this pair: a cookie cleared on any

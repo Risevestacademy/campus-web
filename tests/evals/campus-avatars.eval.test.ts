@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { applyServerMessage, EMPTY_PRESENCE } from "@/core/presence";
 import type { Avatar } from "@/core/realtime";
 import { buildAvatarDrawList } from "@/features/campus-world/services/avatars/avatar-draw-list";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 const TILE = { tileheight: 16, tilewidth: 16 };
 const HOSTILE_DISPLAY_NAMES = [
@@ -44,12 +45,12 @@ function readAsKaplayDoes(label: string): string | undefined {
 
 function drawListFor(...players: Avatar[]) {
   return buildAvatarDrawList(
-    applyServerMessage(EMPTY_PRESENCE, {
-      type: "snapshot",
-      map: { id: "campus", version: "v1", width: 60, height: 40 },
-      players,
-      spaces: [],
-    }),
+    applyServerMessage(
+      EMPTY_PRESENCE,
+      snapshotFrame({
+        players,
+      }),
+    ),
     TILE,
   );
 }

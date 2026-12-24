@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import campusMark from "@/assets/icon-lemon.svg";
+import { INVITATION_PATH } from "@/core/navigation";
 
 import { DARK_BRAND_GRADIENT } from "../brand-gradient";
 
@@ -42,7 +43,7 @@ export function CTASection() {
             </Link>
 
             <Link
-              href="/invitation"
+              href={INVITATION_PATH}
               className="outline-primary-foreground inline-flex items-center gap-2 rounded-sm text-base leading-6 font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
             >
               Have an invitation?
