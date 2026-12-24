@@ -221,6 +221,35 @@ async function settledRect(element: Element): Promise<DOMRect> {
   return previous;
 }
 
+// The exit fade runs on the browser's clock and unmounts the view when it
+// ends, 150 ms later, whatever `durationMs` says. A slow frame used to find
+// the tiles already gone, so every animation the canvas starts is held at
+// its first frame until the collapse has been measured. The hold is a zero
+// playback rate: Motion sets a start time next, which resumes a paused one.
+function holdAnimations(canvasElement: HTMLElement) {
+  const held: Animation[] = [];
+  const animate = Element.prototype.animate;
+  Element.prototype.animate = function (
+    this: Element,
+    ...options: Parameters<Element["animate"]>
+  ) {
+    const animation = animate.apply(this, options);
+    if (canvasElement.contains(this)) {
+      animation.playbackRate = 0;
+      held.push(animation);
+    }
+    return animation;
+  };
+
+  return {
+    held,
+    release() {
+      Element.prototype.animate = animate;
+      for (const animation of held) animation.playbackRate = 1;
+    },
+  };
+}
+
 async function verifyTileExpansion(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
   const participantTile = canvas.getByRole("button", {
@@ -289,13 +318,20 @@ export const LeavesWhileExpanded: Story = {
     await verifyTileExpansion(canvasElement);
     await settledRect(tiles);
 
-    await userEvent.click(canvas.getByRole("button", { name: "Walk away" }));
-    await nextFrame();
-    await nextFrame();
-    const leaving = tiles.getBoundingClientRect();
-
-    // A snap lands on the compact rect at once; a collapse is still wider.
-    await expect(leaving.width).toBeGreaterThan(compact.width + 1);
+    const exit = holdAnimations(canvasElement);
+    try {
+      await userEvent.click(canvas.getByRole("button", { name: "Walk away" }));
+      // The fade has begun, so the view has been told to collapse.
+      await waitFor(() => expect(exit.held.length).toBeGreaterThan(0));
+      // A snap sits on the compact rect from here on; a collapse is wider.
+      await waitFor(() =>
+        expect(tiles.getBoundingClientRect().width).toBeGreaterThan(
+          compact.width + 1,
+        ),
+      );
+    } finally {
+      exit.release();
+    }
 
     await settleMotion(canvasElement);
 
