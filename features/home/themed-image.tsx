@@ -24,7 +24,7 @@ export function ThemedImage({
       <Image
         src={dark}
         alt={alt}
-        className={cn(className, "hidden dark:inline")}
+        className={cn(className, "hidden dark:block")}
         {...props}
       />
     </>

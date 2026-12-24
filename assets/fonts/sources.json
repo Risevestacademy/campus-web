@@ -1,0 +1,62 @@
+{
+  "retrieved": "2026-12-24",
+  "families": [
+    {
+      "family": "Bricolage Grotesque",
+      "license": "bricolage-grotesque/OFL.txt",
+      "upstream": "https://github.com/googlefonts/bricolage",
+      "upstreamCommit": "84745e5b96261ae5f8c6c856e262fe78d1d6efdd",
+      "stylesheet": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@200..800&display=swap",
+      "axes": ["wght"],
+      "weight": "200 800",
+      "files": [
+        {
+          "path": "bricolage-grotesque/latin.woff2",
+          "subset": "latin",
+          "source": "https://fonts.gstatic.com/s/bricolagegrotesque/v10/3y9H6as8bTXq_nANBjzKo3IeZx8z6up5BeSl5jBNz_19PpbpMXuECpwUxJBOm_OJWiawA1XphjhQYg.woff2",
+          "bytes": 40908,
+          "sha256": "9e9260d98367c5e3c371ada6b27740f6e34508431b749c9a1ea60ecd949fae50"
+        },
+        {
+          "path": "bricolage-grotesque/latin-ext.woff2",
+          "subset": "latin-ext",
+          "source": "https://fonts.gstatic.com/s/bricolagegrotesque/v10/3y9H6as8bTXq_nANBjzKo3IeZx8z6up5BeSl5jBNz_19PpbpMXuECpwUxJBOm_OJWiawDVXphjhQYrcK.woff2",
+          "bytes": 18568,
+          "sha256": "27bc082766aee0254a54d9eb03c5b7c64ad81d55f660156c32cc8f98f0f8af96"
+        },
+        {
+          "path": "bricolage-grotesque/vietnamese.woff2",
+          "subset": "vietnamese",
+          "source": "https://fonts.gstatic.com/s/bricolagegrotesque/v10/3y9H6as8bTXq_nANBjzKo3IeZx8z6up5BeSl5jBNz_19PpbpMXuECpwUxJBOm_OJWiawDFXphjhQYrcK.woff2",
+          "bytes": 8552,
+          "sha256": "c4357bfb1ebd457de0db7addd199b16dfda7801518218c6e6d9c13df7d2cfbe3"
+        }
+      ]
+    },
+    {
+      "family": "Instrument Sans",
+      "license": "instrument-sans/OFL.txt",
+      "upstream": "https://github.com/googlefonts/instrument-sans",
+      "upstreamCommit": "7fa22308a3d0c94ee2b3cd537a1196b65db34a3e",
+      "stylesheet": "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap",
+      "axes": ["wght"],
+      "weight": "400 700",
+      "files": [
+        {
+          "path": "instrument-sans/latin.woff2",
+          "subset": "latin",
+          "source": "https://fonts.gstatic.com/s/instrumentsans/v4/pxiTypc9vsFDm051Uf6KVwgkfoSxQ0GsQv8ToedPibnr0SZe1ZuWi3g.woff2",
+          "bytes": 29904,
+          "sha256": "6219bc4bfdfc5d9b2201dcdf046218b122a758f932e25ed5f168f929b7ca2311"
+        },
+        {
+          "path": "instrument-sans/latin-ext.woff2",
+          "subset": "latin-ext",
+          "source": "https://fonts.gstatic.com/s/instrumentsans/v4/pxiTypc9vsFDm051Uf6KVwgkfoSxQ0GsQv8ToedPibnr0She1ZuWi3hKpA.woff2",
+          "bytes": 11092,
+          "sha256": "21fac8da552a915e7a9fb84c5afaeb85d35507b2616346d592e78128c1cfe3e0"
+        }
+      ]
+    }
+  ]
+}

@@ -13,7 +13,6 @@ import {
   feedbackPanelStore,
 } from "../../store/feedback-panel-store";
 
-// Who is signed in, as far as the popup needs: their id and the name to greet.
 export interface CampusViewer {
   id: string;
   displayName?: string | null;
