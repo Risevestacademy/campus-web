@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { presenceFor } from "@/core/presence";
 import { socialFor } from "@/core/realtime";
 import { uploadMedia, type UploadProblem } from "@/core/uploads";
+import { freezeDate } from "@/tests/fixtures/frozen-date";
 import {
   applyFrame,
   clearPresence,
@@ -267,6 +268,7 @@ describe("useSendChatFile", () => {
   });
 
   it("does no work when the next line could not go out", async () => {
+    freezeDate();
     connect();
     enterSpace();
     const { result } = renderHook(() => useSendChatFile(COHORT));
