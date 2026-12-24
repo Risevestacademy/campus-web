@@ -8,7 +8,7 @@ const STATUS_DETAILS: Readonly<
   open: {
     label: "Open",
     className:
-      "bg-cobalt-100 text-cobalt-700 dark:bg-[#2B3B5F] dark:text-cobalt-200",
+      "bg-cobalt-100 text-cobalt-700 dark:bg-shell-hover dark:text-cobalt-200",
   },
   resolved: {
     label: "Resolved",

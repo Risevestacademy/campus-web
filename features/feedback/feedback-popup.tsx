@@ -87,8 +87,8 @@ export function FeedbackPopup({
           onClick={onClose}
           className="absolute inset-0 z-40 rounded-xl bg-neutral-950/40 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0"
         />
-        <Dialog.Popup className="bg-background text-foreground absolute inset-2 z-50 flex flex-col overflow-hidden rounded-3xl border border-[#D6E3EC] shadow-2xl transition-[opacity,scale] duration-200 outline-none data-ending-style:scale-98 data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0 motion-reduce:transition-opacity md:inset-x-6 md:top-6 md:bottom-20 md:mx-auto md:max-w-3xl dark:border-[#2B3B5F] dark:bg-[#1F2940]">
-          <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#D6E3EC] px-6 py-5 dark:border-[#2B3B5F]">
+        <Dialog.Popup className="bg-background text-foreground dark:border-shell-line dark:bg-shell-panel absolute inset-2 z-50 flex flex-col overflow-hidden rounded-3xl border border-[#D6E3EC] shadow-2xl transition-[opacity,scale] duration-200 outline-none data-ending-style:scale-98 data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0 motion-reduce:transition-opacity md:inset-x-6 md:top-6 md:bottom-20 md:mx-auto md:max-w-3xl">
+          <header className="dark:border-shell-line flex shrink-0 items-start justify-between gap-4 border-b border-[#D6E3EC] px-6 py-5">
             <div className="grid gap-1">
               <Dialog.Title className="font-display text-3xl font-semibold">
                 Feedback
@@ -102,7 +102,7 @@ export function FeedbackPopup({
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  className="hover:bg-error-500 hover:text-error-50 dark:hover:bg-error-500 dark:hover:text-error-50 size-9 rounded-full bg-[#E6F2F7] dark:bg-[#2B3B5F]"
+                  className="hover:bg-error-500 hover:text-error-50 dark:hover:bg-error-500 dark:hover:text-error-50 dark:bg-shell-hover size-9 rounded-full bg-[#E6F2F7]"
                 />
               }
             >

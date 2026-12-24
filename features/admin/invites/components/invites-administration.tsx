@@ -52,7 +52,7 @@ function Tabs({
               <Link
                 href={invitesHref(cohortId, { tab })}
                 aria-current={tab === query.tab ? "true" : undefined}
-                className="border-border dark:aria-[current=true]:bg-primary inline-flex items-center rounded-full border px-4 py-2 text-sm hover:bg-[#E9ECF6] aria-[current=true]:border-transparent aria-[current=true]:bg-[#152228] aria-[current=true]:text-[#F7F7F7] dark:border-[#2B3B5F] dark:hover:bg-[#2B3B5F]"
+                className="border-border dark:aria-[current=true]:bg-primary hover:bg-shell-hover dark:border-shell-line inline-flex items-center rounded-full border px-4 py-2 text-sm aria-[current=true]:border-transparent aria-[current=true]:bg-[#152228] aria-[current=true]:text-neutral-50"
               >
                 {TAB_LABELS[tab]}
                 {count === undefined ? null : ` ${count}`}

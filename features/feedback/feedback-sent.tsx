@@ -58,7 +58,7 @@ export function FeedbackSent({
 
       <section
         aria-labelledby="what-happens-next-heading"
-        className="grid w-full gap-3 rounded-2xl bg-[#EFFAFF] p-5 text-left dark:bg-[#2B3B5F]"
+        className="dark:bg-shell-hover grid w-full gap-3 rounded-2xl bg-[#EFFAFF] p-5 text-left"
       >
         <h3
           id="what-happens-next-heading"
@@ -81,7 +81,7 @@ export function FeedbackSent({
           type="button"
           variant="outline"
           size="sm"
-          className="h-11 px-6 text-base dark:border-[#2B3B5F]"
+          className="dark:border-shell-line h-11 px-6 text-base"
           onClick={onSendAnother}
         >
           <PlusIcon aria-hidden />
