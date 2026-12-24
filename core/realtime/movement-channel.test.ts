@@ -96,6 +96,16 @@ describe("createWorldMovementChannel", () => {
     );
   });
 
+  it("publishes a staff action, which can move you out of a space", () => {
+    const channel = createWorldMovementChannel();
+    const received = vi.fn();
+    channel.subscribe(received);
+
+    channel.apply(serverFrames.staffAction);
+
+    expect(received).toHaveBeenCalledExactlyOnceWith(serverFrames.staffAction);
+  });
+
   it("sends stopWalking once the channel is ready", () => {
     const channel = createWorldMovementChannel();
     const send = vi.fn(() => true);
