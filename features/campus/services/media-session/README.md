@@ -59,17 +59,19 @@ Tests inject a store through `MediaSessionProvider`.
 
 ## Modules
 
-| Module                                                         | Owns                                                      | Seam                     |
-| -------------------------------------------------------------- | --------------------------------------------------------- | ------------------------ |
-| `contracts.ts`                                                 | the shared types every other module depends on            | none                     |
-| `media-session-store.ts`                                       | sources, commands, failures; `createMediaSessionStore`    | browser media, transport |
-| `media-session-provider.tsx`, `use-media-session-lifecycle.ts` | session-scoped store, start and stop                      | React context            |
-| `device-discovery.ts`                                          | `createDeviceCatalog`: serialized, stale-safe enumeration | `enumerateDevices`       |
-| `media-device-preferences.ts`                                  | remembered device IDs                                     | `localStorage`           |
-| `publication-registry.ts`                                      | publications indexed by participant and source            | none                     |
-| `video-demand.ts`                                              | the remote videos on screen, settled into one demand      | `setVideoDemand`         |
-| `screen-share.ts`                                              | screen capture: picker, its failures, the track's end     | `getDisplayMedia`        |
-| `meeting-media-transport.ts`                                   | the transport seam and its no-op adapter                  | `MeetingMediaTransport`  |
+| Module                                                         | Owns                                                                              | Seam                     |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------ |
+| `contracts.ts`                                                 | the shared types every other module depends on                                    | none                     |
+| `media-session-store.ts`                                       | commands, capture and its lifecycle; `createMediaSessionStore`                    | browser media, transport |
+| `capture-policy.ts`                                            | what a source starts as and asks the browser for: constraints, the track it needs | none                     |
+| `device-policy.ts`                                             | what a failure or a new device list does to a source or the speaker               | none                     |
+| `media-session-provider.tsx`, `use-media-session-lifecycle.ts` | session-scoped store, start and stop                                              | React context            |
+| `device-discovery.ts`                                          | `createDeviceCatalog`: serialized, stale-safe enumeration                         | `enumerateDevices`       |
+| `media-device-preferences.ts`                                  | remembered device IDs                                                             | `localStorage`           |
+| `publication-registry.ts`                                      | publications indexed by participant and source                                    | none                     |
+| `video-demand.ts`                                              | the remote videos on screen, settled into one demand                              | `setVideoDemand`         |
+| `screen-share.ts`                                              | screen capture: picker, its failures, the track's end                             | `getDisplayMedia`        |
+| `meeting-media-transport.ts`                                   | the transport seam and its no-op adapter                                          | `MeetingMediaTransport`  |
 
 ## Contributing
 
@@ -124,6 +126,8 @@ through the transport. It coexists with `camera`; it does not replace it.
 - Device discovery runs one enumeration at a time and the newest list wins.
 - `media-session-store.ts` is the integration hotspot and `contracts.ts` the
   shared interface: coordinate before changing either.
+- The two policy files hold pure functions only: no store, no browser call.
+  A rule that needs neither goes there; anything that awaits stays in the store.
 - Comment only a non-obvious why.
 
 ## Tests
