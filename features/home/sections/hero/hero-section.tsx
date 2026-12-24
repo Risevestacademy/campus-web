@@ -74,7 +74,7 @@ export function HeroSection() {
           title="Your cohort"
           image={yourCohort}
           darkImage={yourCohortDark}
-          className="bg-neutral-50 md:absolute md:bottom-5 md:left-6 md:-rotate-18 lg:bottom-42 lg:left-0 lg:-rotate-7 dark:bg-[#2b3b5f]"
+          className="dark:bg-shell-hover bg-neutral-50 md:absolute md:bottom-5 md:left-6 md:-rotate-18 lg:bottom-42 lg:left-0 lg:-rotate-7"
         >
           <p className="text-success-foreground mt-2 flex items-center gap-2 text-sm dark:text-[#71cb94]">
             <span
@@ -89,7 +89,7 @@ export function HeroSection() {
           title="Mentorship"
           image={mentorship}
           darkImage={mentorshipDark}
-          className="bg-lemon-100 md:absolute md:right-6 md:bottom-5 md:rotate-18 lg:right-0 lg:bottom-48 lg:rotate-7 dark:bg-[#2b3b5f]"
+          className="bg-lemon-100 dark:bg-shell-hover md:absolute md:right-6 md:bottom-5 md:rotate-18 lg:right-0 lg:bottom-48 lg:rotate-7"
         >
           <p className="mt-2 text-sm text-neutral-700 dark:text-neutral-50">
             Meet in a private room

@@ -43,7 +43,8 @@ root/
 ├── shared/  
 └── assets/
 
-Each folder has a README with its placement and dependency rules.
+Each folder except `app/` has a README with its placement and dependency
+rules; `app/`'s role is the next section.
 
 ## app/
 

@@ -26,7 +26,7 @@ export function OverviewStatCards({
         return (
           <li
             key={stat.id}
-            className="border-border grid content-start gap-3 rounded-2xl border p-5 dark:border-[#2B3B5F] dark:bg-[#2B3B5F]"
+            className="border-border dark:border-shell-line dark:bg-shell-hover grid content-start gap-3 rounded-2xl border p-5"
           >
             <p className="text-foreground-secondary flex items-center gap-2 text-sm">
               <StatIcon

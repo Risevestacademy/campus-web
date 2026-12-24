@@ -93,8 +93,10 @@ indiscriminately.
 | `pnpm api:types`              | Regenerate the Campus API client types from OpenAPI                                                |
 | `pnpm world:types`            | Regenerate the world socket types from its JSON schema                                             |
 
-Each `eval:*` script runs one eval suite on its own; `pnpm test` runs all of them,
-since they live in the unit project. The full list is in `package.json`.
+Most `eval:*` scripts run one suite from the unit project on its own, so
+`pnpm test` already includes them. Two do more: `eval:storybook` runs the
+Storybook project and builds Storybook, and `eval:architecture` also runs ESLint
+with zero warnings allowed. The full list is in `package.json`.
 
 ## Storybook
 

@@ -7,6 +7,7 @@ import {
   type Direction,
   type MoveResultMessage,
   type PositionCorrectedMessage,
+  type StaffActionMessage,
   type WalkEndedMessage,
   type WalkingMessage,
 } from "@/core/realtime";
@@ -100,7 +101,8 @@ function startMovement(
       | MoveResultMessage
       | WalkingMessage
       | WalkEndedMessage
-      | PositionCorrectedMessage,
+      | PositionCorrectedMessage
+      | StaffActionMessage,
   ) {
     presence.getState().apply(result);
     movement.apply(result);
@@ -805,6 +807,68 @@ describe("createOwnAvatarMovement", () => {
       expect(presence.getState().positions.get("ada")).toEqual({
         x: 3,
         y: 2,
+        facing: "down",
+      });
+    });
+  });
+
+  describe("staff moving you out of a space", () => {
+    const staffAction = (
+      action: StaffActionMessage["action"],
+      userId: string,
+    ): StaffActionMessage => ({
+      type: "staffAction",
+      action,
+      userId,
+      by: "grace",
+      spaceKey: "library",
+      until: "2026-12-20T09:01:30.000Z",
+      player: { userId, x: 3, y: 2, facing: "down" },
+    });
+
+    it("snaps you to the tile outside, as world sends you no move answer", () => {
+      const { controller, receive } = startMovement();
+
+      receive(staffAction("removed", "ada"));
+
+      expect(controller.readPlayer()).toEqual({
+        userId: "ada",
+        x: 3,
+        y: 2,
+        facing: "down",
+      });
+    });
+
+    it("ends your walk, so the next walking frame starts a new one", () => {
+      const { controller, receive } = startMovement();
+      receive({
+        type: "walking",
+        player: { userId: "ada", x: 1, y: 0, facing: "right" },
+      });
+      controller.takeWalkStarted();
+
+      receive(staffAction("removed", "ada"));
+      controller.takeWalkStarted();
+      receive({
+        type: "walking",
+        player: { userId: "ada", x: 4, y: 2, facing: "right" },
+      });
+
+      expect(controller.takeWalkStarted()).toBe(true);
+    });
+
+    it.each([
+      ["somebody else's removal", staffAction("removed", "grace")],
+      ["your own mute", staffAction("muted", "ada")],
+    ])("leaves you where you are on %s", (_, message) => {
+      const { controller, receive } = startMovement();
+
+      receive(message);
+
+      expect(controller.readPlayer()).toEqual({
+        userId: "ada",
+        x: 0,
+        y: 0,
         facing: "down",
       });
     });

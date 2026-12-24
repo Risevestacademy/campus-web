@@ -22,9 +22,9 @@ const themeChoices: readonly {
     value: "light",
     label: "Light",
     preview: (
-      <div className="flex h-full gap-1.5 bg-[#F7F7F7] p-1.5">
-        <div className="w-3 rounded-sm bg-[#3155D6]" />
-        <div className="flex-1 rounded-sm border border-[#DEDEDE] bg-white" />
+      <div className="flex h-full gap-1.5 bg-neutral-50 p-1.5">
+        <div className="bg-cobalt-500 w-3 rounded-sm" />
+        <div className="flex-1 rounded-sm border border-neutral-200 bg-white" />
       </div>
     ),
   },
@@ -33,7 +33,7 @@ const themeChoices: readonly {
     label: "Dark",
     preview: (
       <div className="flex h-full gap-1.5 bg-[#141B2D] p-1.5">
-        <div className="w-3 rounded-sm border border-[#2B3B5F] bg-[#162350]" />
+        <div className="bg-cobalt-900 w-3 rounded-sm border border-[#2B3B5F]" />
         <div className="flex-1 rounded-sm border border-[#2B3B5F] bg-[#1F2940]" />
       </div>
     ),
@@ -43,7 +43,7 @@ const themeChoices: readonly {
     label: "Match device",
     preview: (
       <div className="flex h-full">
-        <div className="flex-1 bg-[#F7F7F7]" />
+        <div className="flex-1 bg-neutral-50" />
         <div className="flex-1 bg-[#141B2D]" />
       </div>
     ),
