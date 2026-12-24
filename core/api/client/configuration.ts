@@ -2,38 +2,26 @@
 import {
   isLoopbackHttp,
   isRailwayPrivate,
-  parseBareOrigin,
+  type OriginRule,
+  readRequiredOrigin,
 } from "../../../shared/lib/parse-origin.ts";
 
 type ApiEnvironment = Readonly<Record<string, string | undefined>>;
 
-const INVALID_ORIGIN_MESSAGE =
-  "API_BASE_URL must be an HTTPS, loopback HTTP, or Railway private HTTP origin.";
-
-function isAllowedApiOrigin(url: URL): boolean {
-  return (
+const API_ORIGIN: OriginRule = {
+  name: "API_BASE_URL",
+  invalid:
+    "API_BASE_URL must be an HTTPS, loopback HTTP, or Railway private HTTP origin.",
+  isAllowed: (url) =>
     url.protocol === "https:" ||
     isLoopbackHttp(url) ||
-    (url.protocol === "http:" && isRailwayPrivate(url))
-  );
-}
+    (url.protocol === "http:" && isRailwayPrivate(url)),
+};
 
 export function readApiBaseUrl(
   environment: ApiEnvironment = process.env,
 ): string {
-  const configuredBaseUrl = environment.API_BASE_URL?.trim();
-
-  if (!configuredBaseUrl) {
-    throw new Error("API_BASE_URL is required.");
-  }
-
-  const url = parseBareOrigin(configuredBaseUrl);
-
-  if (!url || !isAllowedApiOrigin(url)) {
-    throw new Error(INVALID_ORIGIN_MESSAGE);
-  }
-
-  return url.origin;
+  return readRequiredOrigin(environment.API_BASE_URL, API_ORIGIN).origin;
 }
 
 export function readOpenApiUrl(

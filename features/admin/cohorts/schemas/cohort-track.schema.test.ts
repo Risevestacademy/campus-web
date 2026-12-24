@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { parseCohortTrackCollection } from "./cohort-track.schema";
+import type { TrackSummary } from "../../tracks/types/track.types";
+import {
+  parseCohortTrackCollection,
+  readTrackChoice,
+} from "./cohort-track.schema";
 
 const timestamps = {
   createdAt: "2026-01-01T00:00:00.000Z",
@@ -56,5 +60,25 @@ describe("parseCohortTrackCollection", () => {
     expect(
       parseCohortTrackCollection(cohortDetailBody({ code: undefined })),
     ).toBeUndefined();
+  });
+});
+
+describe("readTrackChoice", () => {
+  const track: TrackSummary = {
+    id: "track-1",
+    name: "Computer Science",
+    code: "CSC",
+    description: null,
+  };
+
+  it.each([
+    ["track-1", track],
+    ["track-2", undefined],
+    ["", undefined],
+  ])("reads %j as %o", (trackId, expected) => {
+    const form = new FormData();
+    form.set("trackId", trackId);
+
+    expect(readTrackChoice(form, [track])).toStrictEqual(expected);
   });
 });
