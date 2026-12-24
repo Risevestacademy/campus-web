@@ -1,3 +1,4 @@
+import type { CohortProfile } from "@/core/cohort-profiles";
 import {
   DEFAULT_SPACE_KEY,
   type Participant as PresenceParticipant,
@@ -6,7 +7,6 @@ import {
 import { avatarToneOf, initialOf } from "@/shared/lib/avatar";
 import { nameOf } from "@/shared/lib/person-name";
 
-import type { DirectoryPerson } from "./schemas/directory.schema";
 import type { Participant, ParticipantStatus } from "./types";
 
 const STATUS_DETAILS: Record<ParticipantStatus, string> = {
@@ -66,7 +66,7 @@ function rowOf(
 export function toRosterParticipants(
   participants: ReadonlyMap<string, PresenceParticipant>,
   selfId: string | null,
-  directory: readonly DirectoryPerson[] | undefined,
+  directory: readonly CohortProfile[] | undefined,
   now: number = Date.now(),
 ): { online: Participant[]; offline: Participant[] | undefined } {
   const online = [...participants.values()].map((person) => {

@@ -14,6 +14,7 @@ import {
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
+import { COHORT_PROFILES_KEY } from "@/core/cohort-profiles";
 import { presenceFor } from "@/core/presence";
 import { movementFor, type ServerMessage } from "@/core/realtime";
 import { toast } from "@/shared/ui/toast";
@@ -440,7 +441,7 @@ describe("CampusOverviewPanel", () => {
         ),
       );
       act(() => {
-        void client.invalidateQueries({ queryKey: ["roster", "directory"] });
+        void client.invalidateQueries({ queryKey: COHORT_PROFILES_KEY });
       });
 
       await waitFor(() =>
@@ -484,7 +485,7 @@ describe("CampusOverviewPanel", () => {
         { id: "ada", displayName: "Ada", spriteKey: null },
       ]);
       act(() => {
-        void client.invalidateQueries({ queryKey: ["roster", "directory"] });
+        void client.invalidateQueries({ queryKey: COHORT_PROFILES_KEY });
       });
 
       await waitFor(() =>
