@@ -1,5 +1,11 @@
 import { createStore, type StoreApi } from "zustand/vanilla";
 
+import {
+  createInitialCaptureState,
+  type DeviceRequest,
+  getConstraints,
+  getTrack,
+} from "./capture-policy";
 import type {
   AudioOutputState,
   BroadcastPublicationChange,
@@ -14,7 +20,6 @@ import type {
   LocalMediaPublication,
   LocalPublicationChange,
   MediaDeviceCatalog,
-  MediaDeviceOption,
   MediaSessionErrorCode,
   MeetingMediaTransport,
   PublicationSource,
@@ -26,6 +31,15 @@ import type {
   VideoSource,
 } from "./contracts";
 import { createDeviceCatalog, discoverMediaDevices } from "./device-discovery";
+import {
+  getErrorCode,
+  getFailureStatus,
+  hasLostSelectedDevice,
+  type SelectableAudioOutputMediaDevices,
+  supportsAudioOutputSelection,
+  withDiscoveredDevices,
+  withDiscoveredSpeakers,
+} from "./device-policy";
 import {
   DEFAULT_MEDIA_DEVICE_PREFERENCES,
   loadMediaDevicePreferences,
@@ -39,22 +53,9 @@ import {
 import { createScreenShare, IDLE_SCREEN_SHARE } from "./screen-share";
 import { createVideoDemand } from "./video-demand";
 
-type SelectableAudioOutputMediaDevices = MediaDevices &
-  Readonly<{
-    selectAudioOutput?: () => Promise<MediaDeviceInfo>;
-  }>;
-
 type MediaActionFailure = Promise<MediaSessionErrorCode | null>;
 
 const NOBODY_SHARING: ReadonlySet<string> = new Set();
-
-// A remembered selection may name a device that is gone or was never real, so
-// it is only preferred: `exact` would reject before the permission prompt.
-// `exact` is reserved for switching to a device the user picked from the list.
-type DeviceRequest = Readonly<{
-  deviceId: string;
-  match: "exact" | "ideal";
-}>;
 
 export type MediaSessionState = Readonly<{
   broadcastPublications: BroadcastPublications;
@@ -114,125 +115,6 @@ type MediaSessionStoreDependencies = Readonly<{
   mediaDevices?: MediaDevices | null;
   transport?: MeetingMediaTransport;
 }>;
-
-function createInitialCaptureState(
-  desiredEnabled: boolean,
-  selectedDeviceId = "",
-): CaptureSourceState {
-  return {
-    desiredEnabled,
-    devices: [],
-    devicesRequirePermission: false,
-    error: null,
-    selectedDeviceId,
-    status: desiredEnabled ? "idle" : "disabled",
-    track: null,
-  };
-}
-
-function getErrorCode(error: unknown): MediaSessionErrorCode {
-  if (!(error instanceof DOMException)) return "unknown";
-
-  switch (error.name) {
-    case "NotAllowedError":
-    case "SecurityError":
-      return "permission-denied";
-    case "NotFoundError":
-    case "OverconstrainedError":
-      return "device-unavailable";
-    case "AbortError":
-    case "NotReadableError":
-      return "device-unreadable";
-    default:
-      return "unknown";
-  }
-}
-
-function getFailureStatus(errorCode: MediaSessionErrorCode) {
-  if (errorCode === "permission-denied") return "denied" as const;
-  if (errorCode === "device-unavailable") return "unavailable" as const;
-  return "failed" as const;
-}
-
-function getDeviceConstraint(request?: DeviceRequest) {
-  if (!request?.deviceId) return undefined;
-
-  return request.match === "exact"
-    ? { exact: request.deviceId }
-    : { ideal: request.deviceId };
-}
-
-function getConstraints(
-  source: CaptureSource,
-  request?: DeviceRequest,
-): MediaStreamConstraints {
-  const deviceConstraint = getDeviceConstraint(request);
-
-  if (source === "camera") {
-    return {
-      audio: false,
-      video: {
-        deviceId: deviceConstraint,
-        facingMode: { ideal: "user" },
-        frameRate: { ideal: 30, max: 30 },
-        height: { ideal: 720 },
-        width: { ideal: 1280 },
-      },
-    };
-  }
-
-  return {
-    audio: {
-      autoGainControl: true,
-      deviceId: deviceConstraint,
-      echoCancellation: true,
-      noiseSuppression: true,
-    },
-    video: false,
-  };
-}
-
-function getTrack(stream: MediaStream, source: CaptureSource) {
-  return source === "camera"
-    ? stream.getVideoTracks()[0]
-    : stream.getAudioTracks()[0];
-}
-
-function supportsAudioOutputSelection(mediaDevices: MediaDevices | undefined) {
-  return (
-    typeof (mediaDevices as SelectableAudioOutputMediaDevices | undefined)
-      ?.selectAudioOutput === "function"
-  );
-}
-
-// A missing device only blocks capture until discovery lists one again. A stale
-// selection is dropped because its `exact` constraint would fail every retry.
-function withDiscoveredDevices(
-  source: CaptureSourceState,
-  devices: readonly MediaDeviceOption[],
-  devicesRequirePermission: boolean,
-): CaptureSourceState {
-  const canRecover =
-    !source.track &&
-    source.status !== "requesting" &&
-    source.error === "device-unavailable" &&
-    devices.length > 0;
-
-  if (!canRecover) return { ...source, devices, devicesRequirePermission };
-
-  const isSelectedDeviceListed = devices.some(
-    (device) => device.id === source.selectedDeviceId,
-  );
-
-  return {
-    ...source,
-    devices,
-    devicesRequirePermission,
-    error: null,
-    selectedDeviceId: isSelectedDeviceListed ? source.selectedDeviceId : "",
-    status: "disabled",
-  };
-}
 
 function createDefaultMediaStream() {
   if (typeof MediaStream !== "undefined") return new MediaStream();
@@ -397,40 +279,20 @@ export function createMediaSessionStore(
     }
 
     function applyDeviceCatalog(devices: MediaDeviceCatalog) {
-      set((state) => {
-        const defaultOutputDeviceId =
-          devices.speakers.find((device) => device.isDefault)?.id ??
-          devices.speakers[0]?.id ??
-          "";
-        const selectedOutputStillExists =
-          !state.output.selectedDeviceId ||
-          devices.speakers.some(
-            (device) => device.id === state.output.selectedDeviceId,
-          );
-
-        return {
-          camera: withDiscoveredDevices(
-            state.camera,
-            devices.cameras,
-            devices.permissionRequired.cameras,
-          ),
-          deviceDiscoveryStatus: "ready",
-          microphone: withDiscoveredDevices(
-            state.microphone,
-            devices.microphones,
-            devices.permissionRequired.microphones,
-          ),
-          output: {
-            ...state.output,
-            devices: devices.speakers,
-            error: null,
-            selectedDeviceId: selectedOutputStillExists
-              ? state.output.selectedDeviceId || defaultOutputDeviceId
-              : defaultOutputDeviceId,
-            status: state.output.supportsSelection ? "ready" : "unsupported",
-          },
-        };
-      });
+      set((state) => ({
+        camera: withDiscoveredDevices(
+          state.camera,
+          devices.cameras,
+          devices.permissionRequired.cameras,
+        ),
+        deviceDiscoveryStatus: "ready",
+        microphone: withDiscoveredDevices(
+          state.microphone,
+          devices.microphones,
+          devices.permissionRequired.microphones,
+        ),
+        output: withDiscoveredSpeakers(state.output, devices.speakers),
+      }));
     }
 
     // A failed refresh keeps the last good device lists on screen.
@@ -647,16 +509,7 @@ export function createMediaSessionStore(
       const state = get();
 
       for (const source of ["camera", "microphone"] as const) {
-        const sourceState = state[source];
-        if (
-          sourceState.track &&
-          sourceState.selectedDeviceId &&
-          !sourceState.devices.some(
-            (device) => device.id === sourceState.selectedDeviceId,
-          )
-        ) {
-          await acquireSource(source);
-        }
+        if (hasLostSelectedDevice(state[source])) await acquireSource(source);
       }
     }
 
