@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ANALYTICS_CONSENT_KEY as CONSENT_KEY } from "@/core/analytics/consent-key";
+import { ANALYTICS_PROXY_PATH } from "@/core/analytics/proxy-path";
 import {
   clearBrowserStorage,
   grantStoredConsent,
@@ -43,10 +44,17 @@ function analyticsKeys(): string[] {
 }
 
 // Fetches plus script loads: posthog-js fetches its remote config as a script.
+// It goes through the relay; a direct PostHog URL still counts if one slips.
 function postHogRequests(): string[] {
   const scripts = [...document.scripts]
     .map((script) => script.src)
-    .filter((source) => source.includes("posthog"));
+    .filter(
+      (source) =>
+        source.includes("posthog") ||
+        new URL(source, window.location.href).pathname.startsWith(
+          `${ANALYTICS_PROXY_PATH}/`,
+        ),
+    );
   return [...requests.map(({ url }) => url), ...scripts];
 }
 
@@ -164,7 +172,9 @@ describe("Analytics consent eval (threshold: every case holds)", () => {
     expect(observed.sent).toEqual([]);
     // Reject flushes what was captured while granted; nothing newer leaves.
     expect(
-      postHogRequests().filter((url) => new URL(url).pathname !== "/e/"),
+      postHogRequests().filter(
+        (url) => new URL(url).pathname !== `${ANALYTICS_PROXY_PATH}/e/`,
+      ),
     ).toEqual([]);
     expect(capturedWhileGranted).toEqual(
       expect.arrayContaining(requests.flatMap(({ events }) => events)),

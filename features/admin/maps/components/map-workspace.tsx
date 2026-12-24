@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { Switch } from "@/shared/ui/switch";
 
+import { forbiddenCopy } from "../../problem-copy";
 import { useMapSync } from "../hooks/use-map-sync";
 import { usePublishMap } from "../hooks/use-publish-map";
 import {
@@ -39,7 +40,7 @@ const SYNC_PROBLEMS: Readonly<Record<MapSyncProblem, string | undefined>> = {
     "Map sync isn't set up on this deployment: campus-api doesn't know where the maps are published.",
   invalid: "campus-api refused the request. Refresh the page and try again.",
   "signed-out": undefined,
-  forbidden: "Only administrators can sync maps.",
+  forbidden: forbiddenCopy("sync maps"),
   unavailable:
     "We couldn't reach campus-api. Check your connection and try again.",
 };
@@ -52,7 +53,7 @@ const PUBLISH_PROBLEMS: Readonly<
   missing: "campus-api has no such map. Sync first, then publish.",
   invalid: "campus-api refused the request. Refresh the page and try again.",
   "signed-out": undefined,
-  forbidden: "Only administrators can publish maps.",
+  forbidden: forbiddenCopy("publish maps"),
   unavailable:
     "We couldn't publish the map. Check your connection and try again.",
 };

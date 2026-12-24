@@ -1,5 +1,6 @@
 import type { ApiClient } from "@/core/api/client";
 
+import { recordProblem } from "../../record-problem";
 import { parseCohortList } from "../schemas/cohort.schema";
 import type {
   CohortCreation,
@@ -7,7 +8,6 @@ import type {
   CohortDeletion,
   CohortEdit,
   CohortListRead,
-  CohortMutationProblem,
   CohortPatch,
   NewCohort,
 } from "../types/cohort.types";
@@ -59,20 +59,6 @@ export async function createCohort(
   }
 }
 
-const MUTATION_PROBLEMS: Readonly<
-  Partial<Record<number, CohortMutationProblem>>
-> = {
-  400: "invalid",
-  401: "signed-out",
-  403: "forbidden",
-  404: "missing",
-  409: "conflict",
-};
-
-function mutationProblem(status: number): CohortMutationProblem {
-  return MUTATION_PROBLEMS[status] ?? "unavailable";
-}
-
 export async function editCohort(
   api: ApiClient,
   id: string,
@@ -85,7 +71,10 @@ export async function editCohort(
     });
     return response.ok
       ? { kind: "updated" }
-      : { kind: "problem", problem: mutationProblem(response.status) };
+      : {
+          kind: "problem",
+          problem: recordProblem(response.status, { 409: "conflict" }),
+        };
   } catch {
     return { kind: "problem", problem: "unavailable" };
   }
@@ -101,7 +90,10 @@ export async function deleteCohort(
     });
     return response.ok
       ? { kind: "deleted" }
-      : { kind: "problem", problem: mutationProblem(response.status) };
+      : {
+          kind: "problem",
+          problem: recordProblem(response.status, { 409: "conflict" }),
+        };
   } catch {
     return { kind: "problem", problem: "unavailable" };
   }

@@ -2,6 +2,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { presenceFor } from "@/core/presence";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 import type { Person } from "../types/people.types";
 import type { PersonAttendanceRead } from "../types/person-attendance.types";
@@ -108,24 +109,24 @@ describe("PersonDetail", () => {
   it("shows live status and follows it", () => {
     presenceFor(COHORT_ID)
       .getState()
-      .apply({
-        type: "snapshot",
-        map: { id: "campus", version: "v1", width: 10, height: 10 },
-        players: [
-          {
-            userId: "user-1",
-            x: 0,
-            y: 0,
-            facing: "down",
-            displayName: "Ada",
-            spriteKey: null,
-            status: "available",
-            statusUntil: null,
-            spaceKey: "_default",
-          },
-        ],
-        spaces: [],
-      });
+      .apply(
+        snapshotFrame({
+          map: { id: "campus", version: "v1", width: 10, height: 10 },
+          players: [
+            {
+              userId: "user-1",
+              x: 0,
+              y: 0,
+              facing: "down",
+              displayName: "Ada",
+              spriteKey: null,
+              status: "available",
+              statusUntil: null,
+              spaceKey: "_default",
+            },
+          ],
+        }),
+      );
     renderDetail();
     expect(screen.getByText("Available")).toBeVisible();
 

@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { DialogClose, DialogFooter } from "@/shared/ui/dialog";
 
+import { forbiddenCopy } from "../../problem-copy";
 import type { CohortCreationControls } from "../hooks/use-create-cohort";
 import { parseNewCohort } from "../schemas/cohort.schema";
 import type {
@@ -18,7 +19,7 @@ const PROBLEM_MESSAGES: Record<CohortCreationProblem, string | undefined> = {
   "duplicate-code": undefined,
   "signed-out": undefined,
   rejected: "campus-api rejected these details. Check the dates and try again.",
-  forbidden: "You no longer have permission to create Cohorts.",
+  forbidden: forbiddenCopy("create Cohorts"),
   unavailable:
     "We couldn't create the cohort. Nothing was saved. Check your connection and try again.",
 };

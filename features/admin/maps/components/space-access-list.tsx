@@ -2,15 +2,16 @@
 
 import { type KeyboardEvent, useId, useState } from "react";
 
+import { cohortRoleSchema } from "@/core/api/schemas";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { NativeSelect } from "@/shared/ui/native-select";
 
+import { forbiddenCopy } from "../../problem-copy";
 import { ROLE_LABELS } from "../../role-labels";
 import { usePersonSearch } from "../hooks/use-person-search";
 import { useSpaceGrants } from "../hooks/use-space-grants";
 import type {
-  CohortRole,
   EndGrantProblem,
   GrantOption,
   GrantSubject,
@@ -19,6 +20,7 @@ import type {
   SpaceGrantProblem,
 } from "../types/maps.types";
 import { useGrantOptions } from "./grant-options-context";
+import { isOptionOf } from "./is-option-of";
 
 const GRANT_PROBLEMS: Readonly<Record<SpaceGrantProblem, string | undefined>> =
   {
@@ -28,7 +30,7 @@ const GRANT_PROBLEMS: Readonly<Record<SpaceGrantProblem, string | undefined>> =
     missing:
       "That person, track or group no longer exists, or the space is gone. Refresh the page.",
     "signed-out": undefined,
-    forbidden: "Only administrators can change who may enter.",
+    forbidden: forbiddenCopy("change who may enter"),
     unavailable: "We couldn't add them. Check your connection and try again.",
   };
 
@@ -37,7 +39,7 @@ const END_PROBLEMS: Readonly<Record<EndGrantProblem, string | undefined>> = {
   missing: "That entry is no longer on the list. Close and reopen the space.",
   invalid: "campus-api refused that. Refresh the page and try again.",
   "signed-out": undefined,
-  forbidden: "Only administrators can change who may enter.",
+  forbidden: forbiddenCopy("change who may enter"),
   unavailable: "We couldn't remove them. Check your connection and try again.",
 };
 
@@ -163,7 +165,10 @@ export function SpaceAccessList({
         <NativeSelect
           id={`${id}-add`}
           value={addKind}
-          onChange={(event) => setAddKind(event.target.value as AddKind)}
+          onChange={(event) => {
+            const { value } = event.target;
+            if (isOptionOf(ADD_KINDS, value)) setAddKind(value);
+          }}
         >
           {Object.entries(ADD_KINDS).map(([value, label]) => (
             <option key={value} value={value}>
@@ -185,12 +190,15 @@ export function SpaceAccessList({
             }))}
             empty=""
             busy={granting.isPending}
-            onPick={(role) =>
-              granting.mutate({
-                type: "cohort_role",
-                cohortRole: role as CohortRole,
-              })
-            }
+            onPick={(role) => {
+              const cohortRole = cohortRoleSchema.safeParse(role);
+              if (cohortRole.success) {
+                granting.mutate({
+                  type: "cohort_role",
+                  cohortRole: cohortRole.data,
+                });
+              }
+            }}
           />
         ) : addKind === "cohort_track" ? (
           <TrackOrGroupPicker
@@ -272,7 +280,10 @@ function OptionPicker({
       <NativeSelect
         aria-label={label}
         value={chosen}
-        onChange={(event) => setChosen(event.target.value)}
+        onChange={(event) => {
+          const { value } = event.target;
+          if (options.some((option) => option.id === value)) setChosen(value);
+        }}
         onKeyDown={holdEnter}
         className="min-w-0 flex-1"
       >

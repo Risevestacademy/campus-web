@@ -12,6 +12,9 @@ Implemented concerns:
   the generated types. See `api/schemas/README.md`.
 - `cohort-profiles`: the people in a cohort by id and name, one cached read
   shared by the roster and feedback. See `cohort-profiles/README.md`.
+- `mutations`: one outcome mutation for administration, profile, feedback and
+  the invite flag: a double press sends once, nothing is retried, and
+  "signed-out" goes to sign-in. See `mutations/README.md`.
 - `navigation`: canonical, framework-independent route construction shared
   across features.
 - `observability`: structured application logging. See

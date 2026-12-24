@@ -1,14 +1,13 @@
-import { useSyncExternalStore } from "react";
 import { useStore } from "zustand";
 
 import { presenceFor } from "@/core/presence";
 
 import {
   cancelFileSend,
-  getFileSend,
+  fileSendOf,
+  fileSendStore,
   sendChatFile,
   setFileProblem,
-  subscribeToFileSends,
 } from "../store/chat-file-send-store";
 
 // The composer's view of the file being sent, which outlives it.
@@ -17,10 +16,8 @@ export function useSendChatFile(cohortId: string) {
     presenceFor(cohortId),
     (presence) => presence.spaceId,
   );
-  const { activity, problem } = useSyncExternalStore(
-    subscribeToFileSends,
-    () => getFileSend(cohortId),
-    () => getFileSend(cohortId),
+  const { activity, problem } = useStore(fileSendStore, (sends) =>
+    fileSendOf(sends, cohortId),
   );
 
   return {

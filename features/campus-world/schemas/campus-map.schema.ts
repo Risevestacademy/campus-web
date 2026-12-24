@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import type { CampusTiledMap } from "../services/map/load-campus-map";
-
 const positiveInt = z.int().positive();
 // Tiled stores flip flags in the top three bits, so a gid spans all 32.
 const gid = z.int().min(0).max(0xffff_ffff);
@@ -66,6 +64,11 @@ const campusTiledMapSchema = z.object({
   layers: z.array(layerSchema),
   tilesets: z.array(tilesetSchema),
 });
+
+export type TiledTileLayer = z.infer<typeof tileLayerSchema>;
+export type TiledLayer = z.infer<typeof layerSchema>;
+export type TiledTileset = z.infer<typeof tilesetSchema>;
+export type CampusTiledMap = z.infer<typeof campusTiledMapSchema>;
 
 export function parseCampusTiledMap(
   value: unknown,

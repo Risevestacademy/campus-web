@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 
 import { browserApi } from "@/core/api/client/browser";
 
-import { listPeople } from "../../people/services/people-api.adapter";
+import { listPeople } from "../../people";
 
 const RESULTS = 6;
 const SETTLE_MS = 250;

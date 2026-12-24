@@ -1,0 +1,14 @@
+{
+  "moduleFiles": [
+    {
+      "regex": "^\\.\\./[a-z-]+/",
+      "message": "Import another admin module through its index.ts (\"../<module>\")."
+    }
+  ],
+  "moduleInternalFiles": [
+    {
+      "regex": "^\\.\\./\\.\\./[a-z-]+/",
+      "message": "Import another admin module through its index.ts (\"../../<module>\")."
+    }
+  ]
+}

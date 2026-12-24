@@ -528,6 +528,20 @@ describe("InviteConfirmation: flagging an issue", () => {
     ).toBeDisabled();
   });
 
+  it("sends one flag however often Send is pressed", async () => {
+    flagReplies(json(inviteFlagged()));
+    await openFlagDialog();
+
+    typeMessage("Wrong role");
+    send();
+    send();
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Your Campus admin has your message.",
+    );
+    expect(flagPosts()).toHaveLength(1);
+  });
+
   it("shows an invite flagged before this visit as already sent", async () => {
     pendingInviteReplies(
       json(pendingInvite({ flaggedAt: "2026-10-03T12:00:00.000Z" })),

@@ -20,6 +20,7 @@ import {
   AdminSheetCancel,
   SHEET_ACTION_CLASS_NAME,
 } from "../../admin-sheet";
+import { forbiddenCopy } from "../../problem-copy";
 import { useUpdateSpace } from "../hooks/use-update-space";
 import {
   parseSpaceEdit,
@@ -31,6 +32,7 @@ import type {
   SpaceSettings,
   SpaceUpdateProblem,
 } from "../types/maps.types";
+import { isOptionOf } from "./is-option-of";
 import { SpaceAccessList } from "./space-access-list";
 import {
   ACCESS_LABELS,
@@ -48,7 +50,7 @@ const PROBLEM_MESSAGES: Readonly<
     "The campus already has one of this kind. Only one town hall and one notice board may exist.",
   missing: "This space no longer exists. Refresh the page.",
   "signed-out": undefined,
-  forbidden: "Only administrators can change spaces.",
+  forbidden: forbiddenCopy("change spaces"),
   unavailable:
     "We couldn't save this space. Check your connection and try again.",
 };
@@ -241,7 +243,10 @@ function SpaceForm({
             id={`${id}-access`}
             name="access"
             value={access}
-            onChange={(event) => setAccess(event.target.value as SpaceAccess)}
+            onChange={(event) => {
+              const { value } = event.target;
+              if (isOptionOf(ACCESS_LABELS, value)) setAccess(value);
+            }}
           >
             {Object.entries(ACCESS_LABELS).map(([value, label]) => (
               <option key={value} value={value}>

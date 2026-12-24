@@ -14,7 +14,8 @@ const mockApi = await vi.hoisted(async () => {
 });
 const API_ORIGIN = "https://api.example.test";
 const api = createApiClient({ baseUrl: API_ORIGIN });
-const STORAGE_URL = "https://storage.example.test/holding/m-1?signature=abc";
+const STORAGE_URL =
+  "https://acc0.r2.cloudflarestorage.com/holding/m-1?signature=abc";
 const limits = {
   maxAttachments: 10,
   kinds: [
@@ -171,13 +172,14 @@ describe("uploadMedia", () => {
     ).resolves.toStrictEqual({ kind: "problem", problem });
   });
 
-  it("sends nothing to a storage address that is not https", async () => {
+  it.each([
+    "http://acc0.r2.cloudflarestorage.com/m-1",
+    "https://storage.example.test/m-1",
+    "https://acc0.r2.cloudflarestorage.com.evil.example/m-1",
+  ])("sends nothing to storage at %s", async (uploadUrl) => {
     answerLimits();
     answerSigning(() =>
-      HttpResponse.json(
-        { ...signed, uploadUrl: "http://storage.example.test/m-1" },
-        { status: 201 },
-      ),
+      HttpResponse.json({ ...signed, uploadUrl }, { status: 201 }),
     );
     const put = vi.fn<PutFile>(stored);
 

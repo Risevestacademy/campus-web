@@ -1,54 +1,28 @@
-import { useSyncExternalStore } from "react";
+import { useStore } from "zustand";
 
 import {
+  chatPanelStore,
   type ChatTab,
-  getChatDraft,
-  getChatOpenSnapshot,
-  getChatReadThrough,
-  getChatTabSnapshot,
-  getGoneFileIdsSnapshot,
-  getServerChatOpenSnapshot,
-  getServerChatTabSnapshot,
-  getServerGoneFileIdsSnapshot,
-  subscribeToChatPanel,
+  draftOf,
+  readThroughOf,
 } from "../store/chat-panel-store";
 
 export function useChatOpen(): boolean {
-  return useSyncExternalStore(
-    subscribeToChatPanel,
-    getChatOpenSnapshot,
-    getServerChatOpenSnapshot,
-  );
+  return useStore(chatPanelStore, (state) => state.open);
 }
 
 export function useChatTab(): ChatTab {
-  return useSyncExternalStore(
-    subscribeToChatPanel,
-    getChatTabSnapshot,
-    getServerChatTabSnapshot,
-  );
+  return useStore(chatPanelStore, (state) => state.tab);
 }
 
 export function useChatDraft(cohortId: string): string {
-  return useSyncExternalStore(
-    subscribeToChatPanel,
-    () => getChatDraft(cohortId),
-    () => "",
-  );
+  return useStore(chatPanelStore, (state) => draftOf(state, cohortId));
 }
 
 export function useChatReadThrough(cohortId: string): string | null {
-  return useSyncExternalStore(
-    subscribeToChatPanel,
-    () => getChatReadThrough(cohortId),
-    () => null,
-  );
+  return useStore(chatPanelStore, (state) => readThroughOf(state, cohortId));
 }
 
 export function useGoneFileIds(): readonly string[] {
-  return useSyncExternalStore(
-    subscribeToChatPanel,
-    getGoneFileIdsSnapshot,
-    getServerGoneFileIdsSnapshot,
-  );
+  return useStore(chatPanelStore, (state) => state.goneFileIds);
 }

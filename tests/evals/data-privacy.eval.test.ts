@@ -10,6 +10,8 @@ import {
   analyticsEventSchemas,
   analyticsIdentitySchema,
 } from "@/core/analytics/events";
+import { createAnalyticsProxy } from "@/core/analytics/proxy";
+import { ANALYTICS_PROXY_PATH } from "@/core/analytics/proxy-path";
 import { scrubAnalyticsEvent } from "@/core/analytics/scrub";
 import { parseCohortProfiles } from "@/core/cohort-profiles";
 import {
@@ -959,7 +961,7 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       const upload = parseSignedUpload({
         method: "PUT",
         mediaId: "m-1",
-        uploadUrl: "https://storage.example.test/holding/m-1",
+        uploadUrl: "https://acc0.r2.cloudflarestorage.com/holding/m-1",
         headers: { "Content-Type": "image/webp" },
         expiresAt: "2026-11-14T12:10:00.000Z",
         ...UNEXPECTED,
@@ -1658,6 +1660,127 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       expect(logged).toHaveLength(1);
       expect(logged[0]).not.toContain("invite-token-123");
       expect(logged[0]).not.toContain("ada@campus.local");
+    });
+  });
+
+  describe("the analytics relay reaches only PostHog's capture paths, without credentials", () => {
+    function relay(reply: Response = new Response("{}", { status: 200 })) {
+      const sent: Request[] = [];
+      const handler = createAnalyticsProxy({
+        configuration: () => ({
+          assetsHost: "https://eu-assets.i.posthog.com",
+          host: "https://eu.i.posthog.com",
+          projectToken: "phc_project",
+          uiHost: "https://eu.posthog.com",
+        }),
+        fetch: (request) => {
+          sent.push(request);
+          return Promise.resolve(reply);
+        },
+        logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
+      });
+      return { handler, sent };
+    }
+
+    function relayRequest(pathAndQuery: string, init?: RequestInit) {
+      return new Request(
+        `${ORIGIN}${ANALYTICS_PROXY_PATH}${pathAndQuery}`,
+        init,
+      );
+    }
+
+    it("sends PostHog only the capture headers and the edge's member address", async () => {
+      const { handler, sent } = relay();
+
+      await handler(
+        relayRequest("/e/", {
+          method: "POST",
+          body: "payload",
+          headers: {
+            accept: "*/*",
+            authorization: "Bearer campus-access",
+            "content-encoding": "gzip",
+            "content-type": "text/plain",
+            cookie: "campus_session=secret; campus_refresh=secret",
+            origin: ORIGIN,
+            referer: `${ORIGIN}/campus/c-1`,
+            "user-agent": "Browser/1.0",
+            "x-forwarded-for": "6.6.6.6",
+            "x-real-ip": "203.0.113.7",
+          },
+        }),
+      );
+
+      expect(Object.fromEntries(sent[0]!.headers)).toEqual({
+        accept: "*/*",
+        "content-encoding": "gzip",
+        "content-type": "text/plain",
+        "user-agent": "Browser/1.0",
+        "x-forwarded-for": "203.0.113.7",
+      });
+      expect(await sent[0]!.text()).toBe("payload");
+    });
+
+    it.each([
+      "",
+      "/",
+      "/api/projects/1/events/",
+      "/api/surveys/?token=phc_project",
+      "/decide/",
+      "/s/",
+      "/e/../api/projects/",
+      "/static/../api/projects/",
+      "/e/..%2Fapi%2Fprojects/",
+      "/e/%2e%2e/api/",
+      "//evil.example/e/",
+      "/static/https://evil.example/x.js",
+      "/e/\\evil.example/",
+      "/elsewhere/",
+    ])("refuses %j and fetches nothing", async (pathAndQuery) => {
+      const { handler, sent } = relay();
+
+      const response = await handler(relayRequest(pathAndQuery));
+
+      expect(response.status).toBe(404);
+      expect(sent).toEqual([]);
+    });
+
+    it("answers a redirect from PostHog as it is, and never follows it", async () => {
+      const { handler, sent } = relay(
+        new Response(null, {
+          status: 302,
+          headers: { location: "https://evil.example/array.js" },
+        }),
+      );
+
+      const response = await handler(
+        relayRequest("/array/phc_project/config.js"),
+      );
+
+      expect(sent[0]!.redirect).toBe("manual");
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toBeNull();
+    });
+
+    it("answers with only PostHog's caching and type headers, never its cookies", async () => {
+      const { handler } = relay(
+        new Response("{}", {
+          status: 200,
+          headers: {
+            "access-control-allow-origin": "*",
+            "cache-control": "public, max-age=300",
+            "content-type": "application/json",
+            "set-cookie": "ph_session=1; Path=/",
+          },
+        }),
+      );
+
+      const response = await handler(relayRequest("/array/phc_project/config"));
+
+      expect(Object.fromEntries(response.headers)).toEqual({
+        "cache-control": "public, max-age=300",
+        "content-type": "application/json",
+      });
     });
   });
 

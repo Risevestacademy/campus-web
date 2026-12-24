@@ -142,7 +142,8 @@ export function CampusOverview({
         <ToggleGroup
           value={[activeFilter]}
           onValueChange={(next) => {
-            if (next[0]) setActiveFilter(next[0] as ParticipantFilterId);
+            const filter = participantFilters.find(({ id }) => id === next[0]);
+            if (filter) setActiveFilter(filter.id);
           }}
           className="flex-wrap gap-1.5"
         >

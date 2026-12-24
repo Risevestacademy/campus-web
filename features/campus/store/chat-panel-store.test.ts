@@ -1,18 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  chatPanelStore,
   closeChat,
   getChatDraft,
-  getChatOpenSnapshot,
   getChatReadThrough,
-  getChatTabSnapshot,
-  getServerChatOpenSnapshot,
   markChatReadThrough,
   openChat,
   resetChat,
   setChatDraft,
   setChatTab,
-  subscribeToChatPanel,
   toggleChat,
 } from "./chat-panel-store";
 
@@ -25,23 +22,23 @@ afterEach(() => {
 
 describe("chat panel store", () => {
   it("starts closed on the Chat tab, and the server renders it closed", () => {
-    expect(getChatOpenSnapshot()).toBe(false);
-    expect(getChatTabSnapshot()).toBe("chat");
-    expect(getServerChatOpenSnapshot()).toBe(false);
+    expect(chatPanelStore.getState().open).toBe(false);
+    expect(chatPanelStore.getState().tab).toBe("chat");
+    expect(chatPanelStore.getInitialState().open).toBe(false);
   });
 
   it("opens, closes and toggles", () => {
     openChat();
-    expect(getChatOpenSnapshot()).toBe(true);
+    expect(chatPanelStore.getState().open).toBe(true);
 
     toggleChat();
-    expect(getChatOpenSnapshot()).toBe(false);
+    expect(chatPanelStore.getState().open).toBe(false);
 
     toggleChat();
-    expect(getChatOpenSnapshot()).toBe(true);
+    expect(chatPanelStore.getState().open).toBe(true);
 
     closeChat();
-    expect(getChatOpenSnapshot()).toBe(false);
+    expect(chatPanelStore.getState().open).toBe(false);
   });
 
   it("opens on the tab it last showed", () => {
@@ -50,12 +47,12 @@ describe("chat panel store", () => {
 
     closeChat();
     openChat();
-    expect(getChatTabSnapshot()).toBe("people");
+    expect(chatPanelStore.getState().tab).toBe("people");
   });
 
   it("tells subscribers about a change and stays quiet about none", () => {
     const listener = vi.fn();
-    const unsubscribe = subscribeToChatPanel(listener);
+    const unsubscribe = chatPanelStore.subscribe(listener);
 
     openChat();
     openChat();
@@ -103,8 +100,8 @@ describe("chat panel store", () => {
 
     resetChat();
 
-    expect(getChatOpenSnapshot()).toBe(false);
-    expect(getChatTabSnapshot()).toBe("chat");
+    expect(chatPanelStore.getState().open).toBe(false);
+    expect(chatPanelStore.getState().tab).toBe("chat");
   });
 
   it("keeps nothing in browser storage, a draft included", () => {

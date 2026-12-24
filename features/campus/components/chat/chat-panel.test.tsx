@@ -22,9 +22,8 @@ import type { MeetingMediaTransport } from "../../services/media-session/contrac
 import { MediaSessionProvider } from "../../services/media-session/media-session-provider";
 import { createMediaSessionStore } from "../../services/media-session/media-session-store";
 import {
+  chatPanelStore,
   closeChat,
-  getChatOpenSnapshot,
-  getChatTabSnapshot,
   openChat,
   setChatTab,
 } from "../../store/chat-panel-store";
@@ -164,7 +163,7 @@ describe("ChatPanel", () => {
         "No files yet. Files sent in this meeting show up here.",
       ),
     ).toBeInTheDocument();
-    expect(getChatTabSnapshot()).toBe("resources");
+    expect(chatPanelStore.getState().tab).toBe("resources");
   });
 
   it("closes from its close button and hands focus back to the control bar button", async () => {
@@ -173,7 +172,7 @@ describe("ChatPanel", () => {
 
     const panel = screen.getByRole("complementary", { name: "Meeting chat" });
     fireEvent.click(within(panel).getByRole("button", { name: "Close chat" }));
-    await waitFor(() => expect(getChatOpenSnapshot()).toBe(false));
+    await waitFor(() => expect(chatPanelStore.getState().open).toBe(false));
 
     expect(screen.getByRole("button", { name: "Open chat" })).toHaveFocus();
   });
@@ -186,7 +185,7 @@ describe("ChatPanel", () => {
       key: "Escape",
     });
 
-    await waitFor(() => expect(getChatOpenSnapshot()).toBe(false));
+    await waitFor(() => expect(chatPanelStore.getState().open).toBe(false));
     expect(screen.getByRole("button", { name: "Open chat" })).toHaveFocus();
   });
 
@@ -230,8 +229,8 @@ describe("ChatPanel", () => {
 
     first.unmount();
 
-    expect(getChatOpenSnapshot()).toBe(false);
-    expect(getChatTabSnapshot()).toBe("chat");
+    expect(chatPanelStore.getState().open).toBe(false);
+    expect(chatPanelStore.getState().tab).toBe("chat");
 
     renderChat();
     expect(

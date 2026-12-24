@@ -1,5 +1,7 @@
+import { createStoredPreference } from "@/shared/lib/stored-preference";
+
 import {
-  isTheme,
+  parseStoredTheme,
   resolveTheme,
   SERVER_THEME,
   SERVER_THEME_PREFERENCE,
@@ -9,19 +11,20 @@ import {
   type ThemePreference,
 } from "./theme";
 
-function readStoredTheme(): string | null {
-  try {
-    return window.localStorage.getItem(THEME_STORAGE_KEY);
-  } catch {
-    return null;
-  }
+const storedTheme = createStoredPreference({
+  key: THEME_STORAGE_KEY,
+  changeEvent: THEME_CHANGE_EVENT,
+  parse: parseStoredTheme,
+});
+
+function darkSchemeQuery(): MediaQueryList | undefined {
+  return typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-color-scheme: dark)")
+    : undefined;
 }
 
 function prefersDarkMode(): boolean {
-  return (
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-color-scheme: dark)").matches
-  );
+  return darkSchemeQuery()?.matches ?? false;
 }
 
 function applyTheme(theme: Theme): void {
@@ -33,13 +36,10 @@ function supportsViewTransitions(): boolean {
 }
 
 export function getThemeSnapshot(): Theme {
-  const activeTheme = document.documentElement.dataset.theme ?? null;
-
-  if (isTheme(activeTheme)) {
-    return activeTheme;
-  }
-
-  return resolveTheme(readStoredTheme(), prefersDarkMode());
+  return (
+    parseStoredTheme(document.documentElement.dataset.theme) ??
+    resolveTheme(storedTheme.read(), prefersDarkMode())
+  );
 }
 
 export function getServerThemeSnapshot(): Theme {
@@ -48,31 +48,15 @@ export function getServerThemeSnapshot(): Theme {
 
 export function setTheme(theme: Theme): void {
   applyTheme(theme);
-
-  try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-  } catch {
-    // The active document can still use the selected theme without storage.
-  }
-
-  window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+  storedTheme.write(theme);
 }
 
 export function getThemePreferenceSnapshot(): ThemePreference {
-  const storedTheme = readStoredTheme();
-  return isTheme(storedTheme) ? storedTheme : "system";
+  return storedTheme.read() ?? "system";
 }
 
 export function getServerThemePreferenceSnapshot(): ThemePreference {
   return SERVER_THEME_PREFERENCE;
-}
-
-function forgetStoredTheme(): void {
-  try {
-    window.localStorage.removeItem(THEME_STORAGE_KEY);
-  } catch {
-    // Without storage the operating-system theme already applies next visit.
-  }
 }
 
 function applyThemePreference(preference: ThemePreference): void {
@@ -81,9 +65,8 @@ function applyThemePreference(preference: ThemePreference): void {
     return;
   }
 
-  forgetStoredTheme();
-  applyTheme(resolveTheme(null, prefersDarkMode()));
-  window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+  applyTheme(resolveTheme(undefined, prefersDarkMode()));
+  storedTheme.write(undefined);
 }
 
 export function setThemePreference(preference: ThemePreference): void {
@@ -107,35 +90,22 @@ export function toggleTheme(): void {
 }
 
 export function subscribeToTheme(onStoreChange: () => void): () => void {
-  function handleStorage(event: StorageEvent): void {
-    if (event.key !== THEME_STORAGE_KEY) {
-      return;
-    }
-
-    applyTheme(resolveTheme(event.newValue, prefersDarkMode()));
-    onStoreChange();
-  }
-
   // A member who follows the operating system sees its theme change live.
   function handleSystemThemeChange(): void {
-    if (isTheme(readStoredTheme())) return;
+    if (storedTheme.read()) return;
 
-    applyTheme(resolveTheme(null, prefersDarkMode()));
+    applyTheme(resolveTheme(undefined, prefersDarkMode()));
     onStoreChange();
   }
 
-  const systemTheme =
-    typeof window.matchMedia === "function"
-      ? window.matchMedia("(prefers-color-scheme: dark)")
-      : null;
-
-  window.addEventListener(THEME_CHANGE_EVENT, onStoreChange);
-  window.addEventListener("storage", handleStorage);
+  const systemTheme = darkSchemeQuery();
+  const unsubscribe = storedTheme.subscribe(onStoreChange, (theme) =>
+    applyTheme(resolveTheme(theme, prefersDarkMode())),
+  );
   systemTheme?.addEventListener("change", handleSystemThemeChange);
 
   return () => {
-    window.removeEventListener(THEME_CHANGE_EVENT, onStoreChange);
-    window.removeEventListener("storage", handleStorage);
+    unsubscribe();
     systemTheme?.removeEventListener("change", handleSystemThemeChange);
   };
 }

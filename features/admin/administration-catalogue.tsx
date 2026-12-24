@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-import { CohortCatalogue } from "../cohorts/components/cohort-catalogue";
-import { TrackCatalogue } from "../tracks/components/track-catalogue";
-import { parseAdministrationQuery } from "./administration-query.schema";
+import { parseAdministrationQuery } from "./catalogue/administration-query.schema";
+import { CohortCatalogue } from "./cohorts/components/cohort-catalogue";
+import { TrackCatalogue } from "./tracks/components/track-catalogue";
 
 export async function AdministrationCatalogue({
   view,

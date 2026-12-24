@@ -1,9 +1,11 @@
 import type { Canvas, DrawSpriteOpt, GameObj, KAPLAYCtx } from "kaplay";
 
+import type {
+  CampusTiledMap,
+  TiledTileLayer,
+} from "../schemas/campus-map.schema";
 import { visibleArea, worldSize } from "../services/camera";
 import { buildBandDrawList } from "../services/map/band-draw-list";
-import type { TiledTileLayer } from "../services/map/layer-bands";
-import type { CampusTiledMap } from "../services/map/load-campus-map";
 import {
   chunkInView,
   chunkView,

@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/shared/ui/dialog";
 
+import { forbiddenCopy } from "../../problem-copy";
 import { useEditCohort } from "../hooks/use-edit-cohort";
 import { parseCohortEdit } from "../schemas/cohort.schema";
 import type {
@@ -27,7 +28,7 @@ const PROBLEM_MESSAGES: Record<CohortMutationProblem, string | undefined> = {
   "signed-out": undefined,
   invalid:
     "campus-api rejected these changes. Review the fields and try again.",
-  forbidden: "You no longer have permission to edit Cohorts.",
+  forbidden: forbiddenCopy("edit Cohorts"),
   missing: "This Cohort no longer exists. Refresh the catalogue.",
   unavailable:
     "We couldn't update this Cohort. Nothing was changed. Check your connection and try again.",

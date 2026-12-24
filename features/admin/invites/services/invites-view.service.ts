@@ -1,6 +1,6 @@
 import type { ApiClient } from "@/core/api/client";
 
-import { readCohortTracks } from "../../cohorts/services/cohort-track-api.adapter";
+import { readCohortTracks } from "../../cohorts";
 import { INVITE_TABS } from "../schemas/invite-query.schema";
 import type {
   InviteOptions,

@@ -2,10 +2,10 @@ import { cn } from "cn";
 
 import { GoogleSVG } from "@/assets/svgs/google";
 import type { ApiClient } from "@/core/api/client";
+import { INVITATION_PATH } from "@/core/navigation";
 import { buttonVariants } from "@/shared/ui/button";
 
 import { previewInvite } from "../services/invite.service";
-import { INVITATION_PATH } from "../services/invite-token-cookie";
 import type { InvitePreview } from "../types/invite.types";
 import { GOOGLE_SIGN_IN_HREF } from "./google-sign-in";
 import {

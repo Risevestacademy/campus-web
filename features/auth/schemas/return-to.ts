@@ -1,5 +1,7 @@
+import { INVITATION_PATH, PREVIEW_PATH } from "@/core/navigation";
+
 const CAMPUS_HOME_PATH = "/campus";
-const INVITE_RETURN_ROOTS = ["/invitation", "/preview"] as const;
+const INVITE_RETURN_ROOTS = [INVITATION_PATH, PREVIEW_PATH] as const;
 const ROOM_LINK_RETURN_ROOT = "/join";
 const RETURN_ROOTS = [
   CAMPUS_HOME_PATH,

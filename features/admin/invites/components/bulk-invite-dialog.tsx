@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { DialogClose } from "@/shared/ui/dialog";
 
+import { forbiddenCopy } from "../../problem-copy";
 import { useImportInvites } from "../hooks/use-import-invites";
 import {
   CSV_MAX_BYTES,
@@ -31,7 +32,7 @@ const PROBLEM_MESSAGES: Record<InviteImportProblem, string | undefined> = {
   unreadable: `campus-api couldn't read this file. Check the first line names the columns, and that it has at most ${CSV_MAX_ROWS} rows.`,
   invalid: "campus-api rejected this request. Refresh the page and try again.",
   "signed-out": undefined,
-  forbidden: "You no longer have permission to send invites.",
+  forbidden: forbiddenCopy("send invites"),
   missing: "This cohort no longer exists. Refresh the page.",
   "rate-limited": "Too many invites at once. Wait a moment and try again.",
   unavailable:

@@ -1,7 +1,7 @@
 import type { ApiClient } from "@/core/api/client";
 
-import { readCohortTracks } from "../../cohorts/services/cohort-track-api.adapter";
-import { listGroupOptions } from "../../invites/services/invite-api.adapter";
+import { readCohortTracks } from "../../cohorts";
+import { listGroupOptions } from "../../invites";
 import type { GrantOptions } from "../types/maps.types";
 
 // The tracks and mentorship groups of the cohort a space's list can name. A

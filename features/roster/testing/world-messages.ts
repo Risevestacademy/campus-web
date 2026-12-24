@@ -1,4 +1,5 @@
 import type { Avatar, ServerMessage } from "@/core/realtime";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 const MAP = { id: "campus", version: "v1", width: 60, height: 40 };
 
@@ -32,5 +33,5 @@ export function welcome(userId: string): ServerMessage {
 }
 
 export function snapshot(...players: Avatar[]): ServerMessage {
-  return { type: "snapshot", map: MAP, players, spaces: [] };
+  return snapshotFrame({ map: MAP, players });
 }

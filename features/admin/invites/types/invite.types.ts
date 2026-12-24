@@ -1,6 +1,8 @@
 import type { components } from "@/core/api/client";
 import type { Simplify } from "@/core/api/schemas";
 
+import type { RecordProblem } from "../../record-problem";
+
 type Schemas = components["schemas"];
 
 export type InviteStatus = Schemas["InviteStatus"];
@@ -51,10 +53,8 @@ export type InvitesListRead =
 export type InviteCountRead =
   { kind: "loaded"; total: number } | { kind: "unavailable" };
 
-export type InviteRecordProblem =
-  "invalid" | "signed-out" | "forbidden" | "missing" | "unavailable";
-export type InviteResendProblem = InviteRecordProblem | "settled" | "conflict";
-export type InviteRevokeProblem = InviteRecordProblem | "settled" | "expired";
+export type InviteResendProblem = RecordProblem | "settled" | "conflict";
+export type InviteRevokeProblem = RecordProblem | "settled" | "expired";
 
 export type InviteResend =
   | { kind: "resent"; emailed: boolean }
@@ -82,8 +82,7 @@ export type InviteRequest = Simplify<
     >
 >;
 
-export type InviteCreateProblem =
-  InviteRecordProblem | "conflict" | "rate-limited";
+export type InviteCreateProblem = RecordProblem | "conflict" | "rate-limited";
 
 export type InviteCreate =
   | { kind: "created"; emailed: boolean }
@@ -164,8 +163,7 @@ export interface InviteImport {
   failed: ImportedRow[];
 }
 
-export type InviteImportProblem =
-  InviteRecordProblem | "unreadable" | "rate-limited";
+export type InviteImportProblem = RecordProblem | "unreadable" | "rate-limited";
 
 export type InviteImportRead =
   | ({ kind: "imported" } & InviteImport)
