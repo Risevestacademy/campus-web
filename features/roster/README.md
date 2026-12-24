@@ -104,7 +104,8 @@ ends the walk with `no_way`.
 - Import only `@/core/presence`, `@/core/api`, `@/core/realtime`,
   `@/core/navigation`, `@/core/cohort-profiles` and `shared`; no other
   feature.
-- Parse the directory where it arrives and keep only `id` and `displayName`.
+- Read the directory through `useCohortDirectory`. `core/cohort-profiles`
+  parses it where it arrives and keeps only `id` and `displayName`.
 - Subscribe with `useStore`; select `participants`, `selfId` and the `synced`
   flag separately and build the rows inside `useMemo`.
 - Comment only a non-obvious why.
