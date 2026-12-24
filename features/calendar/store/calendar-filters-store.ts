@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useStore } from "zustand";
+import { createStore } from "zustand/vanilla";
 
 export type CalendarFilters = Readonly<{ campus: boolean; busy: boolean }>;
 
@@ -8,33 +9,22 @@ export type CalendarFilters = Readonly<{ campus: boolean; busy: boolean }>;
 // choice, not a place, so they are kept here and not in the address; nothing of
 // it is saved. The day and the view are in the address (see
 // `use-calendar-navigation`).
-const INITIAL: CalendarFilters = { campus: true, busy: true };
-
-let state: CalendarFilters = INITIAL;
-const listeners = new Set<() => void>();
-
-function update(next: CalendarFilters): void {
-  state = next;
-  for (const listener of listeners) listener();
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+const calendarFiltersStore = createStore<CalendarFilters>(() => ({
+  campus: true,
+  busy: true,
+}));
 
 export function useCalendarFilters(): CalendarFilters {
-  return useSyncExternalStore(
-    subscribe,
-    () => state,
-    () => INITIAL,
-  );
+  return useStore(calendarFiltersStore);
 }
 
 export function toggleCalendarFilter(name: keyof CalendarFilters): void {
-  update({ ...state, [name]: !state[name] });
+  calendarFiltersStore.setState((state) => ({
+    ...state,
+    [name]: !state[name],
+  }));
 }
 
 export function resetCalendarFilters(): void {
-  update(INITIAL);
+  calendarFiltersStore.setState(calendarFiltersStore.getInitialState(), true);
 }

@@ -13,6 +13,7 @@ import {
   type AnalyticsEventName,
   type AnalyticsIdentity,
 } from "./events";
+import { ANALYTICS_PROXY_PATH } from "./proxy-path";
 
 // Invite links and returnTo values carry tokens and paths. Masking covers the
 // first URL PostHog persists at init, which runs before before_send.
@@ -51,7 +52,7 @@ async function loadBrowserAnalytics(): Promise<PostHog | null> {
     posthog.init(configuration.projectToken, {
       // Flags are unused; left on, they call PostHog before any choice.
       advanced_disable_flags: true,
-      api_host: configuration.host,
+      api_host: ANALYTICS_PROXY_PATH,
       autocapture: false,
       before_send: [attachActiveCohort, scrubAnalyticsEvent],
       capture_dead_clicks: false,
@@ -67,6 +68,7 @@ async function loadBrowserAnalytics(): Promise<PostHog | null> {
       opt_out_capturing_by_default: true,
       opt_out_persistence_by_default: true,
       person_profiles: "identified_only",
+      ...(configuration.uiHost ? { ui_host: configuration.uiHost } : {}),
     });
     return posthog;
   } catch (error) {
