@@ -10,10 +10,7 @@ export default function AuthSideLayout({
       data-surface-role="background"
       className="bg-background grid h-dvh xl:grid-cols-[1fr_30rem]"
     >
-      <main
-        className="content-grid content-center items-center"
-        style={{ "--content-max-width": "37rem" } as React.CSSProperties}
-      >
+      <main className="content-grid content-center items-center [--content-max-width:37rem]">
         {children}
       </main>
       <section className="bg-primary grid h-full content-center justify-items-center gap-16 px-15 text-center text-white max-xl:hidden">

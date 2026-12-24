@@ -1,23 +1,9 @@
-import { AdminSidebar } from "@/features/admin";
-import {
-  isSystemAdministrator,
-  LogOutAction,
-  requireRouteAccess,
-  SessionUnavailable,
-} from "@/features/auth";
-import { CalendarPanel } from "@/features/calendar";
-import {
-  ActiveCampus,
-  CampusShell,
-  PresenceSessionGate,
-  SidebarCollapseButton,
-} from "@/features/campus";
+import { requireRouteAccess, SessionUnavailable } from "@/features/auth";
+import { ActiveCampus } from "@/features/campus";
 import { CampusZoomControls } from "@/features/campus-world";
-import { FeedbackPopup } from "@/features/feedback";
-import { OwnProfileAction } from "@/features/profile";
 
-import { OverviewPanelWithProfiles } from "../campus-overview-panel";
-import { cohortContextOf } from "../cohort-context";
+import { viewerOf } from "../cohort-context";
+import { CohortShell } from "../cohort-shell";
 import { requireCohortId } from "../require-cohort-id";
 
 export default async function ActiveCampusLayout({
@@ -34,41 +20,15 @@ export default async function ActiveCampusLayout({
     return <SessionUnavailable retryHref={access.retryHref} />;
   }
 
-  const isAdministrator = isSystemAdministrator(access.session.user.systemRole);
-  const viewer = {
-    id: access.session.user.id,
-    displayName: access.session.user.displayName,
-    avatarUrl: access.session.user.avatarUrl,
-  };
-
   return (
-    <PresenceSessionGate cohortId={id}>
-      <CampusShell
-        administrationPanel={
-          isAdministrator ? (
-            <AdminSidebar
-              cohortId={id}
-              collapseButton={<SidebarCollapseButton />}
-            />
-          ) : undefined
-        }
-        CalendarPanel={CalendarPanel}
-        FeedbackPopup={FeedbackPopup}
-        LogOutAction={LogOutAction}
-        OwnProfileAction={OwnProfileAction}
-        OverviewPanel={OverviewPanelWithProfiles}
-        cohort={cohortContextOf(access.session, id)}
+    <CohortShell cohortId={id} session={access.session}>
+      <ActiveCampus
         cohortId={id}
-        viewer={viewer}
+        viewer={viewerOf(access.session)}
+        zoomControls={<CampusZoomControls />}
       >
-        <ActiveCampus
-          cohortId={id}
-          viewer={viewer}
-          zoomControls={<CampusZoomControls />}
-        >
-          {children}
-        </ActiveCampus>
-      </CampusShell>
-    </PresenceSessionGate>
+        {children}
+      </ActiveCampus>
+    </CohortShell>
   );
 }

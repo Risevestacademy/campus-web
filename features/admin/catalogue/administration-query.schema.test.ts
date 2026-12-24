@@ -9,7 +9,7 @@ describe("parseAdministrationQuery", () => {
     ["tracks", "3", { view: "tracks", page: 3 }],
     ["tracks", undefined, { view: "tracks", page: 1 }],
   ])("accepts %j/%j", (view, page, expected) => {
-    expect(parseAdministrationQuery(view, page)).toEqual(expected);
+    expect(parseAdministrationQuery({ view, page })).toEqual(expected);
   });
 
   it.each([
@@ -18,7 +18,7 @@ describe("parseAdministrationQuery", () => {
     ["tracks", "abc"],
     ["cohorts", "1.5"],
   ])("falls back to Cohorts page 1 for invalid %j/%j", (view, page) => {
-    expect(parseAdministrationQuery(view, page)).toEqual({
+    expect(parseAdministrationQuery({ view, page })).toEqual({
       view: "cohorts",
       page: 1,
     });

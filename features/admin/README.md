@@ -9,19 +9,21 @@ acceptance belongs to `invitation`.
 
 `index.ts` is the only entry point.
 
-| Export                         | Composed by                                        |
-| ------------------------------ | -------------------------------------------------- |
-| `AdministrationCatalogue`      | `app/campus/page.tsx`                              |
-| `AdminSidebar`                 | both `app/campus/[id]` layouts                     |
-| `CohortAdministrationOverview` | `app/campus/[id]/(administration)/overview`        |
-| `FeedbackAdministration`       | `app/campus/[id]/(administration)/feedback`        |
-| `InvitesAdministration`        | `app/campus/[id]/(administration)/invites`         |
-| `PeopleAdministration`         | `app/campus/[id]/(administration)/people`          |
-| `PersonAdministration`         | `app/campus/[id]/(administration)/people/[userId]` |
-| `parsePersonId`                | the same route, to parse its `userId` segment      |
-| `CohortTrackAdministration`    | `app/campus/[id]/(administration)/tracks`          |
-| `MapsAdministration`           | `app/campus/[id]/(administration)/maps`            |
-| `CohortCatalogue`              | the Cohort create eval                             |
+| Export                                                        | Composed by                                                    |
+| ------------------------------------------------------------- | -------------------------------------------------------------- |
+| `AdministrationCatalogue`                                     | `app/campus/page.tsx`                                          |
+| `AdminSidebar`                                                | `app/campus/[id]/cohort-shell.tsx`, for a system administrator |
+| `CohortAdministrationOverview`                                | `app/campus/[id]/(administration)/overview`                    |
+| `FeedbackAdministration`                                      | `app/campus/[id]/(administration)/feedback`                    |
+| `InvitesAdministration`                                       | `app/campus/[id]/(administration)/invites`                     |
+| `PeopleAdministration`                                        | `app/campus/[id]/(administration)/people`                      |
+| `PersonAdministration`                                        | `app/campus/[id]/(administration)/people/[userId]`             |
+| `parsePersonId`                                               | the same route, to parse its `userId` segment                  |
+| `CohortTrackAdministration`                                   | `app/campus/[id]/(administration)/tracks`                      |
+| `MapsAdministration`                                          | `app/campus/[id]/(administration)/maps`                        |
+| `CohortCatalogue`                                             | the Cohort create eval                                         |
+| `parseAdministrationQuery`                                    | `app/campus/page.tsx`, to parse `view` and `page`              |
+| `parseFeedbackQuery`, `parseInvitesQuery`, `parsePeopleQuery` | their routes, to parse the page's search params                |
 
 Every route requires `requireRouteAccess({ kind: "system-admin" })` before
 rendering an export.
@@ -78,10 +80,11 @@ Root files compose modules and may reach inside them.
 
 1. Page in `app/campus/[id]/(administration)/<page>/`; it calls
    `requireRouteAccess({ kind: "system-admin" })` itself.
-   The page passes `?page=` as text to the one feature component it renders,
-   which parses it once with `parsePageNumber` from
-   `@/shared/lib/search-params` and passes the `number` down; catalogues
-   never take URL text.
+   The page types `searchParams` as `Promise<SearchParams>` and parses them
+   once: `parsePageNumber` for `?page=`, or the module's query parser
+   (`parsePeopleQuery`, `parseInvitesQuery`, `parseFeedbackQuery`,
+   exported from this feature's index). Components take the typed query;
+   nothing below the page reads URL text.
 2. Add `<page>` to `CohortAdministrationPage` in
    `cohort-administration-href.ts` and a link in `admin-sidebar.tsx`.
 3. Follow "Protecting a new page" in `features/auth/README.md`;

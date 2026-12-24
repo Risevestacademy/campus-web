@@ -7,3 +7,13 @@ export function cohortContextOf(session: Session, cohortId: string) {
   );
   return place && { name: place.cohort.name, role: place.role };
 }
+
+// What the shell shows of the member. A pick, so the rest of the session
+// (email, memberships) never reaches the browser.
+export function viewerOf({ user }: Session) {
+  return {
+    id: user.id,
+    displayName: user.displayName,
+    avatarUrl: user.avatarUrl,
+  };
+}

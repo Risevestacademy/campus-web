@@ -1,21 +1,8 @@
-import { AdminSidebar } from "@/features/admin";
-import {
-  LogOutAction,
-  requireRouteAccess,
-  SessionUnavailable,
-} from "@/features/auth";
-import { CalendarPanel } from "@/features/calendar";
-import {
-  CampusShell,
-  PresenceDock,
-  PresenceSessionGate,
-  SidebarCollapseButton,
-} from "@/features/campus";
-import { FeedbackPopup } from "@/features/feedback";
-import { OwnProfileAction } from "@/features/profile";
+import { requireRouteAccess, SessionUnavailable } from "@/features/auth";
+import { PresenceDock } from "@/features/campus";
 
-import { OverviewPanelWithProfiles } from "../campus-overview-panel";
-import { cohortContextOf } from "../cohort-context";
+import { viewerOf } from "../cohort-context";
+import { CohortShell } from "../cohort-shell";
 import { requireCohortId } from "../require-cohort-id";
 
 export default async function AdministrationLayout({
@@ -32,36 +19,16 @@ export default async function AdministrationLayout({
     return <SessionUnavailable retryHref={access.retryHref} />;
   }
 
-  const viewer = {
-    id: access.session.user.id,
-    displayName: access.session.user.displayName,
-    avatarUrl: access.session.user.avatarUrl,
-  };
-
   return (
-    <PresenceSessionGate cohortId={id}>
-      <CampusShell
-        administrationPanel={
-          <AdminSidebar
-            cohortId={id}
-            collapseButton={<SidebarCollapseButton />}
-          />
-        }
-        CalendarPanel={CalendarPanel}
-        FeedbackPopup={FeedbackPopup}
-        LogOutAction={LogOutAction}
-        OwnProfileAction={OwnProfileAction}
-        OverviewPanel={OverviewPanelWithProfiles}
-        cohort={cohortContextOf(access.session, id)}
-        cohortId={id}
-        initialSidebarMode="admin"
-        viewer={viewer}
-      >
-        <div className="bg-shell-panel dark:border-shell-line min-w-0 flex-1 overflow-y-auto rounded-xl border">
-          {children}
-        </div>
-        <PresenceDock cohortId={id} viewer={viewer} />
-      </CampusShell>
-    </PresenceSessionGate>
+    <CohortShell
+      cohortId={id}
+      session={access.session}
+      initialSidebarMode="admin"
+    >
+      <div className="bg-shell-panel dark:border-shell-line min-w-0 flex-1 overflow-y-auto rounded-xl border">
+        {children}
+      </div>
+      <PresenceDock cohortId={id} viewer={viewerOf(access.session)} />
+    </CohortShell>
   );
 }

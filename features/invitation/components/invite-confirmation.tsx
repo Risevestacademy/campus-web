@@ -1,4 +1,4 @@
-import type { ApiClient } from "@/core/api/client";
+import { getServerApi } from "@/core/api/client/server";
 import { PREVIEW_PATH } from "@/core/navigation";
 
 import { readPendingInvite } from "../services/invite.service";
@@ -6,8 +6,8 @@ import { InviteActions } from "./invite-actions";
 import { inviteeDetails } from "./invite-details";
 import { inviteReadProblem } from "./invite-read-problem";
 
-export async function InviteConfirmation({ api }: { api: ApiClient }) {
-  const read = await readPendingInvite(api);
+export async function InviteConfirmation() {
+  const read = await readPendingInvite(await getServerApi());
   if (read.kind === "problem") {
     return inviteReadProblem(read.problem, PREVIEW_PATH);
   }

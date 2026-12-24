@@ -10,14 +10,13 @@ routes; the page that opens one (`/join/{code}`) belongs to `room-link`.
 
 `index.ts` is the only entry point.
 
-| Export                       | Composed by                                                                                                         |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `CalendarPanel`              | the three `app/campus/[id]` layouts, through `CampusShell`, which passes it `administrator` and the member's `role` |
-| `CalendarPage`               | `app/campus/[id]/(calendar)/calendar/page.tsx`                                                                      |
-| `CalendarOutcomeNotice`      | `app/campus/page.tsx` and the calendar page                                                                         |
-| `parseConnectOutcome`        | the same two pages, to read `?calendar=`                                                                            |
-| `CALENDAR_OUTCOME_PARAMETER` | the same two pages                                                                                                  |
-| `ConnectOutcome`             | the same two pages (type)                                                                                           |
+| Export                  | Composed by                                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `CalendarPanel`         | `app/campus/[id]/cohort-shell.tsx`, through `CampusShell`, which passes it `administrator` and the member's `role` |
+| `CalendarPage`          | `app/campus/[id]/(calendar)/calendar/page.tsx`                                                                     |
+| `CalendarOutcomeNotice` | `app/campus/page.tsx` and the calendar page                                                                        |
+| `parseConnectOutcome`   | the same two pages, to read `?calendar=` (`CALENDAR_OUTCOME_PARAMETER` in `@/core/navigation`)                     |
+| `ConnectOutcome`        | the same two pages (type)                                                                                          |
 
 ### The page
 

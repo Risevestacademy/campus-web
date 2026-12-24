@@ -17,10 +17,7 @@ import {
   parseFeedbackRecord,
 } from "@/features/admin/feedback/schemas/feedback.schema";
 import { parseFeedbackQuery } from "@/features/admin/feedback/schemas/feedback-query.schema";
-import {
-  firstSearchParameter,
-  parsePageNumber,
-} from "@/shared/lib/search-params";
+import { parsePageNumber } from "@/shared/lib/search-params";
 import { withQueryClient } from "@/tests/fixtures/query-client";
 
 const mockApi = await vi.hoisted(async () => {
@@ -81,7 +78,7 @@ describe("Admin page params eval (threshold: every case holds)", () => {
     it.each(HOSTILE_PAGES)(
       "resets the catalogue query for %j to Cohorts page 1",
       (page) => {
-        expect(parseAdministrationQuery("tracks", page)).toEqual({
+        expect(parseAdministrationQuery({ view: "tracks", page })).toEqual({
           view: "cohorts",
           page: 1,
         });
@@ -123,14 +120,11 @@ describe("Admin page params eval (threshold: every case holds)", () => {
     );
 
     it("reads only the first of a repeated feedback param", () => {
-      const first = firstSearchParameter(["reports", "feedback"]);
-
-      expect(first).toBe("reports");
       expect(
         parseFeedbackQuery({
-          tab: firstSearchParameter(["nope", "reports"]),
-          page: firstSearchParameter(["-3", "2"]),
-          filter: firstSearchParameter([]),
+          tab: ["nope", "reports"],
+          page: ["-3", "2"],
+          filter: [],
         }),
       ).toMatchObject({ tab: "feedback", page: 1, filter: "all" });
     });
@@ -164,7 +158,9 @@ describe("Admin page params eval (threshold: every case holds)", () => {
     it("never requests a fractional page from campus-api", async () => {
       render(
         withQueryClient(
-          await AdministrationCatalogue({ view: "tracks", page: "1.5" }),
+          await AdministrationCatalogue({
+            query: parseAdministrationQuery({ view: "tracks", page: "1.5" }),
+          }),
         ),
       );
 

@@ -1,17 +1,14 @@
 import Link from "next/link";
 
-import { parseAdministrationQuery } from "./catalogue/administration-query.schema";
+import type { AdministrationQuery } from "./catalogue/administration-query.schema";
 import { CohortCatalogue } from "./cohorts/components/cohort-catalogue";
 import { TrackCatalogue } from "./tracks/components/track-catalogue";
 
 export async function AdministrationCatalogue({
-  view,
-  page,
+  query,
 }: {
-  view?: string;
-  page?: string;
+  query: AdministrationQuery;
 }) {
-  const query = parseAdministrationQuery(view, page);
   const catalogue =
     query.view === "tracks"
       ? await TrackCatalogue({ page: query.page })

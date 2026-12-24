@@ -2,22 +2,23 @@ import { render, screen } from "@testing-library/react";
 import { http } from "msw";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
-import { createApiClient } from "@/core/api/client";
 import { invitePreview } from "@/tests/fixtures/invites";
 import type { Reply } from "@/tests/fixtures/mock-api";
 
 import { InvitationOffer } from "../index";
 
-const mockApi = await vi.hoisted(async () => {
-  const { startMockApi } = await import("@/tests/fixtures/mock-api");
-  return startMockApi();
+const { mockApi, serverApi } = await vi.hoisted(async () => {
+  const { startMockServerApi } = await import("@/tests/fixtures/mock-api");
+  return startMockServerApi("https://api.example.test");
 });
+
+vi.mock("@/core/api/client/server", () => ({
+  getServerApi: () => Promise.resolve(serverApi),
+}));
 
 const API_ORIGIN = "https://api.example.test";
 const PREVIEW_URL = `${API_ORIGIN}/v1/invites/preview`;
 const TOKEN = "zHrjwba-bzFiiuyT5wb1OiuUQUdS619_DNNd0C6sFg0";
-
-const api = createApiClient({ baseUrl: API_ORIGIN });
 
 const failure =
   (status: number, code: string): Reply =>
@@ -29,7 +30,7 @@ function previewReplies(reply: Reply) {
 }
 
 async function renderOffer(token = TOKEN) {
-  render(await InvitationOffer({ api, token }));
+  render(await InvitationOffer({ token }));
 }
 
 function chips() {

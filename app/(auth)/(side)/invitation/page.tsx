@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { getServerApi } from "@/core/api/client/server";
 import {
   ForgetPreviousMember,
   isSignedOut,
@@ -39,12 +38,10 @@ export default async function InvitationPage() {
     );
   }
 
-  // The preview needs no session, but campus-api rate-limits per client
-  // address and only the default server client forwards the visitor's.
   return (
     <>
       {forgetPreviousMember}
-      <InvitationOffer api={await getServerApi()} token={token} />
+      <InvitationOffer token={token} />
     </>
   );
 }

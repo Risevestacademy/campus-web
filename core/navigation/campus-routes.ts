@@ -1,6 +1,8 @@
 import type { Route } from "next";
 
 const CAMPUS_PRE_JOIN_COMPLETION_PARAMETER = "prejoin";
+export const GO_TO_SPACE_PARAMETER = "goToSpace";
+export const CALENDAR_OUTCOME_PARAMETER = "calendar";
 const ROUTE_ORIGIN = "https://campus.invalid";
 
 // Typed routes cannot check runtime-built hrefs, so each builder casts here
@@ -15,6 +17,18 @@ export function calendarHref(cohortId: string): Route {
 
 export function campusJoinHref(cohortId: string): Route {
   return `${campusHref(cohortId)}/join` as Route;
+}
+
+// The map, walking the member into a space once world is ready.
+export function campusWalkHref(cohortId: string, spaceKey: string): Route {
+  const query = new URLSearchParams({ [GO_TO_SPACE_PARAMETER]: spaceKey });
+  return `${campusHref(cohortId)}?${query.toString()}` as Route;
+}
+
+// The calendar, saying how connecting Google went.
+export function calendarOutcomeHref(cohortId: string, outcome: string): Route {
+  const query = new URLSearchParams({ [CALENDAR_OUTCOME_PARAMETER]: outcome });
+  return `${calendarHref(cohortId)}?${query.toString()}` as Route;
 }
 
 function removeLegacyCampusPreJoinCompletion(activeHref: string): string {

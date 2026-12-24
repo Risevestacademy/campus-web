@@ -1,7 +1,12 @@
 import { z } from "zod";
 
 import { cohortRoleSchema } from "@/core/api/schemas";
-import { FIRST_PAGE, pageNumberSchema } from "@/shared/lib/search-params";
+import {
+  FIRST_PAGE,
+  firstSearchParameters,
+  pageNumberSchema,
+  type SearchParams,
+} from "@/shared/lib/search-params";
 
 import type { PeopleChip, PeopleQuery } from "../types/people.types";
 
@@ -20,14 +25,10 @@ const querySchema = z.object({
   page: pageNumberSchema.catch(FIRST_PAGE),
 });
 
-export function parsePeopleQuery(raw: {
-  members?: string;
-  role?: string;
-  q?: string;
-  track?: string;
-  page?: string;
-}): PeopleQuery {
-  const { members, role, q, track, page } = querySchema.parse(raw);
+export function parsePeopleQuery(params: SearchParams): PeopleQuery {
+  const { members, role, q, track, page } = querySchema.parse(
+    firstSearchParameters(params),
+  );
 
   return {
     scope: members,

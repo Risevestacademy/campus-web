@@ -17,9 +17,6 @@ const navigation = vi.hoisted(() => ({
 }));
 
 vi.mock("next/navigation", () => navigation);
-vi.mock("@/core/api/client/server", () => ({
-  getServerApi: () => Promise.resolve({ marker: "server-api" }),
-}));
 vi.mock("@/features/auth", () => ({
   requireRouteAccess: routeAccess.requireRouteAccess,
   SessionUnavailable: ({ retryHref }: { retryHref: string }) => (
@@ -64,10 +61,7 @@ describe("RoomLinkPage", () => {
     expect(routeAccess.requireRouteAccess).toHaveBeenCalledWith({
       kind: "room-link",
     });
-    expect(entering.enterRoomLink).toHaveBeenCalledExactlyOnceWith(
-      { marker: "server-api" },
-      CODE,
-    );
+    expect(entering.enterRoomLink).toHaveBeenCalledExactlyOnceWith(CODE);
   });
 
   it("encodes a space key that is not a plain word", async () => {

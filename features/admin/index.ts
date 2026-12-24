@@ -1,11 +1,15 @@
 export { AdminSidebar } from "./admin-sidebar";
 export { AdministrationCatalogue } from "./administration-catalogue";
+export { parseAdministrationQuery } from "./catalogue/administration-query.schema";
 export { CohortAdministrationOverview } from "./cohort-administration-overview";
 export { CohortCatalogue } from "./cohorts/components/cohort-catalogue";
 export { CohortTrackAdministration } from "./cohorts/components/cohort-track-administration";
 export { FeedbackAdministration } from "./feedback/components/feedback-administration";
+export { parseFeedbackQuery } from "./feedback/schemas/feedback-query.schema";
 export { InvitesAdministration } from "./invites/components/invites-administration";
+export { parseInvitesQuery } from "./invites/schemas/invite-query.schema";
 export { MapsAdministration } from "./maps/components/maps-administration";
 export { PeopleAdministration } from "./people/components/people-administration";
 export { PersonAdministration } from "./people/components/person-administration";
+export { parsePeopleQuery } from "./people/schemas/people-query.schema";
 export { parsePersonId } from "./people/schemas/person-id.schema";

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { CohortTrackAdministration } from "@/features/admin";
 import { requireRouteAccess, SessionUnavailable } from "@/features/auth";
-import { firstSearchParameter } from "@/shared/lib/search-params";
+import { parsePageNumber, type SearchParams } from "@/shared/lib/search-params";
 
 import { requireCohortId } from "../../require-cohort-id";
 
@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Tracks" };
 
 interface CohortTracksPageProps {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<SearchParams>;
 }
 
 export default async function CohortTracksPage({
@@ -28,9 +28,6 @@ export default async function CohortTracksPage({
   }
 
   return (
-    <CohortTrackAdministration
-      cohortId={id}
-      page={firstSearchParameter(page)}
-    />
+    <CohortTrackAdministration cohortId={id} page={parsePageNumber(page)} />
   );
 }

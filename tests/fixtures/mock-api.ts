@@ -1,6 +1,8 @@
 import { type SetupServer, setupServer } from "msw/node";
 import { vi } from "vitest";
 
+import { createApiClient } from "@/core/api/client";
+
 export const TEST_ORIGIN = "https://frontend.example.test";
 
 export interface RecordedRequest {
@@ -62,6 +64,13 @@ export function startMockApi(): MockApi {
     },
     close: () => server.close(),
   };
+}
+
+// For code that reads through getServerApi. Call inside vi.hoisted; the client
+// is made after startMockApi so it keeps MSW's fetch.
+export function startMockServerApi(baseUrl: string) {
+  const mockApi = startMockApi();
+  return { mockApi, serverApi: createApiClient({ baseUrl }) };
 }
 
 export function inOrder(...replies: Reply[]): Reply {

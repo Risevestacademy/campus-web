@@ -19,13 +19,13 @@ import {
 // /invitation, after the proxy moved ?token=… into a cookie (no session; the
 // token is the proof)
 const token = await readInviteToken();
-<InvitationOffer api={await getServerApi()} token={token} />;
+<InvitationOffer token={token} />;
 
 // /invitation without a token, signed out: say how to continue
 <MissingInviteLinkNotice />;
 
 // /preview, inside InvitationGate
-<InviteConfirmation api={await getServerApi()} />;
+<InviteConfirmation />;
 ```
 
 The root `proxy.ts` imports `moveInviteTokenToCookie` from `proxy.ts` (no
@@ -39,10 +39,10 @@ proxy as a cookie spent by sign-in. Once the Google callback starts a session,
 the proxy expires the token, and campus-api's redirect back to `/invitation`
 renders `ResumeInvitation`, which sends the session on to `/preview`.
 
-The offer and the confirmation are async Server Components that take the
-route's server `ApiClient`; the missing-link notice is a client component.
-Pass the default `getServerApi()`, not `authentication: "none"`: only it
-forwards the visitor's address, which campus-api rate-limits on.
+The offer and the confirmation are async Server Components that read
+through the default `getServerApi()` themselves, not `authentication:
+"none"`: only it forwards the visitor's address, which campus-api
+rate-limits on. The missing-link notice is a client component.
 
 ## Modules
 

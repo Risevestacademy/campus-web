@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 
+import { CALENDAR_OUTCOME_PARAMETER } from "@/core/navigation";
 import { CohortGate } from "@/features/auth";
 import {
-  CALENDAR_OUTCOME_PARAMETER,
   CalendarOutcomeNotice,
   CalendarPage,
   parseConnectOutcome,
 } from "@/features/calendar";
-import { firstSearchParameter } from "@/shared/lib/search-params";
+import {
+  firstSearchParameters,
+  type SearchParams,
+} from "@/shared/lib/search-params";
 
 import { requireCohortId } from "../../require-cohort-id";
 
@@ -18,12 +21,11 @@ export default async function CohortCalendarPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<SearchParams>;
 }) {
   const id = await requireCohortId(params);
-  const outcome = parseConnectOutcome(
-    firstSearchParameter((await searchParams)[CALENDAR_OUTCOME_PARAMETER]),
-  );
+  const query = firstSearchParameters(await searchParams);
+  const outcome = parseConnectOutcome(query[CALENDAR_OUTCOME_PARAMETER]);
 
   return (
     <CohortGate cohortId={id}>

@@ -5,7 +5,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { createApiClient } from "@/core/api/client/create-api-client";
 
-import { enterRoomLink } from "./room-link-api.adapter";
+import { requestRoomLinkEntry } from "./room-link-api.adapter";
 
 const mockApi = await vi.hoisted(async () => {
   const { startMockApi } = await import("@/tests/fixtures/mock-api");
@@ -29,7 +29,7 @@ afterAll(() => {
   mockApi.close();
 });
 
-describe("enterRoomLink", () => {
+describe("requestRoomLinkEntry", () => {
   it("returns the cohort and space, and nothing else the reply carried", async () => {
     enterReplies(() =>
       HttpResponse.json({
@@ -45,7 +45,7 @@ describe("enterRoomLink", () => {
       }),
     );
 
-    await expect(enterRoomLink(api(), CODE)).resolves.toEqual({
+    await expect(requestRoomLinkEntry(api(), CODE)).resolves.toEqual({
       kind: "entered",
       cohortId: "c-1",
       spaceKey: "library",
@@ -58,7 +58,7 @@ describe("enterRoomLink", () => {
   ])("treats %s as unusable", async (_, code) => {
     enterReplies(() => new Response(null, { status: code }));
 
-    await expect(enterRoomLink(api(), CODE)).resolves.toEqual({
+    await expect(requestRoomLinkEntry(api(), CODE)).resolves.toEqual({
       kind: "unusable",
     });
   });
@@ -71,7 +71,7 @@ describe("enterRoomLink", () => {
   ])("is unavailable after %s", async (_, reply) => {
     enterReplies(reply);
 
-    await expect(enterRoomLink(api(), CODE)).resolves.toEqual({
+    await expect(requestRoomLinkEntry(api(), CODE)).resolves.toEqual({
       kind: "unavailable",
     });
   });

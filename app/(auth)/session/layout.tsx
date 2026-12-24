@@ -5,10 +5,7 @@ export default function AuthLayout({
 }) {
   return (
     <div data-surface-role="background" className="bg-background grid h-dvh">
-      <main
-        className="content-grid content-center items-center"
-        style={{ "--content-max-width": "37rem" } as React.CSSProperties}
-      >
+      <main className="content-grid content-center items-center [--content-max-width:37rem]">
         {children}
       </main>
     </div>

@@ -7,15 +7,15 @@ import {
   redirectSignedInVisitor,
   SignInPanel,
 } from "@/features/auth";
-import { firstSearchParameter } from "@/shared/lib/search-params";
+import {
+  firstSearchParameters,
+  type SearchParams,
+} from "@/shared/lib/search-params";
 
 export const metadata: Metadata = { title: "Sign in" };
 
 interface SignInPageProps {
-  searchParams: Promise<{
-    error?: string | string[];
-    returnTo?: string | string[];
-  }>;
+  searchParams: Promise<SearchParams>;
 }
 
 function createGoogleAuthHref(returnTo: string | undefined): string {
@@ -26,11 +26,10 @@ function createGoogleAuthHref(returnTo: string | undefined): string {
 }
 
 export default async function SignInPage({ searchParams }: SignInPageProps) {
-  const query = await searchParams;
-  const returnTo = firstSearchParameter(query.returnTo);
+  const { returnTo, error } = firstSearchParameters(await searchParams);
   await redirectSignedInVisitor(returnTo);
 
-  const errorMessage = authErrorMessage(firstSearchParameter(query.error));
+  const errorMessage = authErrorMessage(error);
   const googleAuthHref = createGoogleAuthHref(parseReturnTo(returnTo));
 
   return (

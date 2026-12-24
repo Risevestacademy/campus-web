@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { PeopleAdministration } from "@/features/admin";
+import { parsePeopleQuery, PeopleAdministration } from "@/features/admin";
 import { requireRouteAccess, SessionUnavailable } from "@/features/auth";
-import { firstSearchParameter } from "@/shared/lib/search-params";
+import type { SearchParams } from "@/shared/lib/search-params";
 
 import { requireCohortId } from "../../require-cohort-id";
 
@@ -10,13 +10,7 @@ export const metadata: Metadata = { title: "People" };
 
 interface PeoplePageProps {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{
-    members?: string | string[];
-    role?: string | string[];
-    q?: string | string[];
-    track?: string | string[];
-    page?: string | string[];
-  }>;
+  searchParams: Promise<SearchParams>;
 }
 
 export default async function PeoplePage({
@@ -36,13 +30,7 @@ export default async function PeoplePage({
   return (
     <PeopleAdministration
       cohortId={id}
-      rawQuery={{
-        members: firstSearchParameter(query.members),
-        role: firstSearchParameter(query.role),
-        q: firstSearchParameter(query.q),
-        track: firstSearchParameter(query.track),
-        page: firstSearchParameter(query.page),
-      }}
+      query={parsePeopleQuery(query)}
       viewer={{
         id: access.session.user.id,
         systemRole: access.session.user.systemRole,

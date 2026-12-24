@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
+import type { SearchParams } from "@/shared/lib/search-params";
 import { withQueryClient } from "@/tests/fixtures/query-client";
 
 const mockApi = await vi.hoisted(async () => {
@@ -18,6 +19,7 @@ vi.mock("next/headers", () => ({
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
+import { parseFeedbackQuery } from "../schemas/feedback-query.schema";
 import { FeedbackAdministration } from "./feedback-administration";
 
 const ada = {
@@ -97,13 +99,14 @@ function useFeedbackApi({
   );
 }
 
-async function renderPage(
-  rawQuery: Parameters<typeof FeedbackAdministration>[0]["rawQuery"] = {},
-) {
+async function renderPage(params: SearchParams = {}) {
   vi.stubEnv("API_BASE_URL", API_ORIGIN);
   render(
     withQueryClient(
-      await FeedbackAdministration({ cohortId: "c-1", rawQuery }),
+      await FeedbackAdministration({
+        cohortId: "c-1",
+        query: parseFeedbackQuery(params),
+      }),
     ),
   );
 }

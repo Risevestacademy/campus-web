@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-import { FIRST_PAGE, pageNumberSchema } from "@/shared/lib/search-params";
+import {
+  FIRST_PAGE,
+  firstSearchParameters,
+  pageNumberSchema,
+  type SearchParams,
+} from "@/shared/lib/search-params";
 
 import type {
   FeedbackFilter,
@@ -25,13 +30,10 @@ const querySchema = z.object({
   item: z.uuid().optional().catch(undefined),
 });
 
-export function parseFeedbackQuery(raw: {
-  tab?: string;
-  filter?: string;
-  page?: string;
-  item?: string;
-}): FeedbackQuery {
-  const { tab, filter, page, item } = querySchema.parse(raw);
+export function parseFeedbackQuery(params: SearchParams): FeedbackQuery {
+  const { tab, filter, page, item } = querySchema.parse(
+    firstSearchParameters(params),
+  );
   const known = TAB_FILTERS[tab];
   const chosen = known.find((candidate) => candidate === filter);
 

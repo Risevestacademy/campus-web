@@ -10,12 +10,28 @@ export const pageNumberSchema = z
 
 const pageNumberOrFirst = pageNumberSchema.catch(FIRST_PAGE);
 
-export function firstSearchParameter(
+// What Next hands a page: a key given twice arrives as an array.
+export type SearchParams = Readonly<
+  Record<string, string | string[] | undefined>
+>;
+
+function firstSearchParameter(
   value: string | string[] | undefined,
 ): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export function parsePageNumber(value: string | undefined): number {
-  return pageNumberOrFirst.parse(value);
+// Each key's first value, for a schema or a reader that takes one string.
+export function firstSearchParameters(
+  params: SearchParams,
+): Record<string, string | undefined> {
+  return Object.fromEntries(
+    Object.entries(params).map(
+      ([key, value]) => [key, firstSearchParameter(value)] as const,
+    ),
+  );
+}
+
+export function parsePageNumber(value: string | string[] | undefined): number {
+  return pageNumberOrFirst.parse(firstSearchParameter(value));
 }
