@@ -45,8 +45,9 @@ form and response data; `types/` holds outcomes. Server Components read with
 `getServerApi()`; client hooks mutate with `browserApi`.
 
 Another module is imported only through its `index.ts` (`../../tracks`), which
-exports what other modules use and no server-only component, so a client hook
-can import one. ESLint refuses a deeper path (`config/admin-module-imports.json`).
+exports what other modules use. An index a client hook imports holds no
+server-only component; `catalogue/`'s exports are for Server Components only.
+ESLint refuses a deeper path (`config/admin-module-imports.json`).
 Root files compose modules and may reach inside them.
 
 ## Contributing
