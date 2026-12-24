@@ -2,6 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { socialFor } from "@/core/realtime";
+import { freezeDate } from "@/tests/fixtures/frozen-date";
 import { clearPresence, seedPresence } from "@/tests/fixtures/nearby-presence";
 import { serverFrames } from "@/tests/fixtures/world-frames";
 
@@ -68,6 +69,7 @@ describe("useSendChat", () => {
   });
 
   it("keeps the budget when the composer leaves the screen and comes back", () => {
+    freezeDate();
     const send = connect();
     const first = renderHook(() => useSendChat(COHORT));
     for (let line = 0; line < 5; line += 1) {
@@ -107,6 +109,7 @@ describe("useSendChat", () => {
   });
 
   it("reports whether a line could go out before anything is done for it", () => {
+    freezeDate();
     connect();
     const { result } = renderHook(() => useSendChat(COHORT));
     expect(sendReadiness(COHORT)).toBe("ready");
