@@ -19,7 +19,7 @@ test.skip(
 );
 
 const CAMPUS = "/campus/c-3";
-const STORAGE = "https://storage.e2e.test";
+const STORAGE = "https://e2e.r2.cloudflarestorage.com";
 const COHORT_ID = "11111111-1111-4111-8111-111111111111";
 const SPACE_ID = "7c2f0a64-93d1-4a52-a5d7-0b6c9f4c2e11";
 const SENT = "88888888-8888-4888-8888-888888888888";

@@ -960,7 +960,7 @@ describe("Data privacy eval (threshold: every case holds)", () => {
       const upload = parseSignedUpload({
         method: "PUT",
         mediaId: "m-1",
-        uploadUrl: "https://storage.example.test/holding/m-1",
+        uploadUrl: "https://acc0.r2.cloudflarestorage.com/holding/m-1",
         headers: { "Content-Type": "image/webp" },
         expiresAt: "2026-11-14T12:10:00.000Z",
         ...UNEXPECTED,

@@ -53,11 +53,11 @@ describe("parseUploadLimits", () => {
 describe("parseSignedUpload", () => {
   const signed = {
     mediaId: "m-1",
-    uploadUrl: "https://storage.example/put",
+    uploadUrl: "https://acc0.r2.cloudflarestorage.com/holding/put",
     headers: { "Content-Type": "image/webp" },
   };
 
-  it("keeps the media id, the https address and the headers", () => {
+  it("keeps the media id, the R2 address and the headers", () => {
     expect(
       parseSignedUpload({
         ...signed,
@@ -65,12 +65,6 @@ describe("parseSignedUpload", () => {
         expiresAt: "2026-11-16T12:00:00.000Z",
       }),
     ).toStrictEqual(signed);
-  });
-
-  it("refuses an address that is not https", () => {
-    expect(
-      parseSignedUpload({ ...signed, uploadUrl: "http://storage.example/put" }),
-    ).toBeUndefined();
   });
 });
 

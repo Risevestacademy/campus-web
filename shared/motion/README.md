@@ -4,7 +4,8 @@ The motion module owns the member's reduced-motion preference.
 
 - `motion.ts` contains the stored-value parser and the pre-hydration
   initializer.
-- `motion-store.ts` synchronizes the document, local storage, and browser tabs.
+- `motion-store.ts` synchronizes the document, local storage, and browser tabs
+  through `shared/lib/stored-preference.ts`.
 - A member who chose to reduce motion has `data-motion="reduce"` on `<html>`.
   Without that choice, the operating-system setting applies.
 - `globals.css` redefines Tailwind's `motion-reduce:` and `motion-safe:`
