@@ -122,7 +122,7 @@ export function FeedbackForm({
               key={kindId}
               value={kindId}
               variant="outline"
-              className="data-pressed:border-cobalt-500 dark:data-pressed:border-cobalt-400 h-12 justify-start gap-2 rounded-xl px-4 text-sm hover:bg-[#E9ECF6] data-pressed:border-2 data-pressed:bg-[#E9ECF6] data-pressed:text-inherit dark:border-[#2B3B5F] dark:hover:bg-[#2B3B5F] dark:data-pressed:bg-[#2B3B5F]"
+              className="data-pressed:border-cobalt-500 dark:data-pressed:border-cobalt-400 hover:bg-shell-hover data-pressed:bg-shell-hover dark:border-shell-line h-12 justify-start gap-2 rounded-xl px-4 text-sm data-pressed:border-2 data-pressed:text-inherit"
             >
               <Icon aria-hidden size={18} />
               {label}
@@ -152,7 +152,7 @@ export function FeedbackForm({
           name="details"
           maxLength={DETAILS_MAX_LENGTH + 100}
           aria-invalid={errors.details ? true : undefined}
-          className="min-h-32 rounded-xl px-4 py-3 focus-visible:border-[#3155D6] dark:border-[#2B3B5F] dark:focus-visible:border-[#3155D6]"
+          className="focus-visible:border-cobalt-500 dark:border-shell-line min-h-32 rounded-xl px-4 py-3"
         />
         <FieldError message={errors.details} />
       </div>
@@ -205,7 +205,7 @@ export function FeedbackForm({
           type="button"
           variant="outline"
           size="sm"
-          className="hover:border-error-500 hover:bg-error-500 hover:text-error-50 dark:hover:border-error-500 dark:hover:bg-error-500 dark:hover:text-error-50 h-11 px-6 text-base dark:border-[#2B3B5F]"
+          className="hover:border-error-500 hover:bg-error-500 hover:text-error-50 dark:hover:border-error-500 dark:hover:bg-error-500 dark:hover:text-error-50 dark:border-shell-line h-11 px-6 text-base"
           onClick={onCancel}
         >
           Cancel

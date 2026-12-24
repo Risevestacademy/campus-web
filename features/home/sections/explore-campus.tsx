@@ -40,10 +40,7 @@ function CampusCapabilities() {
   return (
     <ol className="grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
       {capabilities.map(({ title, description }, index) => (
-        <li
-          key={title}
-          className="border-t border-[#D3DAE9] pt-6 dark:border-[#2b3b5f]"
-        >
+        <li key={title} className="border-shell-line border-t pt-6">
           <span className="text-primary dark:text-accent text-base font-semibold md:text-[1.25rem] lg:text-[1.5rem]">
             {String(index + 1).padStart(2, "0")}
           </span>
@@ -85,7 +82,7 @@ export function ExploreCampusSection() {
           </p>
         </div>
 
-        <div className="mt-10 rounded-2xl bg-[#EFFAFF] p-2 md:mt-12 md:p-4 dark:bg-[#1F2940]">
+        <div className="dark:bg-shell-panel mt-10 rounded-2xl bg-[#EFFAFF] p-2 md:mt-12 md:p-4">
           <ThemedImage
             light={campusMap}
             dark={campusMapDark}

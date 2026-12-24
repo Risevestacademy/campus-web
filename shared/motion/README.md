@@ -16,6 +16,10 @@ The motion module owns the member's reduced-motion preference.
 - The campus map's camera and avatar movement read the choice through
   `features/campus-world/services/reduced-motion.ts`, which checks the
   attribute before the media query.
+- `curves.ts` holds the house easing curves for Motion. `globals.css`
+  defines the same curves as `--ease-out` and `--ease-in-out` (which replace
+  Tailwind's own), next to the `--duration-*` tokens; `curves.test.ts` fails if
+  they drift apart.
 - CSS that cannot use the Tailwind variants pairs
   `@media (prefers-reduced-motion: reduce)` with a
   `:root[data-motion="reduce"]` rule.

@@ -245,8 +245,8 @@ function CropDialog({
             className="bg-muted h-1.5 overflow-hidden rounded-full"
           >
             <div
-              className="bg-primary h-full transition-[width]"
-              style={{ width: `${activity.progress * 100}%` }}
+              className="bg-primary h-full w-full origin-left transition-transform duration-(--duration-base) ease-out motion-reduce:transition-none"
+              style={{ transform: `scaleX(${activity.progress})` }}
             />
           </div>
         ) : null}

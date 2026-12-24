@@ -138,7 +138,7 @@ export function ParticipantRow({
               onMouseDown={keepFocus}
               className={cn(
                 buttonVariants({ variant: "ghost", size: "icon-xs" }),
-                "hover:bg-shell-panel rounded-full text-[#2443B3] dark:text-[#9DADE7]",
+                "hover:bg-shell-panel text-brand-foreground rounded-full",
               )}
             >
               <Icon aria-hidden size={14} weight="regular" />

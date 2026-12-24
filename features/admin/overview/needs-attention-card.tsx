@@ -24,7 +24,7 @@ export function NeedsAttentionCard({
   return (
     <section
       aria-labelledby="needs-attention-heading"
-      className="border-border grid content-start gap-5 rounded-2xl border p-6 dark:border-[#2B3B5F]"
+      className="border-border dark:border-shell-line grid content-start gap-5 rounded-2xl border p-6"
     >
       <header className="flex items-baseline justify-between gap-4">
         <h2
@@ -48,7 +48,7 @@ export function NeedsAttentionCard({
             return (
               <li
                 key={item.id}
-                className="flex items-center gap-4 rounded-xl bg-[#EFFAFF] p-3 dark:bg-[#2B3B5F]"
+                className="dark:bg-shell-hover flex items-center gap-4 rounded-xl bg-[#EFFAFF] p-3"
               >
                 <span
                   role="img"

@@ -22,12 +22,16 @@ function readStoredPreferences() {
   }
 }
 
+// globals.css reads this attribute to keep a closed sidebar shut at first paint
+// and after, so it must follow every change, this tab's or another's.
+function syncSidebarAttribute(sidebarOpen: boolean): void {
+  document.documentElement.dataset.sidebarOpen = String(sidebarOpen);
+}
+
 function writeStoredPreferences(
   preferences: ReturnType<typeof readStoredPreferences>,
 ): void {
-  document.documentElement.dataset.sidebarOpen = String(
-    preferences.sidebarOpen,
-  );
+  syncSidebarAttribute(preferences.sidebarOpen);
 
   try {
     window.localStorage.setItem(
@@ -98,6 +102,7 @@ export function subscribeToSidebar(onStoreChange: () => void): () => void {
   function handleStorage(event: StorageEvent): void {
     if (event.key !== null && event.key !== SIDEBAR_STORAGE_KEY) return;
 
+    syncSidebarAttribute(readStoredPreferences().sidebarOpen);
     onStoreChange();
   }
 

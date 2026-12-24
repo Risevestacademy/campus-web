@@ -86,3 +86,4 @@ export {
   type WorldSocialMessage,
 } from "./social-channel";
 export { parseSocketClose } from "./socket-close.schema";
+export { ownRemovalPosition } from "./staff-action";
