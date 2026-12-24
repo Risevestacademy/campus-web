@@ -232,14 +232,22 @@ describe("PersonDetail", () => {
       ).toBeVisible();
     });
 
-    it("shows dashes, not NaN, when classes are counted but none is listed", () => {
+    it("keeps the tallied figures and dashes only the average when no class is listed", () => {
       renderDetail(
         person(),
-        attended([], { classes: 3, partial: 0, absent: 0 }),
+        attended([], { classes: 3, partial: 1, absent: 1 }, 60),
       );
 
+      expect(within(stat("Attendance")).getByText("60%")).toBeVisible();
+      expect(within(stat("Classes missed")).getByText("1")).toBeVisible();
       expect(within(stat("Avg time in class")).getByText("—")).toBeVisible();
       expect(screen.queryByText("NaN")).not.toBeInTheDocument();
+      expect(
+        screen.getByText(/classes behind these figures couldn.t be listed/),
+      ).toBeVisible();
+      expect(
+        screen.queryByText(/No class has been tallied/),
+      ).not.toBeInTheDocument();
     });
 
     it("shows dashes rather than wrong numbers when attendance can't be read", () => {

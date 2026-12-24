@@ -30,3 +30,29 @@ export const Default: Story = {
     ).toHaveLength(1);
   },
 };
+
+// Auto margins centre a block, not an inline image, so the dark image has to
+// lay out as a block like the light one.
+export const Dark: Story = {
+  args: { className: "mx-auto" },
+  decorators: [
+    (Story) => (
+      <div data-theme="dark" data-testid="frame">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const frame = canvas.getByTestId("frame").getBoundingClientRect();
+    const image = canvas
+      .getByRole("img", { name: "Your cohort" })
+      .getBoundingClientRect();
+
+    await expect(image.left - frame.left).toBeCloseTo(
+      frame.right - image.right,
+      0,
+    );
+    await expect(image.left).toBeGreaterThan(frame.left);
+  },
+};
