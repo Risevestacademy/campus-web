@@ -3,7 +3,6 @@
 import { type KeyboardEvent, useId, useState } from "react";
 
 import { cohortRoleSchema } from "@/core/api/schemas";
-import { isOptionOf } from "@/shared/lib/is-option-of";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { NativeSelect } from "@/shared/ui/native-select";
@@ -20,6 +19,7 @@ import type {
   SpaceGrantProblem,
 } from "../types/maps.types";
 import { useGrantOptions } from "./grant-options-context";
+import { isOptionOf } from "./is-option-of";
 
 const GRANT_PROBLEMS: Readonly<Record<SpaceGrantProblem, string | undefined>> =
   {
