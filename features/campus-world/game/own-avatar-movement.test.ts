@@ -11,6 +11,7 @@ import {
   type WalkEndedMessage,
   type WalkingMessage,
 } from "@/core/realtime";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 import { movementLayout } from "../testing/movement";
 import { createOwnAvatarMovement } from "./own-avatar-movement";
@@ -66,12 +67,10 @@ function startMovement(
     displayName: ADA.displayName,
     spriteKey: ADA.spriteKey,
   };
-  const snapshot = {
-    type: "snapshot" as const,
+  const snapshot = snapshotFrame({
     map: { id: "campus", version: "v1", width: 5, height: 4 },
     players: [ADA],
-    spaces: [],
-  };
+  });
   presence.getState().apply(welcome);
   presence.getState().apply(snapshot);
   movement.apply(welcome);

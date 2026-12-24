@@ -16,8 +16,8 @@ export function parseMotionPreference(stored: string | null): MotionPreference {
   return storedMotionPreferenceSchema.parse(stored);
 }
 
-// Inlined before hydration, where nothing can be imported: the one storage
-// read that guards by hand instead of parsing with Zod.
+// Inlined before hydration, where nothing can be imported, so its storage
+// read guards by hand instead of parsing with Zod.
 export const motionInitializerScript = String.raw`
 (() => {
   try {

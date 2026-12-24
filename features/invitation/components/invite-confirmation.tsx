@@ -1,11 +1,10 @@
 import type { ApiClient } from "@/core/api/client";
+import { PREVIEW_PATH } from "@/core/navigation";
 
 import { readPendingInvite } from "../services/invite.service";
 import { InviteActions } from "./invite-actions";
 import { inviteeDetails } from "./invite-details";
 import { inviteReadProblem } from "./invite-read-problem";
-
-const PREVIEW_PATH = "/preview";
 
 export async function InviteConfirmation({ api }: { api: ApiClient }) {
   const read = await readPendingInvite(api);

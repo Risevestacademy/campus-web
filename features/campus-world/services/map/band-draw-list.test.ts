@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import type { TiledTileLayer } from "../../schemas/campus-map.schema";
 import { buildBandDrawList } from "./band-draw-list";
-import type { TiledTileLayer } from "./layer-bands";
 
 const FLIPPED_HORIZONTALLY = 0x80000000;
 

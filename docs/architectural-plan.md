@@ -602,10 +602,10 @@ variables, and content published to Sanity.
    `core/api/schemas`.
 5. **Send an allow-list.** Request bodies and analytics events name what they
    send (a `Pick` type, `changedFields`, a per-event schema). Never spread a
-   received object into a request, and never build one with `.omit`, which
-   sends any field added later.
+   received object into a request, and never build one with `.omit` (lint
+   bans it), which sends any field added later.
 6. **Refine last.** Keep an unrefined base schema and add `.refine` at the
-   end; `.pick`, `.omit` and `parseForm` need the base shape.
+   end; `.pick` and `parseForm` need the base shape.
 7. **No input in errors.** Error messages and Zod issues name the field, never
    the value that failed. `reportInput` is banned.
 8. **One parse per page for params.** A page parses its search params once,
@@ -618,8 +618,8 @@ variables, and content published to Sanity.
 10. **Storage is untrusted.** Read JSON from `localStorage` with
     `parseJson(schema, text)` and fall back to defaults. Bound any stored value
     that schedules work: a stored session expiry is ignored when it is more
-    than one access-token lifetime ahead. The sidebar's pre-hydration inline
-    script is the one hand-written guard, because it cannot import Zod.
+    than one access-token lifetime ahead. The pre-hydration inline scripts
+    (theme, motion, sidebar) guard by hand, because they cannot import Zod.
 11. **Pin hosts.** A URL taken from data (a published manifest, an asset link)
     must match the configured origin before anything fetches it.
     Configuration that is interpolated into a hostname is validated at build
