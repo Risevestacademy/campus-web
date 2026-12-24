@@ -102,7 +102,7 @@ export function PeopleChips({
                   trackId: query.trackId,
                 })}
                 aria-current={chip === query.chip ? "true" : undefined}
-                className="border-border dark:aria-[current=true]:bg-primary inline-flex items-center rounded-full border px-4 py-2 text-sm hover:bg-[#E9ECF6] aria-[current=true]:border-transparent aria-[current=true]:bg-[#152228] aria-[current=true]:text-[#F7F7F7] dark:border-[#2B3B5F] dark:hover:bg-[#2B3B5F]"
+                className="border-border dark:aria-[current=true]:bg-primary hover:bg-shell-hover dark:border-shell-line inline-flex items-center rounded-full border px-4 py-2 text-sm aria-[current=true]:border-transparent aria-[current=true]:bg-[#152228] aria-[current=true]:text-neutral-50"
               >
                 {CHIP_LABELS[chip]}
                 {count === undefined ? null : ` ${count}`}
@@ -129,7 +129,7 @@ export function PeopleScopeTabs({
 }) {
   return (
     <nav aria-label="Current or former members">
-      <ul className="border-border flex gap-6 border-b dark:border-[#2B3B5F]">
+      <ul className="border-border dark:border-shell-line flex gap-6 border-b">
         {(["current", "former"] as const).map((scope) => (
           <li key={scope}>
             <Link

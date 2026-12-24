@@ -83,8 +83,8 @@ export function AdminSidebar({
             href={href}
             aria-current={isCurrentPage(pathname, href) ? "page" : undefined}
             className={cn(
-              "text-foreground-secondary hover:text-foreground flex min-h-10 items-center gap-3 rounded-lg px-2 text-sm font-medium transition-colors duration-150 hover:bg-[#E9ECF6] dark:hover:bg-[#2B3B5F]",
-              "aria-[current=page]:text-primary aria-[current=page]:bg-[#E9ECF6] dark:aria-[current=page]:bg-[#2B3B5F] dark:aria-[current=page]:text-[#F7F7F7]",
+              "text-foreground-secondary hover:text-foreground hover:bg-shell-hover flex min-h-10 items-center gap-3 rounded-lg px-2 text-sm font-medium transition-colors duration-150",
+              "aria-[current=page]:text-primary aria-[current=page]:bg-shell-hover dark:aria-[current=page]:text-foreground",
             )}
           >
             <Icon aria-hidden size={18} />

@@ -419,8 +419,15 @@ describe("CalendarPage", () => {
 
       act(() => setAddress(`${CALENDAR}?view=day&date=2026-11-02`));
 
+      // The page names the day in the reader's locale ("Nov 2, 2026" or
+      // "2 Nov 2026"), so the expected heading is formatted the same way.
+      const dayHeading = new Intl.DateTimeFormat(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }).format(new Date(2026, 10, 2));
       expect(
-        await screen.findByRole("heading", { name: /Nov.*2.*2026/ }),
+        await screen.findByRole("heading", { name: dayHeading }),
       ).toBeVisible();
     });
   });

@@ -36,10 +36,15 @@ The goal is to create a frontend that is:
 
 root/  
 ├── app/  
+├── config/  
 ├── core/  
+├── design-system/  
 ├── features/  
 ├── shared/  
 └── assets/
+
+Each folder except `app/` has a README with its placement and dependency
+rules; `app/`'s role is the next section.
 
 ## app/
 
@@ -51,54 +56,62 @@ Responsible for:
 - Error boundaries.
 - Application composition.
 
+## config/
+
+Architecture rules read by lint and tests (`architecture-boundaries.json`,
+import restriction lists, `zod-restrictions.json`) and build-time environment
+validation (`environment/`).
+
 ## core/
 
 Contains infrastructure that supports multiple features.  
 core/  
+├── analytics/  
 ├── api/  
-├── media/  
-├── game/  
-├── components/  
-├── navigation/
-├── presence/
-├── session/
-└── realtime/
+├── navigation/  
+├── observability/  
+├── presence/  
+├── realtime/  
+├── seo/  
+├── session/  
+└── uploads/
+
+## design-system/
+
+Storybook foundation documentation. It may import `shared` only.
 
 ## features/
 
-Each feature owns its components, hooks, services, types and state  
-features/  
-├── auth/  
-├── component/  
+Each feature owns its components, hooks, services, types and state.  
+features/<feature>/  
+├── components/  
 ├── hooks/  
-├── services/  
 ├── schemas/  
-├── types/  
+├── services/  
 ├── store/  
-└── index.ts
+├── testing/  
+├── types/  
+├── index.ts  
+└── README.md
+
+A feature that adds to the root proxy or document also has `proxy.ts` or
+`document.ts`, which only those root files import.
 
 ## shared/
 
 shared/  
-├──components/  
-├── ui/  
-├── elements/  
-└── layout/  
-├── constants/  
-├── faqs.ts  
-├── variants.ts  
-└── navlinks.ts  
 ├── lib/  
-├── cn.ts  
-└── db.ts  
-└── types/
+├── motion/  
+├── styles/  
+├── theme/  
+└── ui/
 
 ## assets/
 
 assets/  
-├── images/  
+├── landing-page/  
 ├── svgs/  
-└── fonts/
+└── logo and icon SVGs
 
 #
 
@@ -472,13 +485,18 @@ your space instead, heard at full volume.
 
 # Audio and Video
 
-Communication belongs in:
+Calls, meetings and proximity audio belong to the campus feature:
 
-features/communication/
+features/campus/services/  
+├── media-session/  
+├── call-media/  
+├── livekit/  
+└── microphone-level/
 
-Infrastructure belongs in:
-
-core/media/
+The media-session contract is the seam: components read it, and the
+`call-media` and `livekit` adapters behind it do the LiveKit work. Runtime code
+loads `livekit-client` with `import()` so it stays out of the first load; lint
+allows type imports only (`config/livekit-imports.json`).
 
 Architecture:
 
@@ -623,12 +641,18 @@ features → shared
 
 core → shared
 
+design-system → shared
+
 Not allowed:
 
+features → features (route composition resolves cross-feature workflows)  
 shared → features  
 core → features  
 features → app  
 shared → app
+
+`config/architecture-boundaries.json` (eslint-plugin-boundaries) and
+`tests/architecture/*` enforce these rules.
 
 Feature internals should also remain private.
 
@@ -647,7 +671,7 @@ Each feature exposes its public API through index.ts
 
 Only generic components belong in:
 
-shared/components/ui/
+shared/ui/
 
 Examples:
 
@@ -772,49 +796,32 @@ The main branch should be protected from direct pushes.
 
 #
 
-# Testing Strategy (Pending)
+# Testing Strategy
 
-### Unit Tests
+### Unit tests and evals (Vitest, `unit` project)
 
-Test:
+- Tests sit next to their code as `*.test.ts(x)` and cover behaviour through
+  public interfaces: stores, services, reducers, hooks and components (React
+  Testing Library), with MSW for backend responses.
+- `tests/evals/` holds one suite per boundary (privacy, route protection,
+  presence, realtime and so on), each runnable alone as `pnpm eval:<name>`.
+- `tests/architecture/` lints fixture files to prove the import boundaries.
 
-- Proximity calculations.
-- Position interpolation.
-- Stores.
-- Services.
-- Utility functions.
-- Permission logic.
-- Business rules.
+### Storybook (Vitest, `storybook` project in Chromium)
 
-### Component Tests
+Stories double as interaction and accessibility tests through `play`
+functions. `pnpm eval:component-stories` requires a story for every
+`shared/ui` primitive.
 
-Test user behaviour using React Testing Library.
+### End-to-end (Playwright)
 
-### API Integration Tests
+Playwright drives the built app in Chromium, Firefox and WebKit against a local
+fake auth API, with Sanity and the world socket stubbed by route handlers.
 
-Use MSW to mock backend responses.
+### Gates
 
-### End-to-End Tests
-
-Playwright should cover core flows:
-
-Login  
-→ Enter Campus  
-→ Spawn Player
-
-Move Player  
-→ Enter Proximity  
-→ Start Communication
-
-Approach Desk  
-→ Sit  
-→ Join Classroom
-
-Open Notice Board  
-→ Read Announcement
-
-Enter Resource Centre  
-→ Open Resource
+`pnpm check` (lint, typecheck, format, unit tests and evals, Storybook tests and
+build, app build) runs before merge; `pnpm check:all` adds the end-to-end suite.
 
 # Performance Principles
 

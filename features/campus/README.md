@@ -232,6 +232,10 @@ browser media or `localStorage`.
 - Meeting motion animates opacity and transform strings only
   (`components/meeting-motion.ts`), and transforms settle on `none`: a
   transformed ancestor would re-anchor the fixed expanded grid.
+- The sidebar and chat columns snap their width (`campus-shell/shell-panel.tsx`)
+  and only their content fades and slides. Animating the width relayouts the
+  shell and resizes the map's canvas every frame. A closed sidebar's content is
+  `inert`, so it is out of the tab order and the accessibility tree.
 - The Active Campus map frame has `contain-layout` on purpose: it anchors the
   fixed expanded grid and its backdrop to the frame, clear of the chat panel.
 - Use `GLOSSARY.md` terms (Active Campus, Campus Shell, Join Gate, Presence

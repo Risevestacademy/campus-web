@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/shared/ui/button";
+import { LiveRegion } from "@/shared/ui/live-region";
 
 import { useCalendarModel } from "../hooks/use-calendar-model";
 import { rangeTitle } from "../services/calendar-labels";
@@ -105,7 +106,7 @@ export function CalendarPage({ cohortId }: Readonly<{ cohortId: string }>) {
         onStep={(direction) => navigation.step(direction, now)}
         onView={navigation.setView}
       />
-      <div role="status" className="shrink-0 empty:hidden">
+      <LiveRegion className="shrink-0">
         {notice ? (
           <p className="border-shell-line text-foreground-secondary flex items-center gap-3 border-b px-4 py-2 text-sm">
             {notice}
@@ -116,7 +117,7 @@ export function CalendarPage({ cohortId }: Readonly<{ cohortId: string }>) {
             ) : null}
           </p>
         ) : null}
-      </div>
+      </LiveRegion>
       <div
         className={
           model.dimmed || model.loading

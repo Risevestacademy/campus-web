@@ -25,7 +25,7 @@ function Fact({
   children: ReactNode;
 }) {
   return (
-    <div className="grid content-start gap-1 rounded-xl bg-[#EFFAFF] p-4 dark:bg-[#2B3B5F]">
+    <div className="dark:bg-shell-hover grid content-start gap-1 rounded-xl bg-[#EFFAFF] p-4">
       <dt className="text-foreground-secondary flex items-center gap-2 text-sm">
         <Icon aria-hidden size={16} />
         {label}
@@ -53,7 +53,7 @@ export function FeedbackDetail({
     <article
       aria-labelledby="feedback-detail-heading"
       className={cn(
-        "border-border grid content-start gap-6 rounded-3xl border p-6 dark:border-[#2B3B5F]",
+        "border-border dark:border-shell-line grid content-start gap-6 rounded-3xl border p-6",
         className,
       )}
     >
