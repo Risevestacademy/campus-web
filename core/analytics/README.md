@@ -44,9 +44,16 @@ Typed PostHog product analytics for Campus by Rise.
   `user-agent`, plus the member's address from Railway's `X-Real-IP` as
   `X-Forwarded-For`, so PostHog places events where the member is. Cookies,
   `Authorization` and a client-sent `X-Forwarded-For` never leave.
-- `static/` and `array/` paths go to the region's assets host, everything
-  else to `NEXT_PUBLIC_POSTHOG_HOST`. Both origins are pinned, so no path
-  reaches another host. Answers keep only caching and type headers.
+- Only the paths the SDK calls are forwarded: `e/`, `i/` and `flags/` to
+  `NEXT_PUBLIC_POSTHOG_HOST`, `static/` and `array/` to the region's assets
+  host. Any other path answers 404 and logs `analytics.proxy.refused`.
+  Recordings (`s/`) and surveys (`api/`) are off; turning one on means
+  adding its root to `RELAY_PATH` in `proxy.ts`.
+- Both origins are pinned and a redirect from PostHog is answered as it is,
+  never followed, so no path reaches another host. Answers keep only caching
+  and type headers.
+- PostHog has 10 s to begin its answer; after that the relay answers 502.
+- `eval:privacy` holds the hostile paths and the credential headers.
 - Next redirects `/relay/e/` to `/relay/e` (308) before the route runs, one
   same-origin round trip per batch; the relay puts PostHog's trailing slash
   back on API paths. `skipTrailingSlashRedirect` is not used: the invite
@@ -239,8 +246,9 @@ The Next.js adapter implements `profileSetupCompleted` by calling
 `after(() => captureServerAnalyticsEvent(...))`. The feature owns when and why
 the event is emitted; the adapter owns deferred PostHog delivery.
 
-No analytics endpoint is needed. A normal API endpoint reaches PostHog only
-when its successful feature service explicitly emits an event.
+Server events need no analytics endpoint. A normal API endpoint reaches
+PostHog only when its successful feature service explicitly emits an event.
+The browser's events go through the relay under Transport.
 
 ## Development verification
 
@@ -275,6 +283,6 @@ the non-production project token configured. Confirm:
    `token`.
 
 Playwright runs against a build that carries the token. Fixture tests block
-`*.posthog.com` and store a Reject before every page loads
-(`tests/e2e/support/analytics.ts`), so the banner never mounts over a click.
-A `NEXT_PUBLIC_POSTHOG_HOST` outside `posthog.com` would not be blocked.
+`*.posthog.com` and the relay path, and store a Reject before every page
+loads (`tests/e2e/support/analytics.ts`), so the banner never mounts over a
+click.

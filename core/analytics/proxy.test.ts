@@ -47,38 +47,6 @@ function relayRequest(pathAndQuery: string, init?: RequestInit) {
 }
 
 describe("createAnalyticsProxy", () => {
-  it("sends PostHog only the capture headers and the edge's member address", async () => {
-    const { handler, sent } = proxyWith();
-
-    await handler(
-      relayRequest("/e/", {
-        method: "POST",
-        body: "payload",
-        headers: {
-          accept: "*/*",
-          authorization: "Bearer campus-access",
-          "content-encoding": "gzip",
-          "content-type": "text/plain",
-          cookie: "campus_session=secret; campus_refresh=secret",
-          origin: "https://campus.example",
-          referer: "https://campus.example/campus/c-1",
-          "user-agent": "Browser/1.0",
-          "x-forwarded-for": "6.6.6.6",
-          "x-real-ip": "203.0.113.7",
-        },
-      }),
-    );
-
-    expect(Object.fromEntries(sent[0]!.headers)).toEqual({
-      accept: "*/*",
-      "content-encoding": "gzip",
-      "content-type": "text/plain",
-      "user-agent": "Browser/1.0",
-      "x-forwarded-for": "203.0.113.7",
-    });
-    expect(await sent[0]!.text()).toBe("payload");
-  });
-
   it.each([
     [
       "/static/recorder.js",
@@ -100,29 +68,6 @@ describe("createAnalyticsProxy", () => {
     await handler(relayRequest(pathAndQuery));
 
     expect(sent[0]!.url).toBe(upstream);
-  });
-
-  it("answers with PostHog's status and only its caching and type headers", async () => {
-    const { handler } = proxyWith(() =>
-      Promise.resolve(
-        new Response("{}", {
-          status: 200,
-          headers: {
-            "cache-control": "public, max-age=300",
-            "content-type": "application/json",
-            "set-cookie": "ph_session=1; Path=/",
-          },
-        }),
-      ),
-    );
-
-    const response = await handler(relayRequest("/array/phc_project/config"));
-
-    expect(response.status).toBe(200);
-    expect(Object.fromEntries(response.headers)).toEqual({
-      "cache-control": "public, max-age=300",
-      "content-type": "application/json",
-    });
   });
 
   it("forwards nothing when analytics is off", async () => {
@@ -150,6 +95,27 @@ describe("createAnalyticsProxy", () => {
     expect(logger.error).toHaveBeenCalledExactlyOnceWith(
       "analytics.proxy.failed",
       { errorName: "TypeError", method: "POST", status: 502 },
+    );
+  });
+
+  it("answers 502 when PostHog does not begin to answer in time", async () => {
+    const logger: Logger = { error: vi.fn(), info: vi.fn(), warn: vi.fn() };
+    const handler = createAnalyticsProxy({
+      configuration: () => CONFIGURATION,
+      fetch: ({ signal }) =>
+        new Promise((_resolve, reject) => {
+          signal.addEventListener("abort", () => reject(signal.reason));
+        }),
+      logger,
+      timeoutMs: 5,
+    });
+
+    const response = await handler(relayRequest("/e/", { method: "POST" }));
+
+    expect(response.status).toBe(502);
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+      "analytics.proxy.failed",
+      { errorName: "TimeoutError", method: "POST", status: 502 },
     );
   });
 

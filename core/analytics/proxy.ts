@@ -26,6 +26,11 @@ const RESPONSE_HEADERS = [
   "last-modified",
 ];
 const ASSET_ROOTS = new Set(["array", "static"]);
+// Every path the SDK calls with this configuration: plain segments under a
+// capture, config or script root. Recordings (/s/) and surveys (/api/) are
+// off; turning one on means adding its root here.
+const RELAY_PATH = /^\/(array|e|flags|i|static)(?:\/[\w.-]+)*\/?$/;
+const UPSTREAM_TIMEOUT_MS = 10_000;
 
 interface StreamingRequestInit extends RequestInit {
   duplex: "half";
@@ -35,6 +40,7 @@ export interface AnalyticsProxyOptions {
   configuration: () => AnalyticsConfiguration | undefined;
   fetch?: (request: Request) => Promise<Response>;
   logger: Logger;
+  timeoutMs?: number;
 }
 
 function copyHeaders(source: Headers, names: readonly string[]): Headers {
@@ -51,15 +57,21 @@ function copyHeaders(source: Headers, names: readonly string[]): Headers {
   return headers;
 }
 
-// The path only chooses a path on one of two pinned origins, so no request can
-// reach another host.
+// The path only chooses a listed path on one of two pinned origins, so no
+// request can reach another host or another PostHog route.
 function upstreamUrl(
   request: Request,
   configuration: AnalyticsConfiguration,
-): URL {
+): URL | undefined {
   const incoming = new URL(request.url);
   const path = incoming.pathname.slice(ANALYTICS_PROXY_PATH.length);
-  const isAsset = ASSET_ROOTS.has(path.split("/")[1] ?? "");
+  const root = RELAY_PATH.exec(path)?.[1];
+
+  if (!root) {
+    return undefined;
+  }
+
+  const isAsset = ASSET_ROOTS.has(root);
   const upstream = new URL(
     isAsset ? configuration.assetsHost : configuration.host,
   );
@@ -83,8 +95,20 @@ function upstreamHeaders(request: Request): Headers {
   return headers;
 }
 
+// Bounds the wait for PostHog's answer to begin. The body that follows is not
+// cut short, so a slow download of a script still completes.
+function answerDeadline(timeoutMs: number) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort(new DOMException("No answer in time.", "TimeoutError"));
+  }, timeoutMs);
+
+  return { clear: () => clearTimeout(timer), signal: controller.signal };
+}
+
 export function createAnalyticsProxy(options: AnalyticsProxyOptions) {
   const fetchUpstream = options.fetch ?? ((request: Request) => fetch(request));
+  const timeoutMs = options.timeoutMs ?? UPSTREAM_TIMEOUT_MS;
 
   return async function handleAnalyticsRequest(
     request: Request,
@@ -95,16 +119,31 @@ export function createAnalyticsProxy(options: AnalyticsProxyOptions) {
       return new Response(null, { status: 404 });
     }
 
+    const url = upstreamUrl(request, configuration);
+
+    if (!url) {
+      options.logger.warn("analytics.proxy.refused", {
+        method: request.method,
+        status: 404,
+      });
+      return new Response(null, { status: 404 });
+    }
+
+    const deadline = answerDeadline(timeoutMs);
+
     try {
       const init: StreamingRequestInit = {
         body: request.method === "POST" ? request.body : undefined,
         duplex: "half",
         headers: upstreamHeaders(request),
         method: request.method,
-        signal: request.signal,
+        // A redirect is answered as it is: following one could fetch a host
+        // that is not pinned.
+        redirect: "manual",
+        signal: AbortSignal.any([request.signal, deadline.signal]),
       };
-      const response = await fetchUpstream(
-        new Request(upstreamUrl(request, configuration), init),
+      const response = await fetchUpstream(new Request(url, init)).finally(
+        deadline.clear,
       );
 
       return new Response(response.body, {
