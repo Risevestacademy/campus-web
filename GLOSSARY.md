@@ -216,6 +216,8 @@ _Avoid_: Preview, self view
 A Call's room being recorded, as LiveKit reports it: on while a recorder is in
 the room, whoever started it. Everyone in the space sees a notice while it
 lasts, members who arrive mid-recording too, and nobody once they leave.
+Staff whom World names on the call (`mayRecord`) start and stop it, in room
+spaces only.
 _Avoid_: Meeting recording, capture
 
 **Transport seam**:

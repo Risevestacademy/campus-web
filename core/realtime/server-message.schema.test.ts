@@ -16,7 +16,10 @@ function frameText(value: unknown): string {
 const { mode: _mode, ...welcome } = serverFrames.welcome;
 
 const { userId: _lockedBy, ...lockChanged } = serverFrames.lockChanged;
-const { subscribeRadius: _subscribeRadius, ...call } = serverFrames.call.call!;
+const { subscribeRadius: _subscribeRadius, ...sentCall } =
+  serverFrames.call.call!;
+// World sends no mayRecord yet, which reads as false.
+const call = { ...sentCall, mayRecord: false };
 
 // Each frame as the parser hands it on: unread fields dropped, and a frame no
 // feature reads yet cut down to its type.
@@ -287,6 +290,25 @@ describe("parseServerMessage", () => {
       message: { type: "call", call: { ...call, hearing: "unknown" } },
     });
   });
+
+  it.each([
+    [true, true],
+    ["yes", false],
+    [null, false],
+  ])(
+    "reads mayRecord %j on a call as %s, so a value it cannot read offers no recording",
+    (mayRecord, read) => {
+      const frame = {
+        ...serverFrames.call,
+        call: { ...serverFrames.call.call, mayRecord },
+      };
+
+      expect(parseServerMessage(frameText(frame))).toEqual({
+        ok: true,
+        message: { type: "call", call: { ...call, mayRecord: read } },
+      });
+    },
+  );
 
   it("reads an error code world added after the last world:types as unknown", () => {
     const frame = { ...serverFrames.error, code: "RATE_LIMITED" };

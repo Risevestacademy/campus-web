@@ -48,6 +48,7 @@ const ROOM_CALL: ServerMessage = {
     token: "media-token",
     hearing: "room",
     audibleRadius: 6,
+    mayRecord: false,
   },
 };
 

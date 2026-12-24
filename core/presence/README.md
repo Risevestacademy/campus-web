@@ -81,6 +81,9 @@ status, statusUntil, spaceKey }>`. `status` is `available`, `busy`, `away` (or `
   chat files. It is null where the space has no call (the corridors), after the
   call ends, and from your own crossing or a `snapshot` until world sends the
   new call.
+- `mayRecord`: whether world lets you record the call you are in (`call.mayRecord`).
+  It is false until world sends a call, and from your own crossing, a `snapshot`
+  or a null call until it sends the next one. Rooms only is not decided here.
 - `spaceEnteredAt`: when, by this device's clock, you came into the space you
   stand in (`Date.now()`), set by your first `snapshot` and by your own
   `spaceChanged` into another space, and kept through a reconnect that puts
@@ -92,22 +95,22 @@ rendering on every `moved` tick. A `spaceChanged` does replace the person's
 entry, since it is the one movement the roster shows. KAPLAY reads `positions` each frame and
 keeps anything finer (pixels, step animation) itself.
 
-| Message             | participants                | positions                    |
-| ------------------- | --------------------------- | ---------------------------- |
-| `welcome`           | (sets `selfId`)             |                              |
-| `snapshot`          | replaced, with `spaceNames` | replaced, with the map       |
-| `joined`            | set, replacing any entry    | set                          |
-| `appearance`        | name and sprite updated     |                              |
-| `statusChanged`     | status and end updated ²    |                              |
-| `spaceChanged`      | space updated if present ¹  |                              |
-| `left`              | removed                     | removed                      |
-| `moved`             |                             | updated for known ids        |
-| `moveResult`        |                             | yours, from world's answer   |
-| `walking`           | (sets `walking`)            | yours, each step of a walk   |
-| `walkEnded`         | (clears `walking`)          | yours, where the walk ended  |
-| `positionCorrected` |                             | yours, where world moved you |
-| `spaces`            | (replaces `spaceNames`)     |                              |
-| `call`              | (sets `hearing`)            |                              |
+| Message             | participants                             | positions                    |
+| ------------------- | ---------------------------------------- | ---------------------------- |
+| `welcome`           | (sets `selfId`)                          |                              |
+| `snapshot`          | replaced, with `spaceNames`              | replaced, with the map       |
+| `joined`            | set, replacing any entry                 | set                          |
+| `appearance`        | name and sprite updated                  |                              |
+| `statusChanged`     | status and end updated ²                 |                              |
+| `spaceChanged`      | space updated if present ¹               |                              |
+| `left`              | removed                                  | removed                      |
+| `moved`             |                                          | updated for known ids        |
+| `moveResult`        |                                          | yours, from world's answer   |
+| `walking`           | (sets `walking`)                         | yours, each step of a walk   |
+| `walkEnded`         | (clears `walking`)                       | yours, where the walk ended  |
+| `positionCorrected` |                                          | yours, where world moved you |
+| `spaces`            | (replaces `spaceNames`)                  |                              |
+| `call`              | (sets `hearing`, `spaceId`, `mayRecord`) |                              |
 
 ¹ Your own `spaceChanged` into another space sets a held `hearing` to
 `awaiting`, and the roster is empty until World's next `call`. Otherwise

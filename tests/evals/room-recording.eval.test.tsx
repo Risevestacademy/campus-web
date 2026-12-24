@@ -1,18 +1,35 @@
-import { describe, expect, it } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Hearing } from "@/core/presence";
 import type { ServerMessage } from "@/core/realtime";
+import { RecordingControl } from "@/features/campus/components/recording-control";
+import { MediaSessionProvider } from "@/features/campus/services/media-session/media-session-provider";
+import {
+  type RecordingOutcome,
+  requestRecording,
+} from "@/features/campus/services/recording/recording-api.adapter";
+import { resetRecordingRequests } from "@/features/campus/store/recording-request-store";
+import { recordedSession } from "@/features/campus/testing/recorded-media-session";
 import {
   joinedMember,
   proximityCall,
 } from "@/tests/fixtures/call-media-member";
 import {
   ADA,
+  applyFrame,
+  callFrame,
+  clearPresence,
   GRACE,
   nearbyFrame,
+  seedPresence,
   spaceChangedFrame,
 } from "@/tests/fixtures/nearby-presence";
 import { serverFrames } from "@/tests/fixtures/world-frames";
+
+vi.mock("@/features/campus/services/recording/recording-api.adapter", () => ({
+  requestRecording: vi.fn(async () => "accepted"),
+}));
 
 const GRACE_MET_UNDER: Record<Hearing, ServerMessage[]> = {
   proximity: [nearbyFrame(GRACE)],
@@ -123,5 +140,50 @@ describe("room recording eval (required threshold: 8/8, notice on in every recor
     member.leave();
 
     expect(member.recordingNotice()).toBe(false);
+  });
+});
+
+const COHORT = "room-recording-eval";
+
+function controlFor(call: ServerMessage) {
+  seedPresence(COHORT);
+  applyFrame(COHORT, call);
+  render(
+    <MediaSessionProvider store={recordedSession().store}>
+      <RecordingControl cohortId={COHORT} />
+    </MediaSessionProvider>,
+  );
+  return screen.queryByRole("button", { name: "Record this space" });
+}
+
+describe("room recording control eval (required threshold: 3/3, a control only for staff world names in a room space, one request per press)", () => {
+  afterEach(() => {
+    clearPresence(COHORT);
+    resetRecordingRequests();
+    vi.mocked(requestRecording).mockClear();
+  });
+
+  it.each([
+    ["a member world did not name, in a room space", callFrame("room")],
+    [
+      "staff under proximity hearing",
+      callFrame("proximity", { mayRecord: true }),
+    ],
+  ])("offers no control to %s", (_case, call) => {
+    expect(controlFor(call)).not.toBeInTheDocument();
+  });
+
+  it("sends exactly one request for a double click", async () => {
+    let answer!: (outcome: RecordingOutcome) => void;
+    vi.mocked(requestRecording).mockImplementationOnce(
+      () => new Promise((resolve) => (answer = resolve)),
+    );
+    const record = controlFor(callFrame("room", { mayRecord: true }))!;
+
+    fireEvent.click(record);
+    fireEvent.click(record);
+    await act(async () => answer("accepted"));
+
+    expect(requestRecording).toHaveBeenCalledOnce();
   });
 });

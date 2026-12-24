@@ -152,6 +152,9 @@ export type Call = Simplify<
   Pick<PublishedCall, "url" | "token" | "audibleRadius"> & {
     hearing: Hearing;
     room?: string;
+    // World publishes no mayRecord yet, so a missing or unreadable one offers
+    // no recording. Pick it from PublishedCall once `pnpm world:types` has it.
+    mayRecord: boolean;
   }
 >;
 export type CallMessage = Simplify<
@@ -394,6 +397,7 @@ const callSchema = z.toZod<Call>()(
     token: z.string().min(1),
     hearing: orUnknown(["room", "proximity"]),
     audibleRadius: z.number().nonnegative(),
+    mayRecord: z.boolean().catch(false),
   }),
 );
 

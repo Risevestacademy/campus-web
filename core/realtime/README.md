@@ -153,11 +153,13 @@ result.
   `name`. A `snapshot` whose `spaces` is missing or malformed reads as `[]`,
   so a label never fails the handshake.
 - `call` keeps `url` and `token` (both non-empty), `hearing`, `audibleRadius`
-  (non-negative) and `room`; `call: null` means no call. `subscribeRadius` is
-  stripped. A space's `room` is `space:<cohort id>:<space id>`, and
-  `spaceIdOfRoom(room)` reads the space id from it (null for any other room),
-  which is how presence knows the campus-api space whose call you are in. A
-  `hearing` world added later reads as `"unknown"`.
+  (non-negative), `room` and `mayRecord`; `call: null` means no call.
+  `subscribeRadius` is stripped. A space's `room` is
+  `space:<cohort id>:<space id>`, and `spaceIdOfRoom(room)` reads the space id
+  from it (null for any other room), which is how presence knows the
+  campus-api space whose call you are in. A `hearing` world added later reads
+  as `"unknown"`. World does not publish `mayRecord` yet: a missing or
+  unreadable one reads as `false`, so no record control shows until it does.
   The token is a media secret: call media holds it only for the join
   that uses it.
 - Objects strip unknown fields rather than reject them. The schema's

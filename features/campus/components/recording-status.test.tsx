@@ -1,34 +1,12 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { Toaster } from "@/shared/ui/toast";
 
 import { useRecordingFeedback } from "../hooks/use-recording-feedback";
-import type { MeetingMediaTransportCallbacks } from "../services/media-session/contracts";
 import { MediaSessionProvider } from "../services/media-session/media-session-provider";
-import { createMediaSessionStore } from "../services/media-session/media-session-store";
-import { noopMeetingMediaTransport } from "../services/media-session/meeting-media-transport";
+import { recordedSession } from "../testing/recorded-media-session";
 import { RecordingStatus } from "./recording-status";
-
-function recordedSession() {
-  let session: MeetingMediaTransportCallbacks | undefined;
-  const store = createMediaSessionStore({
-    mediaDevices: null,
-    transport: {
-      ...noopMeetingMediaTransport,
-      connect(callbacks) {
-        session = callbacks;
-        return () => undefined;
-      },
-    },
-  });
-  store.getState().connect();
-  return {
-    transportReports: (recording: boolean) =>
-      act(() => session?.onRecordingChange(recording)),
-    store,
-  };
-}
 
 describe("RecordingStatus", () => {
   it("says the space is being recorded only while LiveKit reports it", () => {

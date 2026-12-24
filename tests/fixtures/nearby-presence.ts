@@ -45,7 +45,10 @@ export const MEDIA_TOKEN = "media-token";
 // A space id is a UUID, the only form presence reads as one.
 export const LIBRARY_ID = "33333333-3333-4333-8333-333333333333";
 
-export function callFrame(hearing: Call["hearing"]): ServerMessage {
+export function callFrame(
+  hearing: Call["hearing"],
+  { mayRecord = false }: { mayRecord?: boolean } = {},
+): ServerMessage {
   return {
     type: "call",
     call: {
@@ -54,6 +57,7 @@ export function callFrame(hearing: Call["hearing"]): ServerMessage {
       token: MEDIA_TOKEN,
       hearing,
       audibleRadius: 6,
+      mayRecord,
     },
   };
 }
