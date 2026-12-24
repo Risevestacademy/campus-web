@@ -52,6 +52,7 @@ import {
   sanityConfiguration,
   stubSanityFetch,
 } from "@/features/campus-world/testing/sanity-map-fixture";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 vi.mock("@/features/auth", () => ({
   CohortGate: ({
@@ -87,9 +88,7 @@ const WORLD_MAP = {
 
 function connectedPresence() {
   const store = createPresenceStore();
-  store
-    .getState()
-    .apply({ type: "snapshot", map: WORLD_MAP, players: [], spaces: [] });
+  store.getState().apply(snapshotFrame({ map: WORLD_MAP }));
   return store;
 }
 
@@ -548,17 +547,16 @@ describe("Campus world eval (required threshold: 22/22)", () => {
     );
     await expectWorldReady();
     act(() => {
-      store.getState().apply({
-        type: "snapshot",
-        map: {
-          height: mapFixture.height,
-          id: "campus",
-          version: "version-2",
-          width: mapFixture.width,
-        },
-        players: [],
-        spaces: [],
-      });
+      store.getState().apply(
+        snapshotFrame({
+          map: {
+            height: mapFixture.height,
+            id: "campus",
+            version: "version-2",
+            width: mapFixture.width,
+          },
+        }),
+      );
     });
 
     await waitFor(() => {

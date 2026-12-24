@@ -1,0 +1,8 @@
+/* Storybook never fetches the two Google fonts: the fetch timed test runs out
+   on a slow network. A machine with them installed still draws them. */
+:root {
+  --font-bricolage-grotesque:
+    "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-instrument-sans:
+    "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+}

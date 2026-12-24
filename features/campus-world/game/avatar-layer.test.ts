@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createPresenceStore } from "@/core/presence";
 import { type Avatar, createWorldMovementChannel } from "@/core/realtime";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 import { fakeKaplay } from "../testing/fake-kaplay";
 import { addAvatarLayer } from "./avatar-layer";
@@ -58,12 +59,11 @@ function startLayerWith(
   const movement = createWorldMovementChannel();
   const send = vi.fn(() => true);
   movement.bind(send);
-  presence.getState().apply({
-    type: "snapshot",
-    map: { id: "campus", version: "v1", width: 60, height: 40 },
-    players,
-    spaces: [],
-  });
+  presence.getState().apply(
+    snapshotFrame({
+      players,
+    }),
+  );
 
   const canvas = document.createElement("canvas");
   canvas.setPointerCapture = vi.fn();
@@ -105,12 +105,9 @@ function admit(
     displayName: "Ada",
     spriteKey: null,
   };
-  const snapshot = {
-    type: "snapshot" as const,
-    map: { id: "campus", version: "v1", width: 60, height: 40 },
+  const snapshot = snapshotFrame({
     players,
-    spaces: [],
-  };
+  });
   presence.getState().apply(welcome);
   presence.getState().apply(snapshot);
   movement.apply(welcome);

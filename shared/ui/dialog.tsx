@@ -8,7 +8,7 @@ import { Button } from "@/shared/ui/button";
 
 // Transitions, not keyframes: opening then pressing Escape mid-animation
 // reverses from where the popup is instead of restarting.
-const ENTER_EASE = "ease-[cubic-bezier(0.23,1,0.32,1)]";
+const ENTER_EASE = "ease-out";
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;

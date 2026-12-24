@@ -9,6 +9,7 @@ import {
 } from "@/core/presence";
 import type { Avatar, ServerMessage } from "@/core/realtime";
 import { callFrame } from "@/tests/fixtures/nearby-presence";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 import type {
   Meeting,
@@ -54,16 +55,13 @@ const WELCOME: ServerMessage = {
   spriteKey: null,
 };
 
-const EVERYONE_HERE: ServerMessage = {
-  type: "snapshot",
-  map: { id: "campus", version: "v1", width: 60, height: 40 },
+const EVERYONE_HERE: ServerMessage = snapshotFrame({
   players: [
     avatar("ada", "Ada Lovelace"),
     avatar("grace", "Grace Hopper"),
     avatar("lin", null),
   ],
-  spaces: [],
-};
+});
 
 function nearby(...userIds: string[]): ServerMessage {
   return { type: "nearby", userIds };
@@ -161,15 +159,13 @@ describe("selectMeeting", () => {
   ) {
     return meetingAfter(
       WELCOME,
-      {
-        type: "snapshot",
-        map: { id: "campus", version: "v1", width: 60, height: 40 },
+      snapshotFrame({
         players: [
           avatar("ada", "Ada Lovelace", "library"),
           avatar("grace", "Grace Hopper", "library"),
         ],
         spaces,
-      },
+      }),
       ...messages,
     );
   }

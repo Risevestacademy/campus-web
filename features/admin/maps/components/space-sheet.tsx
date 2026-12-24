@@ -2,7 +2,6 @@
 
 import { type FormEvent, useId, useState } from "react";
 
-import { isOptionOf } from "@/shared/lib/is-option-of";
 import { Button } from "@/shared/ui/button";
 import {
   Field,
@@ -33,6 +32,7 @@ import type {
   SpaceSettings,
   SpaceUpdateProblem,
 } from "../types/maps.types";
+import { isOptionOf } from "./is-option-of";
 import { SpaceAccessList } from "./space-access-list";
 import {
   ACCESS_LABELS,

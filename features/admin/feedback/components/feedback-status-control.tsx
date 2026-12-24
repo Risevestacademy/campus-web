@@ -45,7 +45,7 @@ export function FeedbackStatusControl({
         size="sm"
         disabled={isPending}
         onClick={() => setStatus(isOpen ? "resolved" : "open")}
-        className="dark:border-[#2B3B5F]"
+        className="dark:border-shell-line"
       >
         {isOpen ? (
           <CheckCircleIcon aria-hidden />

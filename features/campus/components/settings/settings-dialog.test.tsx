@@ -41,6 +41,7 @@ async function renderShell(logOut = vi.fn()) {
     createTestMediaDevice("camera-1", "videoinput", "FaceTime HD Camera"),
     createTestMediaDevice("camera-2", "videoinput", "USB Webcam"),
     createTestMediaDevice("mic-1", "audioinput", "Studio Microphone"),
+    createTestMediaDevice("mic-2", "audioinput", "USB Microphone"),
   ]);
   const store = createMediaSessionStore({
     mediaDevices: navigator.mediaDevices,
@@ -101,21 +102,27 @@ afterEach(() => {
 });
 
 describe("SettingsDialog", () => {
-  it("opens from the rail on Audio & video and switches cameras", async () => {
-    const { store } = await renderShell();
-    const dialog = await openSettings();
+  it.each([
+    ["Camera", "camera", "camera-2"],
+    ["Microphone", "microphone", "mic-2"],
+  ] as const)(
+    "opens from the rail on Audio & video and switches the %s",
+    async (name, source, deviceId) => {
+      const { store } = await renderShell();
+      const dialog = await openSettings();
 
-    expect(
-      within(dialog).getByRole("tab", { name: "Audio & video" }),
-    ).toHaveAttribute("aria-selected", "true");
-    const camera = within(dialog).getByRole("combobox", { name: "Camera" });
-    await waitFor(() => expect(camera).toBeEnabled());
-    fireEvent.change(camera, { target: { value: "camera-2" } });
+      expect(
+        within(dialog).getByRole("tab", { name: "Audio & video" }),
+      ).toHaveAttribute("aria-selected", "true");
+      const select = within(dialog).getByRole("combobox", { name });
+      await waitFor(() => expect(select).toBeEnabled());
+      fireEvent.change(select, { target: { value: deviceId } });
 
-    await waitFor(() => {
-      expect(store.getState().camera.selectedDeviceId).toBe("camera-2");
-    });
-  });
+      await waitFor(() => {
+        expect(store.getState()[source].selectedDeviceId).toBe(deviceId);
+      });
+    },
+  );
 
   it("previews the chosen camera without publishing it, and stops on request", async () => {
     const { store } = await renderShell();

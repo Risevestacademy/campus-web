@@ -2,6 +2,7 @@ import type { Route } from "next";
 
 import type { components } from "@/core/api/client";
 import type { Simplify } from "@/core/api/schemas";
+import type { INVITATION_PATH, PREVIEW_PATH } from "@/core/navigation";
 
 type Schemas = components["schemas"];
 
@@ -20,7 +21,7 @@ export type Session = Simplify<
   }
 >;
 
-export type InvitationPath = "/invitation" | "/preview";
+export type InvitationPath = typeof INVITATION_PATH | typeof PREVIEW_PATH;
 
 export type CampusRouteRequest =
   | {

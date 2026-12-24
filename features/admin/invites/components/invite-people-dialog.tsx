@@ -35,7 +35,7 @@ import {
 } from "./invite-popup";
 
 const SELECT_CLASS_NAME =
-  "border-input bg-background h-11 w-full appearance-none rounded-xl border px-3 pr-9 text-sm focus-visible:border-[#3155D6] dark:border-[#2B3B5F] dark:focus-visible:border-[#3155D6] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-transparent";
+  "border-input bg-background h-11 w-full appearance-none rounded-xl border px-3 pr-9 text-sm focus-visible:border-cobalt-500 dark:border-shell-line disabled:cursor-not-allowed disabled:opacity-50 dark:bg-transparent";
 
 const FAILURE_MESSAGES: Record<InviteCreateProblem, string> = {
   conflict: "Already has a pending invite, or is already in this cohort.",
@@ -303,7 +303,7 @@ export function InvitePeopleDialog({
         </ul>
       ) : null}
 
-      <ul className="grid gap-2 rounded-2xl bg-[#E9ECF6] p-4 text-sm dark:bg-[#2B3B5F]">
+      <ul className="bg-shell-hover grid gap-2 rounded-2xl p-4 text-sm">
         {REASSURANCES.map((line) => (
           <li key={line} className="flex items-start gap-3">
             <CheckIcon

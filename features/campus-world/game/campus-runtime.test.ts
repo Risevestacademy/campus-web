@@ -6,6 +6,7 @@ import {
   type Presence,
 } from "@/core/presence";
 import { createWorldMovementChannel } from "@/core/realtime";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 import { fakeKaplay, fakePreparedMap } from "../testing/fake-kaplay";
 import { fakeImage } from "../testing/sanity-map-fixture";
@@ -66,24 +67,24 @@ describe("createCampusRuntime", () => {
   it("draws the cohort's avatars with the map, and removes them when the game stops", async () => {
     const kaplay = fakeKaplay({ autoDraw: false });
     const presence = createPresenceStore();
-    presence.getState().apply({
-      type: "snapshot",
-      map: { id: "campus", version: "v1", width: 10, height: 10 },
-      players: [
-        {
-          userId: "ada",
-          x: 1,
-          y: 2,
-          facing: "up",
-          displayName: "Ada",
-          spriteKey: null,
-          status: "available",
-          statusUntil: null,
-          spaceKey: "_default",
-        },
-      ],
-      spaces: [],
-    });
+    presence.getState().apply(
+      snapshotFrame({
+        map: { id: "campus", version: "v1", width: 10, height: 10 },
+        players: [
+          {
+            userId: "ada",
+            x: 1,
+            y: 2,
+            facing: "up",
+            displayName: "Ada",
+            spriteKey: null,
+            status: "available",
+            statusUntil: null,
+            spaceKey: "_default",
+          },
+        ],
+      }),
+    );
     const starting = createCampusRuntime().start(
       container(),
       fakePreparedMap(kaplay.module),

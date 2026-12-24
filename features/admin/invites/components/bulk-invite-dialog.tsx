@@ -156,7 +156,7 @@ export function BulkInviteDialog({
               type="button"
               variant="outline"
               size="sm"
-              className={`${POPUP_ACTION_CLASS_NAME} dark:border-[#2B3B5F]`}
+              className={`${POPUP_ACTION_CLASS_NAME} dark:border-shell-line`}
               onClick={clear}
             >
               Upload another file
@@ -239,7 +239,7 @@ export function BulkInviteDialog({
                 {imported.failed.map(({ line, email, reason }) => (
                   <tr
                     key={line}
-                    className="border-t border-[#D6E3EC] align-top dark:border-[#2B3B5F]"
+                    className="dark:border-shell-line border-t border-[#D6E3EC] align-top"
                   >
                     <td className="py-3 pr-3">Row {line}</td>
                     <td className="py-3 pr-3 [overflow-wrap:anywhere]">
@@ -259,7 +259,7 @@ export function BulkInviteDialog({
       ) : (
         <>
           <div className="grid gap-2">
-            <label className="focus-within:ring-ring/50 grid min-h-32 cursor-pointer place-items-center gap-1 rounded-2xl border-2 border-dashed border-[#D6E3EC] p-6 text-center text-sm focus-within:ring-3 hover:bg-[#E9ECF6] dark:border-[#2B3B5F] dark:hover:bg-[#2B3B5F]">
+            <label className="focus-within:ring-ring/50 hover:bg-shell-hover dark:border-shell-line grid min-h-32 cursor-pointer place-items-center gap-1 rounded-2xl border-2 border-dashed border-[#D6E3EC] p-6 text-center text-sm focus-within:ring-3">
               <FileTextIcon aria-hidden size={28} />
               <span className="font-medium">
                 {picked ? picked.file.name : "Choose a CSV file"}

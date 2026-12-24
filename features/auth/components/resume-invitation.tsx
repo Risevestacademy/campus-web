@@ -1,3 +1,5 @@
+import { INVITATION_PATH } from "@/core/navigation";
+
 import { renderWithAccess } from "./access-gate";
 import { SessionUnavailableNotice } from "./session-unavailable";
 
@@ -6,7 +8,7 @@ import { SessionUnavailableNotice } from "./session-unavailable";
 // sign-in. Nothing renders here except the outage notice.
 export async function ResumeInvitation() {
   return renderWithAccess(
-    { kind: "invitation", path: "/invitation" },
+    { kind: "invitation", path: INVITATION_PATH },
     null,
     SessionUnavailableNotice,
   );

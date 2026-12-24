@@ -27,3 +27,5 @@ The rules behind these live in "Validation and Data Privacy" in
 | `lib/forms/`               | `parseForm(schema, form)`: typed data or field errors ([README](lib/forms/README.md)) |
 | `lib/without-undefined.ts` | create bodies: drop keys read as absent                                               |
 | `lib/changed-fields.ts`    | update bodies: send only the fields that changed                                      |
+| `lib/parse-origin.ts`      | `readRequiredOrigin` and `readOptionalOrigin`: an origin from an environment variable |
+| `lib/stored-preference.ts` | `createStoredPreference`: one `localStorage` choice, kept in step across tabs         |
