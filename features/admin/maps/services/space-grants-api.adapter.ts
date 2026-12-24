@@ -1,12 +1,11 @@
 import type { ApiClient } from "@/core/api/client";
 
+import { recordProblem } from "../../record-problem";
 import { parseSpaceGrants } from "../schemas/space-grants.schema";
 import type {
   EndGrantOutcome,
-  EndGrantProblem,
   GrantTarget,
   SpaceGrantOutcome,
-  SpaceGrantProblem,
   SpaceGrantsRead,
 } from "../types/maps.types";
 
@@ -39,14 +38,6 @@ function bodyOf(target: GrantTarget) {
   }
 }
 
-const grantProblems: Readonly<Record<number, SpaceGrantProblem>> = {
-  400: "invalid",
-  401: "signed-out",
-  403: "forbidden",
-  404: "missing",
-  409: "conflict",
-};
-
 export async function grantSpaceAccess(
   api: ApiClient,
   spaceId: string,
@@ -61,20 +52,12 @@ export async function grantSpaceAccess(
       ? { kind: "granted" }
       : {
           kind: "problem",
-          problem: grantProblems[response.status] ?? "unavailable",
+          problem: recordProblem(response.status, { 409: "conflict" }),
         };
   } catch {
     return { kind: "problem", problem: "unavailable" };
   }
 }
-
-const endProblems: Readonly<Record<number, EndGrantProblem>> = {
-  400: "invalid",
-  401: "signed-out",
-  403: "forbidden",
-  404: "missing",
-  409: "already-ended",
-};
 
 export async function endSpaceGrant(
   api: ApiClient,
@@ -90,7 +73,7 @@ export async function endSpaceGrant(
       ? { kind: "ended" }
       : {
           kind: "problem",
-          problem: endProblems[response.status] ?? "unavailable",
+          problem: recordProblem(response.status, { 409: "already-ended" }),
         };
   } catch {
     return { kind: "problem", problem: "unavailable" };

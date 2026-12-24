@@ -1,5 +1,6 @@
 import type { ApiClient } from "@/core/api/client";
 
+import { recordProblem } from "../../record-problem";
 import {
   parseCampusMaps,
   parseMapProblems,
@@ -10,14 +11,12 @@ import {
 import type {
   EntryMapRead,
   MapPublishOutcome,
-  MapPublishProblem,
   MapSyncOutcome,
   MapSyncProblem,
   SpaceChanges,
   SpaceSettings,
   SpacesRead,
   SpaceUpdateOutcome,
-  SpaceUpdateProblem,
 } from "../types/maps.types";
 
 const SPACES_PER_PAGE = 100;
@@ -77,14 +76,6 @@ export async function listSpaces(
   return { kind: "unavailable" };
 }
 
-const updateProblems: Record<number, SpaceUpdateProblem> = {
-  400: "invalid",
-  401: "signed-out",
-  403: "forbidden",
-  404: "missing",
-  409: "kind-taken",
-};
-
 export async function updateSpace(
   api: ApiClient,
   id: string,
@@ -105,7 +96,7 @@ export async function updateSpace(
       ? { kind: "updated" }
       : {
           kind: "problem",
-          problem: updateProblems[response.status] ?? "unavailable",
+          problem: recordProblem(response.status, { 409: "kind-taken" }),
         };
   } catch {
     return { kind: "problem", problem: "unavailable" };
@@ -161,14 +152,6 @@ export async function syncMaps(
   }
 }
 
-const publishProblems: Record<number, MapPublishProblem> = {
-  400: "invalid",
-  401: "signed-out",
-  403: "forbidden",
-  404: "missing",
-  409: "refused",
-};
-
 export async function publishMap(
   api: ApiClient,
   mapId: string,
@@ -181,7 +164,7 @@ export async function publishMap(
       ? { kind: "published" }
       : {
           kind: "problem",
-          problem: publishProblems[response.status] ?? "unavailable",
+          problem: recordProblem(response.status, { 409: "refused" }),
         };
   } catch {
     return { kind: "problem", problem: "unavailable" };
