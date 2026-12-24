@@ -144,10 +144,14 @@ export function PersonDetail({
           <p className="text-foreground-secondary mt-4">
             We couldn&apos;t load this person&apos;s attendance. Try again.
           </p>
-        ) : runs.length === 0 ? (
+        ) : attendance.classes === 0 ? (
           <p className="text-foreground-secondary mt-4">
             No class has been tallied for {firstName} yet. A class is tallied
             once it has ended.
+          </p>
+        ) : runs.length === 0 ? (
+          <p className="text-foreground-secondary mt-4">
+            The classes behind these figures couldn&apos;t be listed.
           </p>
         ) : (
           <ul className="mt-4 grid">
