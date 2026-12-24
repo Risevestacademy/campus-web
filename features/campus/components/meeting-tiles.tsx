@@ -1,16 +1,12 @@
 "use client";
 
-import { MicrophoneIcon } from "@phosphor-icons/react/dist/ssr/Microphone";
-import { MicrophoneSlashIcon } from "@phosphor-icons/react/dist/ssr/MicrophoneSlash";
 import { cn } from "cn";
 import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
-import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useId } from "react";
 
-import { useMicrophoneLevelRef } from "../hooks/use-microphone-level-ref";
-import { useVideoDemandRef } from "../hooks/use-video-demand-ref";
-import type { VideoLayer } from "../services/media-session/contracts";
-import { useMediaSession } from "../services/media-session/media-session-provider";
+import { EASE_IN_OUT, EASE_OUT } from "@/shared/motion";
+
 import {
   meetingGridShape,
   splitAtCap,
@@ -18,21 +14,22 @@ import {
 } from "../services/meeting/meeting";
 import { browserMicrophoneLevelMeter } from "../services/microphone-level/browser-microphone-level";
 import type { MicrophoneLevelMeter } from "../services/microphone-level/microphone-level-meter";
-import { OWN_NAME } from "../services/own-name";
 import type {
   MeetingParticipant,
   MeetingTile,
   MeetingTileLayout,
 } from "../types/active-campus.types";
-import { MediaPublicationOutput } from "./media-publication-output";
 import {
-  EASE_IN_OUT,
-  EASE_OUT,
   meetingFadeVariants,
   meetingPresenceProps,
   meetingScaleVariants,
   meetingStripVariants,
 } from "./meeting-motion";
+import {
+  hasMicrophoneStatus,
+  MeetingTileContent,
+  tileNameOf,
+} from "./meeting-tile-content";
 import styles from "./meeting-tiles.module.css";
 
 export type MeetingTileMotionConfig = Readonly<{
@@ -55,165 +52,6 @@ export interface MeetingTilesProps {
   onTileActivate: (tile: MeetingTile, shouldAnimate: boolean) => void;
   shouldAnimate?: boolean;
   tiles: readonly MeetingTile[];
-}
-
-type FallbackMotionProps = Pick<
-  ComponentProps<typeof MediaPublicationOutput>,
-  "wrapFallback"
->;
-
-type ParticipantMediaProps = FallbackMotionProps &
-  Readonly<{ participant: MeetingParticipant }>;
-
-type RemoteMediaProps = ParticipantMediaProps &
-  Readonly<{ videoLayer: VideoLayer }>;
-
-const OWN_SCREEN_NAME = "Your screen";
-
-// Only while video shows, so a waiting tile's label keeps its contrast.
-const SCREEN_LETTERBOX_CLASS_NAME = "data-[video-state=visible]:bg-neutral-950";
-
-const screenNameOf = ({ name }: MeetingParticipant) => `${name}'s screen`;
-
-function LocalParticipantMedia({
-  wrapFallback,
-  participant,
-}: ParticipantMediaProps) {
-  const videoPublication = useMediaSession(
-    (state) => state.localPublications.camera,
-  );
-
-  return (
-    <MediaPublicationOutput
-      fallbackClassName={participant.avatarClassName}
-      fallbackInitials={participant.initial}
-      wrapFallback={wrapFallback}
-      label={`${participant.name} video`}
-      videoPublication={videoPublication}
-    />
-  );
-}
-
-function RemoteParticipantMedia({
-  wrapFallback,
-  participant,
-  videoLayer,
-}: RemoteMediaProps) {
-  const videoPublication = useMediaSession(
-    (state) => state.remotePublications[participant.id]?.camera,
-  );
-  const demandRef = useVideoDemandRef(participant.id, "camera", videoLayer);
-
-  return (
-    <MediaPublicationOutput
-      ref={demandRef}
-      fallbackClassName={participant.avatarClassName}
-      fallbackInitials={participant.initial}
-      wrapFallback={wrapFallback}
-      label={`${participant.name} video`}
-      videoPublication={videoPublication}
-    />
-  );
-}
-
-function ScreenShareMedia({
-  wrapFallback,
-  participant,
-  videoLayer,
-}: RemoteMediaProps) {
-  const videoPublication = useMediaSession(
-    (state) => state.remotePublications[participant.id]?.screen,
-  );
-  const demandRef = useVideoDemandRef(participant.id, "screen", videoLayer);
-
-  return (
-    <MediaPublicationOutput
-      ref={demandRef}
-      className={SCREEN_LETTERBOX_CLASS_NAME}
-      fallbackLabel={screenNameOf(participant)}
-      wrapFallback={wrapFallback}
-      fit="contain"
-      label={screenNameOf(participant)}
-      videoPublication={videoPublication}
-    />
-  );
-}
-
-function OwnScreenMedia({ wrapFallback }: FallbackMotionProps) {
-  const videoPublication = useMediaSession(({ screenShare }) =>
-    screenShare.status === "sharing" ? screenShare.publication : undefined,
-  );
-
-  return (
-    <MediaPublicationOutput
-      className={SCREEN_LETTERBOX_CLASS_NAME}
-      fallbackLabel={OWN_SCREEN_NAME}
-      wrapFallback={wrapFallback}
-      fit="contain"
-      label={OWN_SCREEN_NAME}
-      videoPublication={videoPublication}
-    />
-  );
-}
-
-type ParticipantVoiceProps = FallbackMotionProps &
-  Readonly<{
-    isLocal: boolean;
-    levelMeter: MicrophoneLevelMeter;
-    participant: MeetingParticipant;
-    // Describes the tile's button, whose label alone would hide this.
-    statusId: string;
-  }>;
-
-// A person's name and whether their microphone is on, over their video or
-// avatar, and a glow while they speak. The level is read from the audio
-// itself, so a muted microphone never glows.
-function ParticipantVoice({
-  isLocal,
-  levelMeter,
-  participant,
-  statusId,
-  wrapFallback = (nameplate) => nameplate,
-}: ParticipantVoiceProps) {
-  const microphone = useMediaSession((state) =>
-    isLocal
-      ? state.localPublications.microphone
-      : state.remotePublications[participant.id]?.microphone,
-  );
-  const live = microphone?.enabled === true;
-  const levelRef = useMicrophoneLevelRef(
-    live ? microphone.track : null,
-    levelMeter,
-  );
-  const MicIcon = live ? MicrophoneIcon : MicrophoneSlashIcon;
-
-  return (
-    <>
-      <span
-        ref={levelRef}
-        aria-hidden="true"
-        data-testid="speaking-glow"
-        className="pointer-events-none absolute inset-0 rounded-[12px] opacity-0 shadow-[inset_0_0_0_2px_var(--color-success),inset_0_0_18px_color-mix(in_oklab,var(--color-success)_50%,transparent)] transition-opacity duration-150 data-[speaking=true]:opacity-100 motion-reduce:transition-none"
-      />
-      <span className="pointer-events-none absolute inset-x-0 bottom-0 flex p-1.5">
-        {wrapFallback(
-          <span className="flex max-w-full min-w-0 items-center gap-1 rounded-full bg-black py-0.5 pr-2 pl-1.5 text-xs text-white">
-            <MicIcon
-              aria-hidden="true"
-              data-microphone={live ? "on" : "off"}
-              className="data-[microphone=off]:text-error data-[microphone=on]:text-success size-3.5 shrink-0"
-            />
-            <span id={statusId} className="sr-only">
-              {live ? "Microphone on" : "Microphone off"}
-            </span>
-            <span className="truncate">
-              {isLocal ? OWN_NAME : participant.name}
-            </span>
-          </span>,
-        )}
-      </span>
-    </>
-  );
 }
 
 const OPACITY_DURATION_MS = 180;
@@ -246,7 +84,7 @@ function trayRevealStyle({
   return {
     transitionProperty: "clip-path, opacity",
     transitionDuration: `${TRAY_REVEAL_MS}ms`,
-    transitionTimingFunction: `cubic-bezier(${EASE_OUT.join(",")})`,
+    transitionTimingFunction: "var(--ease-out)",
     transitionDelay: `${durationMs}ms`,
   };
 }
@@ -262,11 +100,6 @@ const backdropVariants = {
   }),
 };
 
-function tileNameOf({ kind, participant }: MeetingTile): string {
-  if (kind === "own-screen") return OWN_SCREEN_NAME;
-  return kind === "screen" ? screenNameOf(participant) : participant.name;
-}
-
 function tileLabel(
   tile: MeetingTile,
   isExpanded: boolean,
@@ -275,46 +108,6 @@ function tileLabel(
   const name = tileNameOf(tile);
   if (!isExpanded) return `Show expanded meeting view for ${name}`;
   return isFocused ? "Restore equal meeting view" : `Focus ${name}`;
-}
-
-type TileMediaProps = FallbackMotionProps &
-  Readonly<{
-    localParticipantId: MeetingParticipant["id"];
-    tile: MeetingTile;
-    videoLayer: VideoLayer;
-  }>;
-
-function TileMedia({
-  wrapFallback,
-  localParticipantId,
-  tile,
-  videoLayer,
-}: TileMediaProps) {
-  const { kind, participant } = tile;
-  if (kind === "own-screen") {
-    return <OwnScreenMedia wrapFallback={wrapFallback} />;
-  }
-  if (kind === "screen") {
-    return (
-      <ScreenShareMedia
-        wrapFallback={wrapFallback}
-        participant={participant}
-        videoLayer={videoLayer}
-      />
-    );
-  }
-  return participant.id === localParticipantId ? (
-    <LocalParticipantMedia
-      wrapFallback={wrapFallback}
-      participant={participant}
-    />
-  ) : (
-    <RemoteParticipantMedia
-      wrapFallback={wrapFallback}
-      participant={participant}
-      videoLayer={videoLayer}
-    />
-  );
 }
 
 function tileGeometryClassName(layout: MeetingTileLayout, isFocused: boolean) {
@@ -436,7 +229,6 @@ export function MeetingTiles({
               {shown.map((tile) => {
                 const isFocused = focusedTileId === tile.id;
                 const statusId = `${statusIdPrefix}-${tile.id}-microphone`;
-                const isPerson = tile.kind === "person";
 
                 return (
                   <motion.div
@@ -462,27 +254,22 @@ export function MeetingTiles({
                         type="button"
                         aria-label={tileLabel(tile, isExpanded, isFocused)}
                         aria-pressed={isExpanded ? isFocused : undefined}
-                        aria-describedby={isPerson ? statusId : undefined}
+                        aria-describedby={
+                          hasMicrophoneStatus(tile) ? statusId : undefined
+                        }
                         onClick={(event) =>
                           onTileActivate(tile, event.detail > 0)
                         }
                         className="bg-surface relative size-full cursor-pointer appearance-none border-0 p-0 outline-none"
                       >
-                        <TileMedia
-                          wrapFallback={wrapFallback}
+                        <MeetingTileContent
+                          levelMeter={levelMeter}
                           localParticipantId={localParticipantId}
+                          statusId={statusId}
                           tile={tile}
                           videoLayer={tileVideoLayer(layout, tile.id)}
+                          wrapFallback={wrapFallback}
                         />
-                        {isPerson ? (
-                          <ParticipantVoice
-                            wrapFallback={wrapFallback}
-                            isLocal={tile.participant.id === localParticipantId}
-                            levelMeter={levelMeter}
-                            participant={tile.participant}
-                            statusId={statusId}
-                          />
-                        ) : null}
                       </button>
                     </motion.div>
                   </motion.div>

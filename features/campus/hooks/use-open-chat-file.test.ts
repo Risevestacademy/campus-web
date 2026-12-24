@@ -4,10 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "@/shared/ui/toast";
 
 import { readFileLink } from "../services/chat/chat-attachment-api.adapter";
-import {
-  getGoneFileIdsSnapshot,
-  setChatDraft,
-} from "../store/chat-panel-store";
+import { chatPanelStore, setChatDraft } from "../store/chat-panel-store";
 import { useOpenChatFile } from "./use-open-chat-file";
 
 const replaceDocument = vi.hoisted(() => vi.fn());
@@ -88,7 +85,7 @@ describe("useOpenChatFile", () => {
     await act(() => result.current.open(FILE));
 
     expect(tab.close).toHaveBeenCalledOnce();
-    expect(getGoneFileIdsSnapshot()).toContain("m-1");
+    expect(chatPanelStore.getState().goneFileIds).toContain("m-1");
   });
 
   it("sends a signed-out member to sign in", async () => {

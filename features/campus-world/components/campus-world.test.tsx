@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createPresenceStore } from "@/core/presence";
 import { createWorldMovementChannel } from "@/core/realtime";
 import { toast } from "@/shared/ui/toast";
+import { snapshotFrame } from "@/tests/fixtures/snapshot-frame";
 
 import type { CampusGame, CampusRuntime } from "../game/campus-runtime";
 import type { CampusWorldDependencies } from "../hooks/campus-world-dependencies";
@@ -41,9 +42,7 @@ const WORLD_MAP = {
 
 function connectedPresence() {
   const store = createPresenceStore();
-  store
-    .getState()
-    .apply({ type: "snapshot", map: WORLD_MAP, players: [], spaces: [] });
+  store.getState().apply(snapshotFrame({ map: WORLD_MAP }));
   return store;
 }
 
@@ -249,12 +248,16 @@ describe("CampusWorld", () => {
 
   it("prepares world's placeholder map locally, walled only by its edges", async () => {
     const store = createPresenceStore();
-    store.getState().apply({
-      type: "snapshot",
-      map: { id: "placeholder", version: "placeholder", width: 5, height: 4 },
-      players: [],
-      spaces: [],
-    });
+    store.getState().apply(
+      snapshotFrame({
+        map: {
+          id: "placeholder",
+          version: "placeholder",
+          width: 5,
+          height: 4,
+        },
+      }),
+    );
     const { dependencies } = renderWorld(
       {
         loadKaplay: vi.fn(async () => ({}) as CampusMapModule),
@@ -291,12 +294,11 @@ describe("CampusWorld", () => {
     await expectReady();
 
     act(() => {
-      store.getState().apply({
-        type: "snapshot",
-        map: { ...WORLD_MAP, version: "version-2" },
-        players: [],
-        spaces: [],
-      });
+      store.getState().apply(
+        snapshotFrame({
+          map: { ...WORLD_MAP, version: "version-2" },
+        }),
+      );
     });
 
     await waitFor(() => {
@@ -322,12 +324,7 @@ describe("CampusWorld", () => {
     await expectReady();
 
     act(() => {
-      store.getState().apply({
-        type: "snapshot",
-        map: { ...WORLD_MAP },
-        players: [],
-        spaces: [],
-      });
+      store.getState().apply(snapshotFrame({ map: { ...WORLD_MAP } }));
     });
 
     expect(region()).toHaveAttribute("data-status", "ready");

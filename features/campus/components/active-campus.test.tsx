@@ -18,7 +18,7 @@ import {
 import { MediaSessionProvider } from "../services/media-session/media-session-provider";
 import { createMediaSessionStore } from "../services/media-session/media-session-store";
 import { WorldSessionProvider } from "../services/world-session/world-session-provider";
-import { closeChat, getChatOpenSnapshot } from "../store/chat-panel-store";
+import { chatPanelStore, closeChat } from "../store/chat-panel-store";
 import {
   createTestWorldSession,
   type TestWorldSession,
@@ -181,7 +181,7 @@ describe("ActiveCampus", () => {
         within(campusRail()).getByRole("button", { name: "Tasks" }),
       );
 
-      expect(getChatOpenSnapshot()).toBe(false);
+      expect(chatPanelStore.getState().open).toBe(false);
     });
 
     it("gives the sidebar back, as the member left it, when it closes", async () => {
@@ -195,7 +195,7 @@ describe("ActiveCampus", () => {
         ).getByRole("button", { name: "Close chat" }),
       );
 
-      await waitFor(() => expect(getChatOpenSnapshot()).toBe(false));
+      await waitFor(() => expect(chatPanelStore.getState().open).toBe(false));
       expect(window.localStorage.getItem("campus-sidebar")).toBe(saved);
     });
   });

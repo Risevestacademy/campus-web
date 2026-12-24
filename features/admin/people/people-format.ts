@@ -1,7 +1,7 @@
-import { COHORT_ROLE_PLURALS } from "@/core/api/schemas";
-import { formatUtcDay } from "@/shared/lib/date-format";
 import { firstNameOf } from "@/shared/lib/person-name";
 
+import { COHORT_ROLE_PLURALS } from "../role-labels";
+import { formatUtcDay } from "../utc-day";
 import type { PeopleChip, Person, RosterMember } from "./types/people.types";
 
 export const CHIP_LABELS: Readonly<Record<PeopleChip, string>> = {

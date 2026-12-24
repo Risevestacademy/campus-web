@@ -91,7 +91,7 @@ function PreparingCampus({
           role="progressbar"
         >
           <div
-            className="bg-accent h-full origin-left transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+            className="bg-accent h-full origin-left transition-transform duration-(--duration-base) ease-out motion-reduce:transition-none"
             style={{ transform: `scaleX(${artworkScale})` }}
           />
         </div>

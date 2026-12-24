@@ -36,7 +36,7 @@ export function FeedbackQueue({
   return (
     <section
       aria-label="Feedback"
-      className="border-border grid content-start gap-1 rounded-3xl border p-3 dark:border-[#2B3B5F]"
+      className="border-border dark:border-shell-line grid content-start gap-1 rounded-3xl border p-3"
     >
       <ul className="grid gap-1">
         {page.items.map((item) => (
@@ -49,7 +49,7 @@ export function FeedbackQueue({
                 itemId: item.id,
               })}
               aria-current={item.id === selectedId ? "true" : undefined}
-              className="aria-[current=true]:border-cobalt-500 dark:aria-[current=true]:border-cobalt-400 grid min-w-0 gap-2 rounded-2xl border border-transparent p-3 hover:bg-[#E9ECF6] aria-[current=true]:bg-[#E9ECF6] dark:hover:bg-[#2B3B5F] dark:aria-[current=true]:bg-[#2B3B5F]"
+              className="aria-[current=true]:border-cobalt-500 dark:aria-[current=true]:border-cobalt-400 hover:bg-shell-hover aria-[current=true]:bg-shell-hover grid min-w-0 gap-2 rounded-2xl border border-transparent p-3"
             >
               <span className="flex items-center justify-between gap-3">
                 <FeedbackTypeBadge type={item.type} />

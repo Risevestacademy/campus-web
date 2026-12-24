@@ -33,9 +33,10 @@ import {
   `undefined` for anything else.
 - `Simplify<T>`: flattens a `Pick<…> & {…}` type so `z.toZod` can compare
   it with a schema's inferred output.
-- `COHORT_ROLE_LABELS`, `COHORT_ROLE_PLURALS`: "Student" and "Students" for
-  each `CohortRole`. Typed `Record<CohortRole, string>`, so a new role fails
-  `pnpm typecheck` until it has both words.
+- `COHORT_ROLE_LABELS`: "Student" for each `CohortRole`. Typed
+  `Record<CohortRole, string>`, so a new role fails `pnpm typecheck` until it
+  has its word. The plurals ("Students") are read by administration only and
+  live in `features/admin/role-labels.ts`.
 
 ## Rules
 
@@ -47,9 +48,9 @@ import {
   `Simplify<Pick<Dto, …>>`.
 - Lint (`config/zod-restrictions.json`) bans, in `app/`, `core/`,
   `features/` and `shared/`: `looseObject` and `strictObject` (called on `z`
-  or imported by name), `.loose()`, `.passthrough()` and `.catchall()` on any
-  receiver, `.strict()` and `.merge()` on a chain that starts at `z`, and a
-  `reportInput` key. `.strict()` or `.merge()` on a schema variable is not
+  or imported by name), `.loose()`, `.passthrough()`, `.catchall()` and
+  `.omit()` on any receiver, `.strict()` and `.merge()` on a chain that starts
+  at `z`, and a `reportInput` key. Name outbound fields with `.pick()`. `.strict()` or `.merge()` on a schema variable is not
   caught: review it. Response schemas strip with `z.object`; Zod
   issues never carry raw input.
 - Only vocabulary shared by two or more features lives here. A feature's own

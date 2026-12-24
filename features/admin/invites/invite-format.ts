@@ -1,6 +1,6 @@
-import { formatUtcDay } from "@/shared/lib/date-format";
 import { plural } from "@/shared/lib/plural";
 
+import { formatUtcDay } from "../utc-day";
 import type { Invite } from "./types/invite.types";
 
 const HOUR = 3_600_000;

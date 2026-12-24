@@ -1,6 +1,7 @@
 import { presenceFor } from "@/core/presence";
 import type { Avatar, Call, ServerMessage } from "@/core/realtime";
 
+import { snapshotFrame } from "./snapshot-frame";
 import { serverFrames } from "./world-frames";
 
 function avatar(userId: string, displayName: string | null): Avatar {
@@ -62,12 +63,12 @@ export function seedPresence(cohortId: string, ...near: Avatar[]) {
   const presence = presenceFor(cohortId).getState();
   presence.clear();
   presence.apply(serverFrames.welcome);
-  presence.apply({
-    type: "snapshot",
-    map: serverFrames.snapshot.map,
-    players: [ADA, GRACE, LIN, MAYA],
-    spaces: [],
-  });
+  presence.apply(
+    snapshotFrame({
+      map: serverFrames.snapshot.map,
+      players: [ADA, GRACE, LIN, MAYA],
+    }),
+  );
   if (near.length > 0) presence.apply(nearbyFrame(...near));
 }
 

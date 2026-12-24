@@ -25,7 +25,7 @@ export default async function AdministrationLayout({
       session={access.session}
       initialSidebarMode="admin"
     >
-      <div className="min-w-0 flex-1 overflow-y-auto rounded-xl border bg-[#F7F7F7] dark:border-[#2B3B5F] dark:bg-[#1F2940]">
+      <div className="bg-shell-panel dark:border-shell-line min-w-0 flex-1 overflow-y-auto rounded-xl border">
         {children}
       </div>
       <PresenceDock cohortId={id} viewer={viewerOf(access.session)} />

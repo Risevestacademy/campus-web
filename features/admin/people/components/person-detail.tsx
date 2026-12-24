@@ -25,7 +25,7 @@ import type {
 } from "../types/person-attendance.types";
 import { PersonStatus } from "./person-status";
 
-const PANEL = "border-border rounded-3xl border p-6 dark:border-[#2B3B5F]";
+const PANEL = "border-border rounded-3xl border p-6 dark:border-shell-line";
 
 const OUTCOMES: Readonly<
   Record<AttendanceRun["status"], { label: string; className: string }>
@@ -157,7 +157,7 @@ export function PersonDetail({
               return (
                 <li
                   key={run.id}
-                  className="border-border flex items-center justify-between gap-4 border-b py-4 last:border-b-0 dark:border-[#2B3B5F]"
+                  className="border-border dark:border-shell-line flex items-center justify-between gap-4 border-b py-4 last:border-b-0"
                 >
                   <div className="flex gap-6">
                     <p className="w-28 shrink-0">

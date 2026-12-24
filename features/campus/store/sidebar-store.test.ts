@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { closeChat, getChatOpenSnapshot, openChat } from "./chat-panel-store";
+import { chatPanelStore, closeChat, openChat } from "./chat-panel-store";
 import { SIDEBAR_STORAGE_KEY } from "./sidebar-preferences";
 import {
   getActivePanelSnapshot,
@@ -85,6 +85,29 @@ describe("sidebar store", () => {
   });
 });
 
+describe("the first-paint attribute", () => {
+  it.each([true, false])(
+    "follows another tab setting the sidebar open to %s",
+    (sidebarOpen) => {
+      const unsubscribe = subscribeToSidebar(vi.fn());
+      document.documentElement.dataset.sidebarOpen = String(!sidebarOpen);
+      window.localStorage.setItem(
+        SIDEBAR_STORAGE_KEY,
+        JSON.stringify({ activePanel: "map", sidebarOpen }),
+      );
+
+      window.dispatchEvent(
+        new StorageEvent("storage", { key: SIDEBAR_STORAGE_KEY }),
+      );
+
+      expect(document.documentElement.dataset.sidebarOpen).toBe(
+        String(sidebarOpen),
+      );
+      unsubscribe();
+    },
+  );
+});
+
 describe("sidebar and chat panel", () => {
   it("leaves the saved sidebar choice alone while chat opens and closes", () => {
     setSidebarOpen(true);
@@ -102,6 +125,6 @@ describe("sidebar and chat panel", () => {
 
     setSidebarOpen(false);
 
-    expect(getChatOpenSnapshot()).toBe(true);
+    expect(chatPanelStore.getState().open).toBe(true);
   });
 });

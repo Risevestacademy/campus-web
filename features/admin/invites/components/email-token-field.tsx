@@ -55,7 +55,7 @@ export function EmailTokenField({
   return (
     <div
       className={cn(
-        "border-input flex min-h-20 flex-wrap items-start gap-2 rounded-xl border p-2 focus-within:border-[#3155D6] dark:border-[#2B3B5F] dark:focus-within:border-[#3155D6]",
+        "border-input focus-within:border-cobalt-500 dark:border-shell-line flex min-h-20 flex-wrap items-start gap-2 rounded-xl border p-2",
         invalid && "border-destructive",
       )}
     >
@@ -64,7 +64,7 @@ export function EmailTokenField({
           <li
             key={email}
             className={cn(
-              "inline-flex max-w-full items-center gap-1 rounded-full bg-[#EFFAFF] py-1 pr-3 pl-1 text-sm dark:bg-[#2B3B5F]",
+              "dark:bg-shell-hover inline-flex max-w-full items-center gap-1 rounded-full bg-[#EFFAFF] py-1 pr-3 pl-1 text-sm",
               !isValidEmail(email) &&
                 "bg-error-100 text-error-700 dark:bg-error-900/40 dark:text-error-300",
             )}

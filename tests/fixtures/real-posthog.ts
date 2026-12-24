@@ -28,7 +28,11 @@ export function stubPostHogEnvironment(token: string): PostHogRequest[] {
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       requests.push({
-        url: String(input instanceof Request ? input.url : input),
+        // The SDK posts to the app's relay path, so resolve it against the page.
+        url: new URL(
+          String(input instanceof Request ? input.url : input),
+          window.location.href,
+        ).href,
         events: eventNames(init?.body),
       });
       return new Response("{}", { status: 200 });

@@ -74,11 +74,11 @@ that overlap share the column.
   panel on another page, pressing a day goes to the calendar on that day, and
   the arrows only turn the small calendar's own page. A reload still passes
   through pre-join, which carries the place in `returnTo`.
-- **The two filters are in memory.** `store/calendar-filters-store` holds
-  Campus events and Busy from Google. They are a way of looking, not a place,
-  and the panel shows them on pages that have no calendar address to put them
-  in. Nothing of them is saved. `hooks/use-calendar-model` joins both to the
-  read, for the panel and the page.
+- **The two filters are in memory.** `store/calendar-filters-store`, a Zustand
+  store, holds Campus events and Busy from Google. They are a way of looking,
+  not a place, and the panel shows them on pages that have no calendar address
+  to put them in. Nothing of them is saved. `hooks/use-calendar-model` joins
+  both to the read, for the panel and the page.
 - **LIVE and Join.** An event with a room is live from ten minutes before it
   starts until it ends, and shows LIVE in words (not colour alone) with a Join
   link. The clock is the shared `useNow`, every 30 seconds, and

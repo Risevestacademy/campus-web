@@ -152,7 +152,7 @@ because Campus may not import those features.
 | `components/broadcast-status.tsx`, `hooks/use-remote-audio-volume.ts`                                                                                                                                                                                  | who is speaking in the cohort's broadcast, and the space call's ducked volume under it                                                                                                                     | `useMediaSession`, `presenceFor`                              |
 | `components/screen-share-*.tsx`, `hooks/use-screen-capture-supported.ts`, `hooks/use-screen-share-feedback.ts`                                                                                                                                         | Share screen in the control bar during a meeting with a call, Stop on the bar and Presence Dock, one screen-share toast per session                                                                        | `useMediaSession`, `useMeeting`                               |
 | `services/meeting/`, `hooks/use-meeting.ts`, `components/meeting-overlay.tsx`                                                                                                                                                                          | the meeting view's people and title from presence `meetingRoster`: order, names, initials, tones, caps, and which layout shows                                                                             | `useMeeting`                                                  |
-| `hooks/use-video-demand-ref.ts`, `components/meeting-tiles.tsx`                                                                                                                                                                                        | remote tiles on screen ask for their participant's camera or screen at the layer their size needs                                                                                                          | `useVideoDemandRef`                                           |
+| `hooks/use-video-demand-ref.ts`, `components/meeting-tiles.tsx` (the layer), `components/meeting-tile-content.tsx` (the ask)                                                                                                                           | remote tiles on screen ask for their participant's camera or screen at the layer their size needs                                                                                                          | `useVideoDemandRef`                                           |
 | `services/media-session/`                                                                                                                                                                                                                              | capture, devices, publications ([README](services/media-session/README.md))                                                                                                                                | `MeetingMediaTransport`                                       |
 | `services/call-media/`                                                                                                                                                                                                                                 | joining World's call room over LiveKit, meeting-roster audio, on-screen cameras and screens, roster-only grants, full gain in a room and distance gain otherwise ([README](services/call-media/README.md)) | `MeetingRoomTransport`                                        |
 | `services/microphone-level/`, `hooks/use-microphone-level-ref.ts`                                                                                                                                                                                      | the member's own microphone level, filling the mic glyph ([README](services/microphone-level/README.md))                                                                                                   | `useMicrophoneLevelRef`                                       |
@@ -202,6 +202,10 @@ browser media or `localStorage`.
   cohort's words never show in another.
 - Chat panel state is read through `hooks/use-chat-panel.ts`. Never write the
   saved sidebar choice to make room for chat, and never save chat state.
+- In-memory panel state (`store/chat-panel-store.ts`,
+  `store/chat-file-send-store.ts`, `store/feedback-panel-store.ts`) is a Zustand
+  vanilla store. React reads it with `useStore` and a selector; code outside
+  React calls the store's commands.
 - Do not add a meeting lock control until a real meeting capability owns it.
 - Cohort Administration opens in Administration mode; Active Campus restores
   the stored mode. Members never get the Administration control.
@@ -229,6 +233,10 @@ browser media or `localStorage`.
 - Meeting motion animates opacity and transform strings only
   (`components/meeting-motion.ts`), and transforms settle on `none`: a
   transformed ancestor would re-anchor the fixed expanded grid.
+- The sidebar and chat columns snap their width (`campus-shell/shell-panel.tsx`)
+  and only their content fades and slides. Animating the width relayouts the
+  shell and resizes the map's canvas every frame. A closed sidebar's content is
+  `inert`, so it is out of the tab order and the accessibility tree.
 - The Active Campus map frame has `contain-layout` on purpose: it anchors the
   fixed expanded grid and its backdrop to the frame, clear of the chat panel.
 - Use `GLOSSARY.md` terms (Active Campus, Campus Shell, Join Gate, Presence

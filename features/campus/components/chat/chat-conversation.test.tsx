@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { presenceFor } from "@/core/presence";
 import type { ServerMessage } from "@/core/realtime";
 import { socialFor } from "@/core/realtime";
+import { freezeDate } from "@/tests/fixtures/frozen-date";
 import {
   ADA,
   applyFrame,
@@ -337,6 +338,7 @@ describe("the composer", () => {
   });
 
   it("keeps the text and says so when the sixth line comes too fast", () => {
+    freezeDate();
     const send = connectSocial();
     renderChat();
     act(() => openChat());
