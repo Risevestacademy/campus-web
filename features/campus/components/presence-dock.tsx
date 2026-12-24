@@ -10,6 +10,7 @@ import { BroadcastStatus } from "./broadcast-status";
 import type { CampusViewer } from "./campus-shell/feedback-layer";
 import { SIDEBAR_WIDTH } from "./campus-shell/sidebar-width";
 import { MeetingMediaControls } from "./meeting-media-controls";
+import { RecordingStatus } from "./recording-status";
 import { ScreenShareStatus } from "./screen-share-status";
 import { StatusDock } from "./status-dock";
 import { WalkStatus } from "./walk-status";
@@ -31,6 +32,7 @@ export function PresenceDock({ cohortId, viewer }: PresenceDockProps) {
       className="bg-background fixed bottom-3 left-22 z-40 grid gap-1 rounded-[1.25rem] border p-1.5 shadow-lg"
     >
       <BroadcastStatus cohortId={cohortId} />
+      <RecordingStatus />
       <ScreenShareStatus cohortId={cohortId} />
       <WalkStatus cohortId={cohortId} />
       <Link

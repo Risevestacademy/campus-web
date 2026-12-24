@@ -152,6 +152,7 @@ function setup(
     onBroadcastPublicationChange: vi.fn(),
     onBroadcastSpeakingChange: vi.fn(),
     onCameraPublishOutcome: vi.fn(),
+    onRecordingChange: vi.fn(),
     onRemoteAudioGainsChange: vi.fn(),
     onRemotePublicationChange: vi.fn(),
     onRemoteScreenSharesChange: vi.fn(),
@@ -160,6 +161,7 @@ function setup(
   };
   const recordFirstAudioMilliseconds = vi.fn();
   const recordFirstVideo = vi.fn();
+  const recordRecordingNoticeShown = vi.fn();
   const recordScreenShareEnded = vi.fn();
   const recordScreenShareReady = vi.fn();
   const refreshCall = vi.fn(() => true);
@@ -168,6 +170,7 @@ function setup(
     pinMediaUrl: options.pinMediaUrl ?? ((url) => url),
     recordFirstAudioMilliseconds,
     recordFirstVideo,
+    recordRecordingNoticeShown,
     recordScreenShareEnded,
     recordScreenShareReady,
     refreshCall,
@@ -195,6 +198,7 @@ function setup(
     joinSignals,
     recordFirstAudioMilliseconds,
     recordFirstVideo,
+    recordRecordingNoticeShown,
     recordScreenShareEnded,
     recordScreenShareReady,
     refreshCall,
@@ -1489,5 +1493,59 @@ describe("createCallMediaSession", () => {
         waitedMs: 180,
       });
     });
+  });
+
+  describe("the room's recording", () => {
+    it("tells the media session the room is recording, and clears it with the room", async () => {
+      const { callbacks, joined, session } = setup();
+      session.applyWorldMessage(CALL, presenceWith([NEARBY_ID]));
+      const room = await joined();
+
+      room.events.onRecordingChange(true);
+      expect(callbacks.onRecordingChange).toHaveBeenLastCalledWith(true);
+
+      session.applyWorldMessage(NO_CALL, presenceWith([NEARBY_ID]));
+      expect(callbacks.onRecordingChange).toHaveBeenLastCalledWith(false);
+    });
+
+    it("ignores recording in a room the member already left", async () => {
+      const { callbacks, joined, session } = setup();
+      session.applyWorldMessage(CALL, presenceWith([NEARBY_ID]));
+      const room = await joined();
+      session.applyWorldMessage(NO_CALL, presenceWith([NEARBY_ID]));
+      callbacks.onRecordingChange.mockClear();
+
+      room.events.onRecordingChange(true);
+
+      expect(callbacks.onRecordingChange).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      {
+        moment: "already running when the member joins",
+        reports: [true],
+        lateJoin: true,
+      },
+      {
+        moment: "starting while the member is in the room",
+        reports: [false, true],
+        lateJoin: false,
+      },
+    ])(
+      "records the notice shown for a recording $moment",
+      async ({ reports, lateJoin }) => {
+        const { joined, recordRecordingNoticeShown, session } = setup();
+        session.applyWorldMessage(CALL, presenceWith([NEARBY_ID]));
+        const room = await joined();
+
+        for (const recording of reports)
+          room.events.onRecordingChange(recording);
+
+        expect(recordRecordingNoticeShown).toHaveBeenCalledExactlyOnceWith({
+          hearing: "proximity",
+          lateJoin,
+        });
+      },
+    );
   });
 });

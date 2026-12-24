@@ -160,6 +160,7 @@ const RoomEvent = {
   LocalTrackSubscribed: "localTrackSubscribed",
   ParticipantConnected: "participantConnected",
   ParticipantDisconnected: "participantDisconnected",
+  RecordingStatusChanged: "recordingStatusChanged",
   TrackMuted: "trackMuted",
   TrackPublished: "trackPublished",
   TrackSubscribed: "trackSubscribed",
@@ -250,7 +251,8 @@ export function fakeLivekitRoom() {
   const control: {
     connect: FakeConnectOutcome;
     alreadyInRoom: readonly (readonly [string, readonly FakeTrackSource[]])[];
-  } = { alreadyInRoom: [], connect: "resolve" };
+    alreadyRecording: boolean;
+  } = { alreadyInRoom: [], alreadyRecording: false, connect: "resolve" };
 
   // `qualities` is what the SFU was told. As in the SDK, a publication stays
   // quiet about a layer it already asked for, even across an unsubscribe.
@@ -312,6 +314,7 @@ export function fakeLivekitRoom() {
     readonly unpublished: FakeUnpublish[] = [];
     readonly grants: GrantRecord[] = [];
     readonly remoteParticipants = new Map<string, FakeRemoteParticipant>();
+    isRecording = false;
     disconnectFails = false;
     publishFails = false;
     unpublishFails = false;
@@ -401,6 +404,7 @@ export function fakeLivekitRoom() {
           ),
         );
       }
+      this.isRecording = control.alreadyRecording;
       return Promise.resolve();
     }
 
@@ -482,6 +486,17 @@ export function fakeLivekitRoom() {
       const publication = publicationOf(participant, source);
       participant.trackPublications.delete(publication.trackSid);
       this.emit(RoomEvent.TrackUnpublished, publication, participant);
+    }
+
+    // LiveKit's flag follows the egress participant, hidden from the roster.
+    recorderJoins() {
+      this.isRecording = true;
+      this.emit(RoomEvent.RecordingStatusChanged, true);
+    }
+
+    recorderLeaves() {
+      this.isRecording = false;
+      this.emit(RoomEvent.RecordingStatusChanged, false);
     }
 
     // Someone the SFU let through started receiving one of the member's tracks.

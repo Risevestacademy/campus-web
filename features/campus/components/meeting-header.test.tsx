@@ -16,10 +16,10 @@ function lockOf(overrides: Partial<SpaceLock> = {}): SpaceLock {
   };
 }
 
-function renderHeader(lock: SpaceLock | null) {
+function renderHeader(lock: SpaceLock | null, recording = false) {
   render(
     <CampusViewProvider>
-      <MeetingHeader lock={lock} meeting={null} />
+      <MeetingHeader lock={lock} meeting={null} recording={recording} />
     </CampusViewProvider>,
   );
 }
@@ -59,6 +59,22 @@ describe("MeetingHeader", () => {
 
     expect(
       screen.queryByRole("button", { name: /lock/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("marks a recorded space", () => {
+    renderHeader(lockOf(), true);
+
+    expect(
+      screen.getByRole("img", { name: "This space is being recorded" }),
+    ).toBeInTheDocument();
+  });
+
+  it("leaves an unrecorded space unmarked", () => {
+    renderHeader(lockOf());
+
+    expect(
+      screen.queryByRole("img", { name: "This space is being recorded" }),
     ).not.toBeInTheDocument();
   });
 

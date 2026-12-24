@@ -100,3 +100,11 @@ export const LockedRoom: Story = {
 export const AloneInLockableRoom: Story = {
   args: { meeting: null, lock: roomLock },
 };
+
+export const RecordedRoom: Story = {
+  args: {
+    meeting: { ...nearbyMeeting, hearing: "room", title: "Room 1" },
+    lock: roomLock,
+    recording: true,
+  },
+};

@@ -1,4 +1,4 @@
-import type { Presence } from "@/core/presence";
+import type { Hearing, Presence } from "@/core/presence";
 import type { ServerMessage } from "@/core/realtime";
 
 import type {
@@ -37,11 +37,21 @@ export type FirstRemoteVideo = Readonly<{
 // the member's own link quality at that moment.
 export type FirstScreenViewer = FirstRemoteVideo;
 
+// A late join is the notice reaching a member as they join a recorded room,
+// rejoins included, not them arriving after the recording started.
+export type RecordingNoticeShown = Readonly<{
+  hearing: Hearing;
+  lateJoin: boolean;
+}>;
+
 export type MeetingRoomEvents = Readonly<{
   onDisconnected: () => void;
   onFirstRemoteAudio: () => void;
   onFirstRemoteVideo: (firstVideo: FirstRemoteVideo) => void;
   onFirstScreenViewer: (firstViewer: FirstScreenViewer) => void;
+  // Once on joining, then on every change: the first report tells a member who
+  // joined mid-recording apart from one present when it started.
+  onRecordingChange: (recording: boolean) => void;
   onRemotePublicationChange: (change: RemotePublicationChange) => void;
   onRemoteScreenSharesChange: (participantIds: ReadonlySet<string>) => void;
 }>;

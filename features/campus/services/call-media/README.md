@@ -15,6 +15,7 @@ const session = createCallMediaSession({
   pinMediaUrl,
   recordFirstAudioMilliseconds,
   recordFirstVideo,
+  recordRecordingNoticeShown,
   recordScreenShareEnded,
   recordScreenShareReady,
   refreshCall,
@@ -31,7 +32,7 @@ connected and disconnected together.
 
 The Presence Session uses `createBrowserCallMediaSession()`, which binds
 `pinMediaUrl` to `NEXT_PUBLIC_MEDIA_URL`, `now` to `performance.now`, first
-audio, first video and screen shares to PostHog, `refreshCall` to `world.rejoin()`, and the
+audio, first video, screen shares and recording notices to PostHog, `refreshCall` to `world.rejoin()`, and the
 LiveKit adapter as `roomTransport`. `now` times first audio. The adapter times
 first video with its own clock, since only it knows when a camera was asked for.
 
@@ -107,6 +108,11 @@ first video with its own clock, since only it knows when a camera was asked for.
 - `connect` rejects once `signal` aborts and leaves the half-joined room.
   `disconnect` always settles, stops every copy, and reports no drop.
   Microphone and camera changes still queued then never clone.
+- The room's recording flag (`room.isRecording`) is read right after joining,
+  since LiveKit drops the event that arrives with the join, then each
+  `RecordingStatusChanged` is passed on. It is on while any recorder is in the
+  room and says neither who started it nor when. The broadcast room has no
+  recording callback.
 - `livekit-client` loads only through `services/livekit/livekit-client.ts`.
 
 ## Broadcast
@@ -205,6 +211,9 @@ them ends the broadcast, and the member asks again to start over.
   `unavailable` when the host is not pinned, the join fails, the room
   disconnects on its own, or a microphone change fails. Remote publications
   and gains clear in every case.
+- `onRecordingChange` reports once on joining, then every change. Every room
+  close reports `false`, and a report from a room already left is dropped, so
+  the notice never outlives the space.
 - A refused share never fails the call either: `onScreenShareEnded` reports
   `publish_failed`, and capture stops. A failed take-down reports nothing, since
   its copy stops either way.
@@ -241,15 +250,20 @@ to explain it.
 
 ## Analytics
 
-| Event                          | Properties                                         | When                                       |
-| ------------------------------ | -------------------------------------------------- | ------------------------------------------ |
-| `campus.proximity_audio_ready` | `first_audio_ms`, `hearing`                        | first roster microphone of a measured call |
-| `campus.meeting_video_ready`   | `first_video_ms`, `hearing`, `connection_quality`  | first camera a room subscribes             |
-| `campus.screen_share_ready`    | `first_viewer_ms`, `hearing`, `connection_quality` | first viewer of a share                    |
-| `campus.screen_share_ended`    | `reason`, `duration_ms`, `hearing`                 | end of a share that reached a room         |
+| Event                           | Properties                                         | When                                                                               |
+| ------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `campus.proximity_audio_ready`  | `first_audio_ms`, `hearing`                        | first roster microphone of a measured call                                         |
+| `campus.meeting_video_ready`    | `first_video_ms`, `hearing`, `connection_quality`  | first camera a room subscribes                                                     |
+| `campus.screen_share_ready`     | `first_viewer_ms`, `hearing`, `connection_quality` | first viewer of a share                                                            |
+| `campus.screen_share_ended`     | `reason`, `duration_ms`, `hearing`                 | end of a share that reached a room                                                 |
+| `campus.recording_notice_shown` | `hearing`, `late_join`                             | the room's recording reaches the member, on joining (`late_join`) or while present |
 
 Screen share events never carry the window's title or the surface's label; the
 capture code reads neither.
+
+`late_join` means the notice reached the member as they joined the room,
+rejoins and walking back in included, not that they arrived after the
+recording started.
 
 ## Tests
 
@@ -258,11 +272,12 @@ pnpm vitest run --project=unit features/campus/services/call-media
 pnpm eval:proximity-audio
 pnpm eval:meeting-video
 pnpm eval:screen-share
+pnpm eval:room-recording
 pnpm eval:privacy
 ```
 
 The eval drives real frames through presence, this session and the adapter
 over `testing/fake-livekit.ts`. Thresholds: `proximity-audio` 8/8,
-`meeting-video` 5/5 and `screen-share` 7/7 scenarios, every roster change applied
+`meeting-video` 5/5, `screen-share` 7/7 and `room-recording` 8/8 scenarios, every roster change applied
 in the same task, no subscription or grant outside the latest `meetingRoster`,
 and no capture left running.

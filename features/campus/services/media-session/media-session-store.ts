@@ -88,6 +88,7 @@ export type MediaSessionState = Readonly<{
   // Obtains permission only: capture stays off until the member turns it on.
   requestDeviceAccess: () => Promise<DeviceAccessOutcome>;
   retryCallAudio: () => void;
+  roomRecording: boolean;
   screenShare: ScreenShareState;
   selectInputDevice: (
     source: CaptureSource,
@@ -740,6 +741,7 @@ export function createMediaSessionStore(
             set({ broadcastSpeaking }),
           onCameraPublishOutcome: (cameraPublishFailed) =>
             set({ cameraPublishFailed }),
+          onRecordingChange: (roomRecording) => set({ roomRecording }),
           onRemoteAudioGainsChange: (remoteAudioGains) =>
             set({ remoteAudioGains }),
           onRemotePublicationChange: applyRemotePublicationChange,
@@ -789,6 +791,7 @@ export function createMediaSessionStore(
       retryCallAudio() {
         if (disconnectTransport) transport.retry();
       },
+      roomRecording: false,
       screenShare: IDLE_SCREEN_SHARE,
       async selectInputDevice(source, deviceId) {
         const sourceState = get()[source];
@@ -884,6 +887,7 @@ export function createMediaSessionStore(
           remoteAudioGains: {},
           remotePublications: {},
           remoteScreenShares: NOBODY_SHARING,
+          roomRecording: false,
         });
       },
       async toggleBroadcastSpeaking() {

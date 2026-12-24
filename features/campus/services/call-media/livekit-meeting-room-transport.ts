@@ -345,6 +345,7 @@ function connectRoom(
     .on(RoomEvent.TrackUnpublished, forwardRemovedTrack)
     .on(RoomEvent.TrackMuted, forwardMute)
     .on(RoomEvent.TrackUnmuted, forwardMute)
+    .on(RoomEvent.RecordingStatusChanged, events.onRecordingChange)
     .on(RoomEvent.Disconnected, () => {
       if (!leaving) events.onDisconnected();
     });
@@ -393,6 +394,8 @@ export function createLivekitMeetingRoomTransport(
       }
       // A grant made before connecting is never sent.
       grantAudience();
+      // LiveKit drops the recording event that arrives with the join.
+      events.onRecordingChange(room.isRecording);
       return connection;
     },
   };

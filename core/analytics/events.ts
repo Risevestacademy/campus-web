@@ -25,6 +25,7 @@ export const ANALYTICS_EVENTS = {
   CAMPUS_MEETING_VIDEO_READY: "campus.meeting_video_ready",
   CAMPUS_PROXIMITY_AUDIO_READY: "campus.proximity_audio_ready",
   CAMPUS_PROXIMITY_VIEW_SHOWN: "campus.proximity_view_shown",
+  CAMPUS_RECORDING_NOTICE_SHOWN: "campus.recording_notice_shown",
   CAMPUS_SCREEN_SHARE_ENDED: "campus.screen_share_ended",
   CAMPUS_SCREEN_SHARE_READY: "campus.screen_share_ready",
   CAMPUS_WORLD_CAMERA_ZOOMED: "campus_world.camera_zoomed",
@@ -208,6 +209,10 @@ export const analyticsEventSchemas = {
   }),
   [ANALYTICS_EVENTS.CAMPUS_PROXIMITY_VIEW_SHOWN]: z.object({
     hearing: hearingSchema,
+  }),
+  [ANALYTICS_EVENTS.CAMPUS_RECORDING_NOTICE_SHOWN]: z.object({
+    hearing: hearingSchema,
+    late_join: z.boolean(),
   }),
   [ANALYTICS_EVENTS.CAMPUS_SCREEN_SHARE_ENDED]: z.object({
     duration_ms: durationMsSchema,

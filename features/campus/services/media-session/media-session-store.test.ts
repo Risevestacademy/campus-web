@@ -287,6 +287,24 @@ describe("media session store", () => {
     expect(store.getState().cameraPublishFailed).toBe(false);
   });
 
+  it("shows the room's recording until the session stops", async () => {
+    const { connections, transport } = createTransport();
+    const store = createMediaSessionStore({
+      createMediaStream: () => createStream(),
+      mediaDevices: createMediaDevices(async () => createStream()),
+      transport,
+    });
+    await store.getState().start();
+    store.getState().connect();
+
+    connections[0]?.onRecordingChange(true);
+    const recording = store.getState().roomRecording;
+    store.getState().stop();
+
+    expect(recording).toBe(true);
+    expect(store.getState().roomRecording).toBe(false);
+  });
+
   it("does not acquire an input selected while its source is off", async () => {
     const mediaDevices = createMediaDevices(async () =>
       createStream([createTrack("video", "camera-2")]),

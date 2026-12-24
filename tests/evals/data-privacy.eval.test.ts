@@ -336,6 +336,7 @@ const ANALYTICS_ALLOW_LIST: Record<string, string[]> = {
   ],
   "campus.proximity_audio_ready": ["first_audio_ms", "hearing"],
   "campus.proximity_view_shown": ["hearing"],
+  "campus.recording_notice_shown": ["hearing", "late_join"],
   "campus.screen_share_ended": ["duration_ms", "hearing", "reason"],
   "campus.screen_share_ready": [
     "connection_quality",
