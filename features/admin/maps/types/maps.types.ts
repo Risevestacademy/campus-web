@@ -147,9 +147,7 @@ export type SpaceUpdateOutcome =
   { kind: "updated" } | { kind: "problem"; problem: SpaceUpdateProblem };
 
 // Who a designated space admits: its grants, as a space's sheet lists them.
-export type GrantSubjectType = Schemas["SpaceMembershipSubjectType"];
 export type CohortRole = Schemas["CohortRole"];
-export type SystemRole = Schemas["SystemRole"];
 
 export type GrantSubject = Simplify<
   Pick<

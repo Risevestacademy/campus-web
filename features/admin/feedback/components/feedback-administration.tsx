@@ -266,7 +266,7 @@ function ReportsTabContent({
   );
 }
 
-export function FeedbackAdministrationView({
+function FeedbackAdministrationView({
   cohortId,
   query,
   view,

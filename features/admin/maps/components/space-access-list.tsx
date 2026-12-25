@@ -60,7 +60,7 @@ const SYSTEM_ROLE_LABELS: Readonly<
   super_admin: "All super admins",
 };
 
-export function subjectLabel(subject: GrantSubject): string {
+function subjectLabel(subject: GrantSubject): string {
   switch (subject.type) {
     case "user":
       return subject.displayName ?? subject.email ?? "Someone";

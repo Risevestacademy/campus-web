@@ -139,7 +139,7 @@ export function isLive(event: CalendarEvent, now: Date): boolean {
   return now.getTime() >= start.getTime() - LIVE_LEAD && now < end;
 }
 
-export function sortEvents(events: readonly CalendarEvent[]): CalendarEvent[] {
+function sortEvents(events: readonly CalendarEvent[]): CalendarEvent[] {
   return [...events].sort(
     (a, b) =>
       Number(b.allDay) - Number(a.allDay) ||
@@ -178,7 +178,7 @@ export type MonthCell = Readonly<{
   more: number;
 }>;
 
-export const MONTH_CELL_LIMIT = 3;
+const MONTH_CELL_LIMIT = 3;
 
 export function monthCells(
   events: readonly CalendarEvent[],

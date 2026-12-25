@@ -33,10 +33,6 @@ export function feedbackTypeDetails(type: FeedbackType) {
   return TYPE_DETAILS[type];
 }
 
-export function feedbackTypeLabel(type: FeedbackType): string {
-  return TYPE_DETAILS[type].label;
-}
-
 export function FeedbackTypeBadge({ type }: { type: FeedbackType }) {
   const { Icon, label, className } = TYPE_DETAILS[type];
 

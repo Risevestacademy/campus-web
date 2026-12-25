@@ -9,7 +9,7 @@ import { serverFrames } from "../../fixtures/world-frames";
 import { blockPostHog, rejectAnalyticsUpFront } from "./analytics";
 import { E2E_MAP } from "./sanity-stub";
 
-export const FAKE_API_ORIGIN = `http://127.0.0.1:${process.env.FAKE_API_PORT ?? 3101}`;
+const FAKE_API_ORIGIN = `http://127.0.0.1:${process.env.FAKE_API_PORT ?? 3101}`;
 
 export interface ScriptedReply {
   status: number;

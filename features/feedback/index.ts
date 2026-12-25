@@ -1,1 +1,1 @@
-export { FeedbackPopup, type FeedbackPopupProps } from "./feedback-popup";
+export { FeedbackPopup } from "./feedback-popup";

@@ -1,6 +1,6 @@
 import type { Area } from "react-easy-crop";
 
-export const AVATAR_SIZE = 512;
+const AVATAR_SIZE = 512;
 
 function loadImage(source: string): Promise<HTMLImageElement | undefined> {
   return new Promise((resolve) => {

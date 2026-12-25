@@ -13,7 +13,6 @@ export { PresenceSessionGate } from "./components/presence-session-gate";
 export { VisualsDisplay } from "./components/visuals-display";
 
 // Services
-export { useMediaSession } from "./services/media-session/media-session-provider";
 
 // Types
-export type { CohortSummary, CohortViewer } from "./types/cohort.types";
+export type { CohortViewer } from "./types/cohort.types";

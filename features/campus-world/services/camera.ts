@@ -28,8 +28,8 @@ export const DEFAULT_ZOOM: ZoomLevel = 2;
 const WHEEL_STEP_PX = 100;
 
 // Per second. While you walk, the camera trails you by speed / FOLLOW_RATE.
-export const FOLLOW_RATE = 10;
-export const ZOOM_RATE = 14;
+const FOLLOW_RATE = 10;
+const ZOOM_RATE = 14;
 const SETTLED_SCREEN_PX = 0.05;
 // Under half a screen pixel at the edge of a 1920 px canvas.
 const SETTLED_LOG_SCALE = 5e-4;

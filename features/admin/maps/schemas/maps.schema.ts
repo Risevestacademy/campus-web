@@ -20,7 +20,7 @@ import {
 
 const keySchema = z.string().min(1);
 
-export const spaceSettingsSchema = z.toZod<SpaceSettings>()(
+const spaceSettingsSchema = z.toZod<SpaceSettings>()(
   z.object({
     id: z.string().min(1),
     mapId: z.string().min(1),

@@ -16,10 +16,7 @@ function isBroadcasting(state: MediaSessionState) {
 // No gain means the call does not let you hear them: silent, never full
 // volume. Somebody broadcasting is heard from the broadcast room only, so
 // their voice never plays twice; once they mute it, the call is theirs again.
-export function spaceCallVolume(
-  state: MediaSessionState,
-  participantId: string,
-) {
+function spaceCallVolume(state: MediaSessionState, participantId: string) {
   if (state.broadcastPublications[participantId]?.enabled) return 0;
   const gain = state.remoteAudioGains[participantId] ?? 0;
   return isBroadcasting(state) ? gain * BROADCAST_DUCKED_GAIN : gain;
