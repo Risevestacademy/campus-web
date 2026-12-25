@@ -1,8 +1,2 @@
 export { createConsoleLogger } from "./console-logger";
-export {
-  createJsonLogger,
-  type JsonLoggerOptions,
-  type LogFields,
-  type Logger,
-  type LogValue,
-} from "./logger";
+export { createJsonLogger, type Logger } from "./logger";
