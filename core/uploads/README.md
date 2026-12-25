@@ -68,9 +68,9 @@ member, and answers `undefined` for `signed-out` and `cancelled`.
 ## Tests
 
 ```bash
-pnpm vitest run --project=unit core/uploads
+pnpm vitest run --project=unit --project=integration core/uploads
 ```
 
-`upload-media.test.ts` runs against a mock campus-api with the PUT injected;
-`put-file.test.ts` drives the real `XMLHttpRequest`. jsdom does not hand a
+`upload-media.integration.test.ts` runs against a mock campus-api with the PUT injected;
+`put-file.integration.test.ts` drives the real `XMLHttpRequest`. jsdom does not hand a
 Blob body to the interceptor, so the PUT's body is not checked there.

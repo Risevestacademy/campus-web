@@ -64,7 +64,7 @@ backend has nowhere to store them yet, so the picker only previews.
 ## Tests
 
 ```bash
-pnpm vitest run --project=unit features/feedback
+pnpm vitest run --project=unit --project=integration features/feedback
 pnpm eval:feedback
 ```
 

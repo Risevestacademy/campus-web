@@ -55,5 +55,5 @@ A new outcome of entering goes in `RoomLinkEntryRead` and the page's switch.
 ## Tests
 
 ```bash
-pnpm vitest run --project=unit features/room-link
+pnpm vitest run --project=unit --project=integration features/room-link
 ```

@@ -321,7 +321,7 @@ start a second one.
 ## Tests
 
 ```bash
-pnpm vitest run --project=unit core/realtime
+pnpm vitest run --project=unit --project=integration core/realtime
 pnpm eval:privacy
 pnpm eval:realtime
 pnpm exec playwright test tests/e2e/realtime.spec.ts

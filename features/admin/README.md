@@ -104,7 +104,7 @@ Root files compose modules and may reach inside them.
 ## Tests
 
 ```bash
-pnpm vitest run --project=unit features/admin
+pnpm vitest run --project=unit --project=integration features/admin
 pnpm eval:admin
 ```
 

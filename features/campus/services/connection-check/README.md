@@ -157,7 +157,7 @@ never enters the Join Gate's first load. Tests use `testing/fake-livekit.ts`.
 ## Tests
 
 ```bash
-pnpm vitest run --project=unit \
+pnpm vitest run --project=unit --project=integration \
   features/campus/services/connection-check \
   features/campus/hooks/use-connection-check.test.tsx \
   tests/architecture/livekit-imports.test.ts
