@@ -188,8 +188,11 @@ jobs:
         if: steps.pw-cache.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps chromium
 
-      - name: Storybook tests and build
-        run: pnpm eval:storybook
+      - name: Storybook tests
+        run: pnpm test:storybook
+
+      - name: Storybook build
+        run: pnpm storybook:build
 
       - name: E2E
         run: |

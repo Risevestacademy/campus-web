@@ -39,4 +39,4 @@ const query = useCohortProfiles(cohortId); // undefined cohort: nothing is read
 ## Privacy
 
 Each profile also carries a sprite. The schema keeps only `id` and
-`displayName`; `tests/evals/data-privacy.eval.test.ts` pins that allow-list.
+`displayName`; `tests/evals/privacy/data-privacy.eval.test.ts` pins that allow-list.

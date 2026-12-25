@@ -114,5 +114,5 @@ ends the walk with `no_way`.
 
 ```bash
 pnpm vitest run --project=unit --project=integration features/roster
-pnpm eval:presence
+pnpm eval presence
 ```

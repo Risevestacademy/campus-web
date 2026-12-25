@@ -42,6 +42,33 @@ async function testFilesUnder(root: string): Promise<string[]> {
     );
 }
 
+const EVAL_FILE = /\.eval\.test\.tsx?$/;
+const DOMAIN_FOLDER = /^tests\/evals\/([a-z0-9-]+)\/[^/]+$/;
+
+// `pnpm eval <domain>` is a plain Vitest filter: it runs every eval whose path
+// contains the word. A domain is a folder, so its name must appear in no other
+// folder's paths.
+function evalProblems(files: string[]): string[] {
+  const evals = files.filter((file) => EVAL_FILE.test(file));
+  const loose = evals.filter((file) => !DOMAIN_FOLDER.test(file));
+  const domains = new Set(
+    evals.flatMap((file) => DOMAIN_FOLDER.exec(file)?.[1] ?? []),
+  );
+  const shadowed = [...domains].flatMap((domain) =>
+    evals
+      .filter(
+        (file) =>
+          file.includes(domain) && !file.startsWith(`tests/evals/${domain}/`),
+      )
+      .map((file) => `${file}: also runs under "pnpm eval ${domain}"`),
+  );
+
+  return [
+    ...loose.map((file) => `${file}: belongs in tests/evals/<domain>/`),
+    ...shadowed,
+  ];
+}
+
 describe("test lanes", () => {
   it("keeps every unit test free of MSW and of app/ compositions", async () => {
     const files = [
@@ -56,6 +83,33 @@ describe("test lanes", () => {
     });
 
     expect(misplaced).toEqual([]);
+  });
+
+  it("keeps every eval in one domain folder that pnpm eval can select alone", async () => {
+    const files = (await Promise.all(SOURCE_ROOTS.map(testFilesUnder))).flat();
+
+    expect(evalProblems(files)).toEqual([]);
+  });
+
+  it.each([
+    [["tests/evals/loose.eval.test.ts"], "an eval outside a domain folder"],
+    [["core/analytics/contract.eval.test.ts"], "an eval beside its code"],
+    [
+      [
+        "tests/evals/presence/presence.eval.test.ts",
+        "tests/evals/presence-tab/presence-tab.eval.test.ts",
+      ],
+      "a domain whose name is inside another's",
+    ],
+    [
+      [
+        "tests/evals/admin/admin-layout.eval.test.tsx",
+        "tests/evals/meeting/admin-broadcast.eval.test.ts",
+      ],
+      "a file named after another domain",
+    ],
+  ])("reports %j as %s", (files) => {
+    expect(evalProblems(files)).not.toEqual([]);
   });
 
   const importing = (specifier: string) => `import x from "${specifier}";`;

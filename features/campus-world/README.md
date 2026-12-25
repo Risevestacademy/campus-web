@@ -254,8 +254,8 @@ initialized`. The runtime moves its one canvas between containers, clears
 
 ```bash
 pnpm test features/campus-world
-pnpm test tests/evals/campus-world.eval.test.tsx
-pnpm eval:campus-world
+pnpm test tests/evals/campus-world/campus-world.eval.test.tsx
+pnpm eval campus-world
 pnpm test:storybook
 pnpm test:e2e
 ```

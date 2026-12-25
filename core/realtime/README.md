@@ -125,7 +125,7 @@ result.
   field removed or reshaped upstream fails `pnpm typecheck` there after
   `pnpm world:types`. A field world adds is dropped until a feature reads it;
   reading one widens the `Pick` and the world frame allow-list in
-  `tests/evals/data-privacy.eval.test.ts`.
+  `tests/evals/privacy/data-privacy.eval.test.ts`.
 - `contract.typecheck.ts` pins `ServerMessage`'s types to the generated
   union, so a message added, removed or renamed upstream fails
   `pnpm typecheck` until it has a schema.
@@ -322,8 +322,8 @@ start a second one.
 
 ```bash
 pnpm vitest run --project=unit --project=integration core/realtime
-pnpm eval:privacy
-pnpm eval:realtime
+pnpm eval privacy
+pnpm eval realtime
 pnpm exec playwright test tests/e2e/realtime.spec.ts
 ```
 

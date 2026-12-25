@@ -4,7 +4,7 @@ import type { ProjectDefinition, ServiceNode } from "railway/iac";
 import { createRailwayContext, project } from "railway/iac";
 import { describe, expect, it } from "vitest";
 
-import railwayDefinition, { partial } from "../../.railway/railway";
+import railwayDefinition, { partial } from "../../../.railway/railway";
 
 async function evaluateRailwayDefinition(
   environment: string,

@@ -73,7 +73,7 @@ the flag goes the same way, since the browser holds the session.
 1. Add the problem to `InviteProblem` in `types/invite.types.ts`.
 2. Map its status or error code once in `invite.service.ts`.
 3. Give it a notice in `invite-problem-notice.tsx`.
-4. Add the answer to `tests/evals/invitation.eval.test.tsx`.
+4. Add the answer to `tests/evals/invitation/invitation.eval.test.tsx`.
 
 ### Rules
 
@@ -90,7 +90,7 @@ the flag goes the same way, since the browser holds the session.
   `INVITE_TOKEN_COOKIE_SCOPE`; any other path leaves it in the browser.
 - Invite reads keep only the fields screens render; the public preview never
   holds the invitee's email. Widen a schema in `invite.schema.ts` and in
-  `tests/evals/data-privacy.eval.test.ts` together.
+  `tests/evals/privacy/data-privacy.eval.test.ts` together.
 - A successful accept captures `auth.verification_completed` once.
 - Decline asks to confirm first, captures `invitation.declined` once, then
   full-loads `/sign-in?error=invite_declined` (`INVITE_DECLINED_PATH`). A
@@ -120,11 +120,11 @@ the flag goes the same way, since the browser holds the session.
 
 ```bash
 pnpm vitest run --project unit features/invitation "app/(auth)/(side)/invitation"
-pnpm eval:invitation
-pnpm eval:privacy
+pnpm eval invitation
+pnpm eval privacy
 pnpm build && pnpm playwright test tests/e2e/invitation.spec.ts
 ```
 
-`eval:invitation` walks every backend answer on the preview, validate,
+`pnpm eval invitation` walks every backend answer on the preview, validate,
 decision, and flag routes and fails on a mismatched screen or a second accept,
 decline, or flag per click.

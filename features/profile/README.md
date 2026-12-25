@@ -81,7 +81,7 @@ Projects are not built.
 
 1. Pick it in `OwnProfile` and `ProfilePatch` in `types.ts`, and parse it in
    `ownProfileSchema`; update `OWN_PROFILE_ALLOW_LIST` in
-   `tests/evals/data-privacy.eval.test.ts` in the same change.
+   `tests/evals/privacy/data-privacy.eval.test.ts` in the same change.
 2. Add it to `ProfileFieldValues` and `profileFieldsSchema`, and draw it in
    `profile-form.tsx`.
 
@@ -96,7 +96,7 @@ Projects are not built.
 
 ```bash
 pnpm vitest run --project=unit --project=integration features/profile
-pnpm eval:privacy
+pnpm eval privacy
 ```
 
 The component test renders `OwnProfileAction` against a mock campus-api: the

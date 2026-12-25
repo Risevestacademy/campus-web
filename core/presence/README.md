@@ -202,5 +202,5 @@ never read it while rendering on the server.
 
 ```bash
 pnpm vitest run --project=unit core/presence
-pnpm eval:presence
+pnpm eval presence
 ```

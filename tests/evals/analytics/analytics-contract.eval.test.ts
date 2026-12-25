@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { ANALYTICS_EVENTS, analyticsEventSchemas } from "./events";
+import {
+  ANALYTICS_EVENTS,
+  analyticsEventSchemas,
+} from "@/core/analytics/events";
 
 describe("analytics contract evaluation", () => {
   it("passes when every event is a unique canonical object.action name", () => {

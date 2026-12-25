@@ -42,7 +42,7 @@ that built a fresh object would loop `useSyncExternalStore`.
 
 ```bash
 pnpm vitest run --project=unit features/campus/services/meeting
-pnpm eval:proximity
+pnpm eval proximity
 ```
 
 ## Layout

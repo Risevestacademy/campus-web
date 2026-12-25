@@ -49,7 +49,7 @@ full-access session may arrive), enters on the server, and redirects through
 ## Contributing
 
 Keep a field out of `roomLinkEntrySchema` until something renders or computes
-with it, and update `tests/evals/data-privacy.eval.test.ts` when you widen it.
+with it, and update `tests/evals/privacy/data-privacy.eval.test.ts` when you widen it.
 A new outcome of entering goes in `RoomLinkEntryRead` and the page's switch.
 
 ## Tests

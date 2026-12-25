@@ -54,7 +54,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const PROJECT_ROOT = path.resolve(import.meta.dirname, "../..");
+const PROJECT_ROOT = path.resolve(import.meta.dirname, "../../..");
 const COHORT_DENIAL = "Cohort protected-cohort access unavailable";
 const ROUTE_DENIAL = "Route access unavailable";
 const SYSTEM_ADMIN = [[{ kind: "system-admin" }]];

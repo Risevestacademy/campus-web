@@ -94,7 +94,7 @@ describe("API client authentication journey eval", () => {
       throw new Error(`Unexpected upstream request: ${request.method} ${url}`);
     });
 
-    const { GET, POST } = await import("../../app/api/[...path]/route");
+    const { GET, POST } = await import("../../../app/api/[...path]/route");
 
     const startResponse = await GET(
       new Request(
@@ -176,7 +176,7 @@ describe("API proxy route allow-list eval", () => {
       upstreamCalls += 1;
       return Promise.resolve(new Response(null, { status: 204 }));
     });
-    const { GET } = await import("../../app/api/[...path]/route");
+    const { GET } = await import("../../../app/api/[...path]/route");
 
     const response = await GET(
       new Request("http://localhost:3000/api/v1/internal/metrics"),
@@ -202,7 +202,7 @@ describe("API proxy client address eval", () => {
       upstreamClientAddress = request.headers.get("x-forwarded-for");
       return Promise.resolve(Response.json({ status: "ok" }));
     });
-    const { GET } = await import("../../app/api/[...path]/route");
+    const { GET } = await import("../../../app/api/[...path]/route");
 
     await GET(
       new Request("http://localhost:3000/api/v1/health", {
