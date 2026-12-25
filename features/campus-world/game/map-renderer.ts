@@ -21,7 +21,7 @@ import {
 
 // Every reported device takes a 4096 texture; 1024 wastes the least at the
 // map's ragged edges and keeps each bake allocation small.
-export const MAP_CHUNK_SIZE = 1024;
+const MAP_CHUNK_SIZE = 1024;
 
 export interface RenderTileset {
   firstgid: number;

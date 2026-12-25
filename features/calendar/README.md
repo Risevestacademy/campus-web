@@ -16,7 +16,6 @@ routes; the page that opens one (`/join/{code}`) belongs to `room-link`.
 | `CalendarPage`          | `app/campus/[id]/(calendar)/calendar/page.tsx`                                                                     |
 | `CalendarOutcomeNotice` | `app/campus/page.tsx` and the calendar page                                                                        |
 | `parseConnectOutcome`   | the same two pages, to read `?calendar=` (`CALENDAR_OUTCOME_PARAMETER` in `@/core/navigation`)                     |
-| `ConnectOutcome`        | the same two pages (type)                                                                                          |
 
 ### The page
 

@@ -16,7 +16,7 @@ import type {
   FeedbackType,
 } from "../types/feedback.types";
 
-export const FEEDBACK_PAGE_SIZE = 20;
+const FEEDBACK_PAGE_SIZE = 20;
 // The backend caps a page at 100. A queue that spans two types is merged
 // here, so it can only reach this far into each.
 const MERGE_WINDOW = 100;

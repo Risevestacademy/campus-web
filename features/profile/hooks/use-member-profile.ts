@@ -5,7 +5,7 @@ import { loadedReadOptions } from "@/shared/lib/loaded-read-options";
 
 import { readMemberProfile } from "../services/member-profile-api.adapter";
 
-export function memberProfileKey(userId: string) {
+function memberProfileKey(userId: string) {
   return ["profile", "member", userId] as const;
 }
 

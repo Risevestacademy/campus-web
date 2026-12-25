@@ -22,7 +22,7 @@ import type {
   InviteTab,
 } from "../types/invite.types";
 
-export const INVITES_PAGE_SIZE = 20;
+const INVITES_PAGE_SIZE = 20;
 
 export async function listInvites(
   api: ApiClient,

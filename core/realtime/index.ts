@@ -1,6 +1,5 @@
 export { browserIsOnline, subscribeToBrowserWake } from "./browser-lifecycle";
 export {
-  CLOSE_REASONS,
   type CloseReason,
   isCloseReason,
   WORLD_CLOSE_REASONS,
@@ -77,7 +76,6 @@ export {
 } from "./server-message.schema";
 export {
   createWorldSocialChannel,
-  SAY_MAX_LENGTH,
   socialFor,
   STATUS_DURATION_MAX_SECONDS,
   STATUS_DURATION_MIN_SECONDS,

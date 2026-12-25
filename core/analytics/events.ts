@@ -278,8 +278,6 @@ export type AnalyticsIdentity = Readonly<
 >;
 export type AllowedAnalyticsIdentity = z.output<typeof analyticsIdentitySchema>;
 export type AnalyticsCohort = Readonly<z.input<typeof analyticsCohortSchema>>;
-export type AuthMethod = z.output<typeof authMethodSchema>;
-export type AnalyticsPlatform = z.output<typeof platformSchema>;
 export type PresenceTabSurface = z.output<typeof presenceTabSurfaceSchema>;
 export type ConnectionCheckCompletedProperties = z.output<
   typeof connectionCheckCompletedSchema
@@ -293,8 +291,6 @@ export type CampusWorldMapLoadedProperties = z.output<
 export type CampusWorldMapFailureProperties = z.output<
   typeof campusWorldMapFailureSchema
 >;
-export type LoginErrorCode = z.output<typeof loginErrorCodeSchema>;
-export type SignupErrorCode = z.output<typeof signupErrorCodeSchema>;
 
 type IssueSummary = { code: string; path: string };
 

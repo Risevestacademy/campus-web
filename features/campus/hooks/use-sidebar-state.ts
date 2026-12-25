@@ -14,7 +14,7 @@ import {
 } from "../store/sidebar-store";
 import { useChatOpen } from "./use-chat-panel";
 
-export function useSidebarOpen(): boolean {
+function useSidebarOpen(): boolean {
   return useSyncExternalStore(
     subscribeToSidebar,
     getSidebarOpenSnapshot,

@@ -1,6 +1,5 @@
 export {
   resolveTheme,
-  type Theme,
   THEME_STORAGE_KEY,
   themeInitializerScript,
   type ThemePreference,

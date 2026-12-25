@@ -1,8 +1,4 @@
-export {
-  type ExceptionCode,
-  exceptionCodeSchema,
-  parseExceptionCode,
-} from "./api-error";
+export { type ExceptionCode, parseExceptionCode } from "./api-error";
 export { attendanceStatusSchema } from "./attendance-status";
 export { avatarUrlSchema } from "./avatar-url";
 export { cohortStatusSchema } from "./cohort-status";

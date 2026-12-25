@@ -7,7 +7,7 @@ export type CalendarWindow = Readonly<{ from: string; to: string }>;
 export type CalendarRange = Readonly<{ start: Date; end: Date }>;
 
 const MAX_WINDOW_DAYS = 62;
-export const MONTH_GRID_DAYS = 42;
+const MONTH_GRID_DAYS = 42;
 
 export function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());

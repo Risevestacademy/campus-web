@@ -76,25 +76,26 @@ indiscriminately.
 
 ## Quality Commands
 
-| Command                       | Purpose                                                                                            |
-| ----------------------------- | -------------------------------------------------------------------------------------------------- |
-| `pnpm check`                  | Lint, typecheck, format-check, all three test lanes, Storybook tests and build, then the app build |
-| `pnpm check:all`              | Run the full gate, including E2E                                                                   |
-| `pnpm test`                   | Run the unit lane: fast tests with no network stand-in                                             |
-| `pnpm test:integration`       | Run the integration lane: MSW workflows and `app/` pages, layouts and routes                       |
-| `pnpm eval`                   | Run the eval lane: one suite per boundary in `tests/evals/`                                        |
-| `pnpm test:all`               | Run the three lanes in one Vitest run                                                              |
-| `pnpm test:coverage`          | Generate V8 coverage                                                                               |
-| `pnpm test:storybook`         | Run stories in Chromium with interaction and a11y checks                                           |
-| `pnpm test:e2e`               | Build and run Playwright across three browsers                                                     |
-| `pnpm typecheck`              | Regenerate Next route types and run TypeScript                                                     |
-| `pnpm eval:architecture`      | Require zero lint or boundary violations                                                           |
-| `pnpm eval:analytics`         | Validate analytics events and project isolation                                                    |
-| `pnpm eval:api-client`        | Validate API client, proxy, and cookie isolation                                                   |
-| `pnpm eval:component-stories` | Require a story for every reusable UI primitive                                                    |
-| `pnpm eval:storybook`         | Run Storybook tests and build static documentation                                                 |
-| `pnpm api:types`              | Regenerate the Campus API client types from OpenAPI                                                |
-| `pnpm world:types`            | Regenerate the world socket types from its JSON schema                                             |
+| Command                       | Purpose                                                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`                  | Lint, unused-code check, typecheck, format-check, all three test lanes, Storybook tests and build, then the app build |
+| `pnpm check:all`              | Run the full gate, including E2E                                                                                      |
+| `pnpm test`                   | Run the unit lane: fast tests with no network stand-in                                                                |
+| `pnpm test:integration`       | Run the integration lane: MSW workflows and `app/` pages, layouts and routes                                          |
+| `pnpm eval`                   | Run the eval lane: one suite per boundary in `tests/evals/`                                                           |
+| `pnpm test:all`               | Run the three lanes in one Vitest run                                                                                 |
+| `pnpm test:coverage`          | Generate V8 coverage                                                                                                  |
+| `pnpm test:storybook`         | Run stories in Chromium with interaction and a11y checks                                                              |
+| `pnpm test:e2e`               | Build and run Playwright across three browsers                                                                        |
+| `pnpm typecheck`              | Regenerate Next route types and run TypeScript                                                                        |
+| `pnpm knip`                   | Fail on an unused file, export, type or dependency (`knip.json`)                                                      |
+| `pnpm eval:architecture`      | Require zero lint or boundary violations                                                                              |
+| `pnpm eval:analytics`         | Validate analytics events and project isolation                                                                       |
+| `pnpm eval:api-client`        | Validate API client, proxy, and cookie isolation                                                                      |
+| `pnpm eval:component-stories` | Require a story for every reusable UI primitive                                                                       |
+| `pnpm eval:storybook`         | Run Storybook tests and build static documentation                                                                    |
+| `pnpm api:types`              | Regenerate the Campus API client types from OpenAPI                                                                   |
+| `pnpm world:types`            | Regenerate the world socket types from its JSON schema                                                                |
 
 Each `eval:*` script runs one suite from the eval lane on its own, so
 `pnpm eval` already includes it. Two do more: `eval:storybook` runs the

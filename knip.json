@@ -1,5 +1,10 @@
 {
-  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["**/contract.typecheck.ts", "shared/ui/*.tsx"],
-  "ignore": ["tests/fixtures/architecture/**"]
+  "ignore": ["tests/fixtures/architecture/**"],
+  "ignoreExportsUsedInFile": { "interface": true, "type": true },
+  "ignoreIssues": {
+    "core/api/client/index.ts": ["types"],
+    "core/realtime/index.ts": ["types"]
+  }
 }

@@ -54,7 +54,7 @@ async function waitUntilReleased(locks: PresenceLocks, name: string) {
   }
 }
 
-export function presenceLockName(cohortId: string): string {
+function presenceLockName(cohortId: string): string {
   return `campus-presence:${cohortId}`;
 }
 
