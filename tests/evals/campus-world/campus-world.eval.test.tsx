@@ -75,7 +75,7 @@ vi.mock("@/features/campus-world", () => ({
   WalkOnArrival: () => null,
 }));
 
-const projectRoot = path.resolve(import.meta.dirname, "../..");
+const projectRoot = path.resolve(import.meta.dirname, "../../..");
 
 // The world tells the truth about the map: one shape, matching the prepared
 // manifest, so presence alone decides which artwork loads.

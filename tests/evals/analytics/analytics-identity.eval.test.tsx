@@ -38,7 +38,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => window.location.pathname,
 }));
 
-const PROJECT_ROOT = path.resolve(import.meta.dirname, "../..");
+const PROJECT_ROOT = path.resolve(import.meta.dirname, "../../..");
 const ROOT_LAYOUT = path.join(PROJECT_ROOT, "app/layout.tsx");
 const COHORT_LAYOUT = path.join(PROJECT_ROOT, "app/campus/[id]/layout.tsx");
 const SIGN_IN_PAGE = path.join(

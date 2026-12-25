@@ -596,7 +596,7 @@ variables, and content published to Sanity.
    once `campus-world-map` exports a type its loader accepts.
 3. **Keep only what is read.** A schema declares the fields the feature
    renders or computes with. Widening one is a privacy decision: update
-   `tests/evals/data-privacy.eval.test.ts` in the same change.
+   `tests/evals/privacy/data-privacy.eval.test.ts` in the same change.
 4. **Bind schemas to the API contract.** Wrap each response schema in
    `z.toZod<Simplify<Pick<Dto, …>>>()` so an upstream change fails
    `pnpm typecheck`. Shared enums and pagination meta come from
@@ -626,7 +626,7 @@ variables, and content published to Sanity.
     Configuration that is interpolated into a hostname is validated at build
     time.
 12. **Every boundary has an eval.** Hostile input for each boundary lives in
-    `eval:privacy`, `eval:storage`, `eval:admin` and `eval:campus-world`. A new
+    `pnpm eval privacy`, `pnpm eval storage`, `pnpm eval admin` and `pnpm eval campus-world`. A new
     boundary adds its cases there.
 
 # Import Rules
@@ -809,16 +809,17 @@ A test file's suffix names its Vitest project, and it runs in that one only.
 - **Integration** (`*.integration.test.ts(x)`, `pnpm test:integration`): tests
   that answer backend calls with MSW, and every test of a page, layout or route
   under `app/`.
-- **Eval** (`*.eval.test.ts(x)`, `pnpm eval`): `tests/evals/` holds one suite
-  per boundary (privacy, route protection, presence, realtime and so on), each
-  runnable alone as `pnpm eval:<name>`.
+- **Eval** (`*.eval.test.ts(x)`, `pnpm eval`): `tests/evals/<domain>/` holds one
+  folder per boundary (privacy, route protection, presence, realtime and so
+  on), each runnable alone as `pnpm eval <domain>`.
 - `tests/architecture/` lints fixture files to prove the import boundaries, and
-  `test-lanes.test.ts` keeps MSW and `app/` tests out of the unit lane.
+  `test-lanes.test.ts` keeps MSW and `app/` tests out of the unit lane and every
+  eval in a domain folder that `pnpm eval` can select alone.
 
 ### Storybook (Vitest, `storybook` project in Chromium)
 
 Stories double as interaction and accessibility tests through `play`
-functions. `pnpm eval:component-stories` requires a story for every
+functions. `pnpm eval component-stories` requires a story for every
 `shared/ui` primitive.
 
 ### End-to-end (Playwright)

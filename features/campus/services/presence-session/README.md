@@ -130,6 +130,6 @@ pnpm vitest run --project=unit \
   features/campus/components/presence-session-gate.test.tsx \
   features/campus/components/pre-join-presence-tab.test.tsx \
   features/campus/components/presence-tab-choice.test.tsx
-pnpm eval:presence-tab
-pnpm eval:realtime
+pnpm eval presence-tab
+pnpm eval realtime
 ```

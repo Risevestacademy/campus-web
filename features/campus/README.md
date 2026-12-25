@@ -45,7 +45,7 @@ offers Use here instead of Join, and `PreJoinPresenceTab` keeps device setup
 from capturing until no other tab holds it.
 
 Every joined route group renders `PresenceSessionGate`; every one except the
-map renders `PresenceDock`. `tests/evals/presence-session-routes.eval.test.ts`
+map renders `PresenceDock`. `tests/evals/presence/presence-session-routes.eval.test.ts`
 enforces both.
 
 The active-campus route supplies the cohort id and `ActiveCampusViewModel`, whose
@@ -248,14 +248,14 @@ browser media or `localStorage`.
 ```bash
 pnpm vitest run --project=unit --project=integration features/campus
 pnpm vitest run --project=eval \
-  tests/evals/meeting-header.eval.test.tsx \
-  tests/evals/meeting-view-switch.eval.test.tsx \
-  tests/evals/proximity-view.eval.test.tsx \
-  tests/evals/campus-control-bar.eval.test.tsx \
-  tests/evals/media-controls.eval.test.tsx \
-  tests/evals/join-gate.eval.test.tsx \
-  tests/evals/presence-session-routes.eval.test.ts \
-  tests/evals/presence-tab.eval.test.ts
+  tests/evals/meeting/meeting-header.eval.test.tsx \
+  tests/evals/meeting/meeting-view-switch.eval.test.tsx \
+  tests/evals/meeting/proximity-view.eval.test.tsx \
+  tests/evals/meeting/campus-control-bar.eval.test.tsx \
+  tests/evals/meeting/media-controls.eval.test.tsx \
+  tests/evals/route-protection/join-gate.eval.test.tsx \
+  tests/evals/presence/presence-session-routes.eval.test.ts \
+  tests/evals/presence/presence-tab.eval.test.ts
 ```
 
 The evals render the real Active Campus and Administration layouts

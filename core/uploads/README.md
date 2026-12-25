@@ -57,7 +57,7 @@ member, and answers `undefined` for `signed-out` and `cancelled`.
   known kind's types and size. Both are bound to the generated `UploadDto` and
   `UploadKindLimitsDto` with `z.toZod`, so a contract change fails typecheck;
   the 413 and 415 readers are bound by their error codes. Update the allow-lists in
-  `tests/evals/data-privacy.eval.test.ts` with any change.
+  `tests/evals/privacy/data-privacy.eval.test.ts` with any change.
 - `/v1/uploads` and `/v1/uploads/limits` are forwarded by the browser proxy;
   storage is reached directly.
 - `call_chat_attachment` is the kind for a file sent in a call's chat: upload it

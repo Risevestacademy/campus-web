@@ -139,7 +139,7 @@ Run from the repository root:
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm eval:railway
+pnpm eval railway
 pnpm typecheck
 pnpm lint
 pnpm format:check

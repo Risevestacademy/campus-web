@@ -120,7 +120,7 @@ preview and Join on the Join Gate. It renders nothing when the build has no
 - `failed_step`: `network`, `microphone` or `camera` when `result` is
   `failed`, otherwise `null`. Never a LiveKit check name.
 - An abandoned run (the gate unmounted) sends nothing. Properties are pinned
-  in `eval:privacy`. The share of `signed_out` shows a session cookie that
+  in `pnpm eval privacy`. The share of `signed_out` shows a session cookie that
   does not reach world.
 
 ## End to end
@@ -161,5 +161,5 @@ pnpm vitest run --project=unit --project=integration \
   features/campus/services/connection-check \
   features/campus/hooks/use-connection-check.test.tsx \
   tests/architecture/livekit-imports.test.ts
-pnpm eval:privacy
+pnpm eval privacy
 ```

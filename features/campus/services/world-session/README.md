@@ -85,6 +85,6 @@ In React, `useWorldSession()` gives `status`, `connect` and `reconnect` under
 
 ```bash
 pnpm vitest run --project=unit --project=integration features/campus/services/world-session
-pnpm eval:realtime
-pnpm eval:privacy
+pnpm eval realtime
+pnpm eval privacy
 ```

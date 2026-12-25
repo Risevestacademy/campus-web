@@ -5,7 +5,9 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-const uiDirectory = fileURLToPath(new URL("../../shared/ui/", import.meta.url));
+const uiDirectory = fileURLToPath(
+  new URL("../../../shared/ui/", import.meta.url),
+);
 
 describe("Component story coverage (required threshold: 0 missing stories)", () => {
   it("colocates a Storybook story with every flat reusable primitive", async () => {

@@ -14,7 +14,7 @@ import {
 import { createCountingMediaSession } from "@/features/campus/testing/presence-tab-test-utils";
 import { createTestWorldSession } from "@/features/campus/testing/world-session-test-utils";
 
-const PROJECT_ROOT = path.resolve(import.meta.dirname, "../..");
+const PROJECT_ROOT = path.resolve(import.meta.dirname, "../../..");
 const CAMPUS_FEATURE = path.join(PROJECT_ROOT, "features/campus");
 const TAB_COHORTS: Record<string, string> = {
   A: "c-3",

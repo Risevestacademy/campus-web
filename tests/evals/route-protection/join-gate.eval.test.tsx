@@ -42,7 +42,7 @@ vi.mock("@/features/campus-world", () => ({
 }));
 vi.mock("server-only", () => ({}));
 
-const PROJECT_ROOT = path.resolve(import.meta.dirname, "../..");
+const PROJECT_ROOT = path.resolve(import.meta.dirname, "../../..");
 const COHORT_ROUTES = "app/campus/[id]/";
 const COHORT_LAYOUT = `${COHORT_ROUTES}layout.tsx`;
 // Campus exports that read the media session and so need its provider above.

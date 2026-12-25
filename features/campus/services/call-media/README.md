@@ -255,10 +255,10 @@ capture code reads neither.
 
 ```bash
 pnpm vitest run --project=unit features/campus/services/call-media
-pnpm eval:proximity-audio
-pnpm eval:meeting-video
-pnpm eval:screen-share
-pnpm eval:privacy
+pnpm eval proximity-audio
+pnpm eval meeting-video
+pnpm eval screen-share
+pnpm eval privacy
 ```
 
 The eval drives real frames through presence, this session and the adapter

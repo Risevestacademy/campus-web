@@ -135,7 +135,7 @@ client navigation. The backend remains the final authority.
 - Cohort Administration page (`app/campus/[id]/(administration)/`): call
   `requireRouteAccess({ kind: "system-admin" })`.
 - Any other `/campus` page: call `requireRouteAccess` with its kind.
-- Add the page to `tests/evals/campus-page-authorization.eval.test.tsx`; it
+- Add the page to `tests/evals/route-protection/campus-page-authorization.eval.test.tsx`; it
   fails while any page under `app/campus` is missing.
 - Every cohort page except `/join` is a valid pre-join return destination
   (`normalizeCohortReturnTo`), so a reload returns there after Join. The
@@ -151,19 +151,19 @@ layout and its page in parallel, and keeps layouts across soft navigation.
 2. Decide it in `route-policy.ts` (exhaustive `switch`) and add its column
    above.
 3. Cover every session row in `route-policy` tests and
-   `tests/evals/campus-route-protection.eval.test.ts`.
+   `tests/evals/route-protection/campus-route-protection.eval.test.ts`.
 
 ### Rules
 
 - An outage is never "signed out"; malformed sessions count as outages.
 - `Session` holds only the fields routes and screens read. `session.schema.ts`
   strips the rest of `/v1/auth/me`; widen it there, and in
-  `tests/evals/data-privacy.eval.test.ts`, never by casting the raw body.
+  `tests/evals/privacy/data-privacy.eval.test.ts`, never by casting the raw body.
 - A `?error=` code is looked up through its Zod enum, so an unknown code
   (including a prototype key) gets the generic message and is never echoed.
 - Invite return destinations (`/invitation`, `/preview`) keep no query string.
 - The proxy checks cookies only and never calls the backend, not even to
-  refresh (see "What the proxy is for"); `eval:session-renewal` enforces it.
+  refresh (see "What the proxy is for"); `pnpm eval session-renewal` enforces it.
   Session Renewal keeps the access cookie alive in the browser instead.
 - Sign-in never refreshes and never redirects without a usable session; it is
   the exit from every failed state, which is what prevents redirect loops.
@@ -216,18 +216,18 @@ layout and its page in parallel, and keeps layouts across soft navigation.
 
 ```bash
 pnpm vitest run --project unit features/auth ./proxy.test.ts
-pnpm eval:route-protection
-pnpm eval:session-renewal
-pnpm eval:analytics
-pnpm eval:privacy
-pnpm eval:architecture
+pnpm eval route-protection
+pnpm eval session-renewal
+pnpm eval analytics
+pnpm eval privacy
+pnpm eval architecture
 pnpm build && pnpm playwright test tests/e2e/authorization.spec.ts tests/e2e/pre-join-media.spec.ts
 ```
 
-`eval:route-protection` walks every entry route and session state for loops
-and leaks. `eval:session-renewal` keeps renewal mounted outside the keyed
+`pnpm eval route-protection` walks every entry route and session state for loops
+and leaks. `pnpm eval session-renewal` keeps renewal mounted outside the keyed
 Presence Session, the proxy cookie-only, and cohort code off `/session/refresh`.
-`eval:analytics` keeps `CohortSession` inside `CohortGate` and outside the
+`pnpm eval analytics` keeps `CohortSession` inside `CohortGate` and outside the
 Presence Session, `ForgetPreviousMember` on sign-in and on the invitation for
 a signed-out visitor, and `BrowserPageview` last in the root layout. It checks
 that every session shape sends only the user ID, system role, cohort ID and
@@ -236,7 +236,7 @@ cohort role, and drives the real PostHog SDK: no invitation token in
 sign-in, an invitation's visit joined to its login, no automatic pageview, the
 sign-in pageview sent as the next person, a cohort's landing pageview tagged
 with it, no cohort carried into a full load, and the cohort kept across a
-PostHog session rotation. `eval:architecture` keeps the root proxy on `proxy.ts`. Playwright
+PostHog session rotation. `pnpm eval architecture` keeps the root proxy on `proxy.ts`. Playwright
 asserts what unit tests cannot: one `/v1/auth/me` per navigation, retries
 reaching the network, explicit pre-join preparation, stateless Join
 navigation, and a camera that stays live past the access token's lifetime.

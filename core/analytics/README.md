@@ -53,7 +53,7 @@ Typed PostHog product analytics for Campus by Rise.
   never followed, so no path reaches another host. Answers keep only caching
   and type headers.
 - PostHog has 10 s to begin its answer; after that the relay answers 502.
-- `eval:privacy` holds the hostile paths and the credential headers.
+- `pnpm eval privacy` holds the hostile paths and the credential headers.
 - Next redirects `/relay/e/` to `/relay/e` (308) before the route runs, one
   same-origin round trip per batch; the relay puts PostHog's trailing slash
   back on API paths. `skipTrailingSlashRedirect` is not used: the invite
@@ -108,7 +108,7 @@ Every event passes three privacy layers:
    runs.
 
 Adding an event or property means adding it to `analyticsEventSchemas` and to
-the allow-list in `tests/evals/data-privacy.eval.test.ts`.
+the allow-list in `tests/evals/privacy/data-privacy.eval.test.ts`.
 
 An absent `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` disables browser and server
 analytics during local development. CI and Vercel builds require both
@@ -266,8 +266,8 @@ Verify that:
 
 ## Verification
 
-Run the unit tests, `pnpm eval:analytics` (contract, identity and consent; the
-consent eval drives the real SDK) and `pnpm eval:privacy`, then use a normal browser with
+Run the unit tests, `pnpm eval analytics` (contract, identity and consent; the
+consent eval drives the real SDK) and `pnpm eval privacy`, then use a normal browser with
 the non-production project token configured. Confirm:
 
 1. In a fresh profile, no PostHog request at all (`/flags/`, `/e/`,

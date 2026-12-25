@@ -194,7 +194,7 @@ shown to students or guests.
 ## Contributing
 
 Keep a field out of `calendar-events.schema.ts` until something renders or
-computes with it, and update `tests/evals/data-privacy.eval.test.ts` when you
+computes with it, and update `tests/evals/privacy/data-privacy.eval.test.ts` when you
 widen it. Add a field to a Busy event only if it is a time. The title, location, description and links of an event belong to the
 member: never keep them for an event with no room, never log them, never send
 them to analytics or storage.

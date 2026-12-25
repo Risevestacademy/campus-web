@@ -4,8 +4,11 @@ import { readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
 
-const CI_WORKFLOW = new URL("../../.github/workflows/ci.yml", import.meta.url);
-const PACKAGE_JSON = new URL("../../package.json", import.meta.url);
+const CI_WORKFLOW = new URL(
+  "../../../.github/workflows/ci.yml",
+  import.meta.url,
+);
+const PACKAGE_JSON = new URL("../../../package.json", import.meta.url);
 
 function findCommand(job: string, command: string): number {
   const position = job.indexOf(command);
@@ -46,13 +49,12 @@ describe("CI workflow eval (required threshold: 4/4)", () => {
   });
 
   it("keeps Storybook verification as tests followed by a static build", async () => {
-    const packageJson = JSON.parse(await readFile(PACKAGE_JSON, "utf8")) as {
-      scripts?: Record<string, string>;
-    };
+    const { scripts = {} } = JSON.parse(
+      await readFile(PACKAGE_JSON, "utf8"),
+    ) as { scripts?: Record<string, string> };
+    const check = scripts.check ?? "";
 
-    expect(packageJson.scripts?.["eval:storybook"]).toBe(
-      "pnpm test:storybook && pnpm storybook:build",
-    );
+    expect(check).toContain("pnpm test:storybook && pnpm storybook:build");
   });
 
   it("runs Storybook after either Chromium setup path and before Playwright E2E", async () => {
@@ -70,15 +72,17 @@ describe("CI workflow eval (required threshold: 4/4)", () => {
       endToEndJob,
       "pnpm exec playwright install-deps chromium",
     );
-    const storybook = findCommand(endToEndJob, "pnpm eval:storybook");
+    const storybookTests = findCommand(endToEndJob, "pnpm test:storybook");
+    const storybookBuild = findCommand(endToEndJob, "pnpm storybook:build");
     const endToEnd = findCommand(
       endToEndJob,
       "pnpm exec playwright test --project=chromium",
     );
 
-    expect(storybook).toBeGreaterThan(
+    expect(storybookTests).toBeGreaterThan(
       Math.max(browserInstall, systemDependencies),
     );
-    expect(storybook).toBeLessThan(endToEnd);
+    expect(storybookBuild).toBeGreaterThan(storybookTests);
+    expect(storybookBuild).toBeLessThan(endToEnd);
   });
 });

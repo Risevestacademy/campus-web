@@ -74,7 +74,7 @@ Root files compose modules and may reach inside them.
 4. Component maps every problem in a complete
    `Record<Problem, string | undefined>`. `signed-out` is `undefined` because
    the hook navigates to `/sign-in`.
-5. Add the mutation to `tests/evals/admin-mutations.eval.test.tsx`.
+5. Add the mutation to `tests/evals/admin/admin-mutations.eval.test.tsx`.
 
 ### Adding a Cohort Administration page
 
@@ -88,7 +88,7 @@ Root files compose modules and may reach inside them.
 2. Add `<page>` to `CohortAdministrationPage` in
    `cohort-administration-href.ts` and a link in `admin-sidebar.tsx`.
 3. Follow "Protecting a new page" in `features/auth/README.md`;
-   `pnpm eval:route-protection` fails until it is done.
+   `pnpm eval route-protection` fails until it is done.
 
 ### Rules
 
@@ -105,8 +105,8 @@ Root files compose modules and may reach inside them.
 
 ```bash
 pnpm vitest run --project=unit --project=integration features/admin
-pnpm eval:admin
+pnpm eval admin
 ```
 
-`eval:admin` replays every backend answer for every mutation and requires the
+`pnpm eval admin` replays every backend answer for every mutation and requires the
 documented outcome with exactly one request, plus the admin layout and sidebar.

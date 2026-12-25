@@ -272,7 +272,7 @@ const SESSION_STATES: SessionState[] = [
 // Read from disk so every administration page is walked through the real
 // proxy and route policy.
 const ADMINISTRATION_PAGES = readdirSync(
-  resolve(import.meta.dirname, "../../app/campus/[id]/(administration)"),
+  resolve(import.meta.dirname, "../../../app/campus/[id]/(administration)"),
   { withFileTypes: true },
 )
   .filter((entry) => entry.isDirectory())
