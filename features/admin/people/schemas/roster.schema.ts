@@ -13,7 +13,7 @@ import type {
   StudentStatus,
 } from "../types/people.types";
 
-export const studentStatusSchema = z.toZod<StudentStatus>()(
+const studentStatusSchema = z.toZod<StudentStatus>()(
   z.enum(["active", "dismissed", "graduated", "withdrawn", "deferred"]),
 );
 

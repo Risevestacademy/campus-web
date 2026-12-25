@@ -31,7 +31,7 @@ const monthYear = new Intl.DateTimeFormat(undefined, {
 });
 const weekday = new Intl.DateTimeFormat(undefined, { weekday: "short" });
 
-export const formatClock = (date: Date) => time.format(date);
+const formatClock = (date: Date) => time.format(date);
 export const formatWeekday = (date: Date) => weekday.format(date);
 export const formatMonthYear = (date: Date) => monthYear.format(date);
 export const formatDayLong = (date: Date) => weekdayDay.format(date);

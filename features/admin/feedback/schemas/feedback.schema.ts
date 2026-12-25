@@ -13,7 +13,7 @@ import type {
   FeedbackSummary,
 } from "../types/feedback.types";
 
-export const feedbackPersonSchema = z.toZod<FeedbackPerson>()(
+const feedbackPersonSchema = z.toZod<FeedbackPerson>()(
   z.object({
     id: z.string().min(1),
     email: z.string(),
@@ -32,11 +32,11 @@ const summaryShape = {
   createdAt: z.string(),
 };
 
-export const feedbackSummarySchema = z.toZod<FeedbackSummary>()(
+const feedbackSummarySchema = z.toZod<FeedbackSummary>()(
   z.object(summaryShape),
 );
 
-export const feedbackRecordSchema = z.toZod<FeedbackRecord>()(
+const feedbackRecordSchema = z.toZod<FeedbackRecord>()(
   z.object({
     ...summaryShape,
     details: z.string(),

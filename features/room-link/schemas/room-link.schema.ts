@@ -18,7 +18,7 @@ export function parseRoomLinkCode(value: string): string | undefined {
   return ROOM_LINK_CODE.test(value) ? value : undefined;
 }
 
-export const roomLinkEntrySchema = z.toZod<RoomLinkEntry>()(
+const roomLinkEntrySchema = z.toZod<RoomLinkEntry>()(
   z.object({
     cohortId: z.string().min(1),
     spaceKey: z.string().min(1).max(64),

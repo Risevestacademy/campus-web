@@ -46,7 +46,7 @@ export function getServerThemeSnapshot(): Theme {
   return SERVER_THEME;
 }
 
-export function setTheme(theme: Theme): void {
+function setTheme(theme: Theme): void {
   applyTheme(theme);
   storedTheme.write(theme);
 }
