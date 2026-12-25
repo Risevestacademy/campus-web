@@ -799,14 +799,21 @@ The main branch should be protected from direct pushes.
 
 # Testing Strategy
 
-### Unit tests and evals (Vitest, `unit` project)
+### Unit, integration and eval lanes (Vitest)
 
-- Tests sit next to their code as `*.test.ts(x)` and cover behaviour through
-  public interfaces: stores, services, reducers, hooks and components (React
-  Testing Library), with MSW for backend responses.
-- `tests/evals/` holds one suite per boundary (privacy, route protection,
-  presence, realtime and so on), each runnable alone as `pnpm eval:<name>`.
-- `tests/architecture/` lints fixture files to prove the import boundaries.
+A test file's suffix names its Vitest project, and it runs in that one only.
+
+- **Unit** (`*.test.ts(x)`, `pnpm test`): tests sit next to their code and cover
+  behaviour through public interfaces: stores, services, reducers, hooks and
+  components (React Testing Library). No network stand-in.
+- **Integration** (`*.integration.test.ts(x)`, `pnpm test:integration`): tests
+  that answer backend calls with MSW, and every test of a page, layout or route
+  under `app/`.
+- **Eval** (`*.eval.test.ts(x)`, `pnpm eval`): `tests/evals/` holds one suite
+  per boundary (privacy, route protection, presence, realtime and so on), each
+  runnable alone as `pnpm eval:<name>`.
+- `tests/architecture/` lints fixture files to prove the import boundaries, and
+  `test-lanes.test.ts` keeps MSW and `app/` tests out of the unit lane.
 
 ### Storybook (Vitest, `storybook` project in Chromium)
 
@@ -821,7 +828,7 @@ fake auth API, with Sanity and the world socket stubbed by route handlers.
 
 ### Gates
 
-`pnpm check` (lint, typecheck, format, unit tests and evals, Storybook tests and
+`pnpm check` (lint, typecheck, format, the three test lanes, Storybook tests and
 build, app build) runs before merge; `pnpm check:all` adds the end-to-end suite.
 
 # Performance Principles

@@ -205,5 +205,5 @@ A new outcome of connecting goes in `connect-outcome.schema.ts` and
 ## Tests
 
 ```bash
-pnpm vitest run --project=unit features/calendar
+pnpm vitest run --project=unit --project=integration features/calendar
 ```

@@ -113,6 +113,6 @@ ends the walk with `no_way`.
 ## Tests
 
 ```bash
-pnpm vitest run --project=unit features/roster
+pnpm vitest run --project=unit --project=integration features/roster
 pnpm eval:presence
 ```

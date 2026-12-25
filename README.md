@@ -78,9 +78,12 @@ indiscriminately.
 
 | Command                       | Purpose                                                                                                               |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `pnpm check`                  | Lint, unused-code check, typecheck, format-check, unit tests and evals, Storybook tests and build, then the app build |
+| `pnpm check`                  | Lint, unused-code check, typecheck, format-check, all three test lanes, Storybook tests and build, then the app build |
 | `pnpm check:all`              | Run the full gate, including E2E                                                                                      |
-| `pnpm test`                   | Run deterministic unit and architecture tests                                                                         |
+| `pnpm test`                   | Run the unit lane: fast tests with no network stand-in                                                                |
+| `pnpm test:integration`       | Run the integration lane: MSW workflows and `app/` pages, layouts and routes                                          |
+| `pnpm eval`                   | Run the eval lane: one suite per boundary in `tests/evals/`                                                           |
+| `pnpm test:all`               | Run the three lanes in one Vitest run                                                                                 |
 | `pnpm test:coverage`          | Generate V8 coverage                                                                                                  |
 | `pnpm test:storybook`         | Run stories in Chromium with interaction and a11y checks                                                              |
 | `pnpm test:e2e`               | Build and run Playwright across three browsers                                                                        |
@@ -94,10 +97,30 @@ indiscriminately.
 | `pnpm api:types`              | Regenerate the Campus API client types from OpenAPI                                                                   |
 | `pnpm world:types`            | Regenerate the world socket types from its JSON schema                                                                |
 
-Most `eval:*` scripts run one suite from the unit project on its own, so
-`pnpm test` already includes them. Two do more: `eval:storybook` runs the
+Each `eval:*` script runs one suite from the eval lane on its own, so
+`pnpm eval` already includes it. Two do more: `eval:storybook` runs the
 Storybook project and builds Storybook, and `eval:architecture` also runs ESLint
 with zero warnings allowed. The full list is in `package.json`.
+
+### Everyday checks
+
+A test file's suffix names its lane, and it runs in that lane only:
+
+| Lane        | Files                      | What belongs there                                                        |
+| ----------- | -------------------------- | ------------------------------------------------------------------------- |
+| unit        | `*.test.ts(x)`             | Stores, services, reducers, hooks and components with no network stand-in |
+| integration | `*.integration.test.ts(x)` | Anything that answers the network with MSW, and every test under `app/`   |
+| eval        | `*.eval.test.ts(x)`        | A boundary's contract, in `tests/evals/`                                  |
+
+While working, run `pnpm test`, or one folder's tests:
+
+```bash
+pnpm vitest run --project=unit --project=integration features/feedback
+```
+
+Before pushing, run `pnpm check`: it is the complete gate and what CI repeats.
+`tests/architecture/test-lanes.test.ts` fails a unit test that imports MSW or
+sits under `app/`, so the unit lane stays quick.
 
 ## Storybook
 

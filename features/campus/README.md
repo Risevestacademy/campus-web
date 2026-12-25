@@ -246,8 +246,8 @@ browser media or `localStorage`.
 ## Tests
 
 ```bash
-pnpm vitest run --project=unit features/campus
-pnpm vitest run --project=unit \
+pnpm vitest run --project=unit --project=integration features/campus
+pnpm vitest run --project=eval \
   tests/evals/meeting-header.eval.test.tsx \
   tests/evals/meeting-view-switch.eval.test.tsx \
   tests/evals/proximity-view.eval.test.tsx \

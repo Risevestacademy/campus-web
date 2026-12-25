@@ -17,7 +17,7 @@ function findCommand(job: string, command: string): number {
   return position;
 }
 
-describe("CI workflow eval (required threshold: 3/3)", () => {
+describe("CI workflow eval (required threshold: 4/4)", () => {
   it("reruns CI when a draft pull request becomes ready for Factory review", async () => {
     const workflow = await readFile(CI_WORKFLOW, "utf8");
     const pullRequestStart = findCommand(workflow, "\n  pull_request:\n");
@@ -26,6 +26,23 @@ describe("CI workflow eval (required threshold: 3/3)", () => {
     expect(workflow.slice(pullRequestStart, pushStart)).toContain(
       "ready_for_review",
     );
+  });
+
+  // A lane left out of either gate stops running without anything going red.
+  it("runs the unit, integration and eval lanes in CI and in pnpm check", async () => {
+    const workflow = await readFile(CI_WORKFLOW, "utf8");
+    const { scripts = {} } = JSON.parse(
+      await readFile(PACKAGE_JSON, "utf8"),
+    ) as { scripts?: Record<string, string> };
+    const buildJob = workflow.slice(0, findCommand(workflow, "\n  e2e:\n"));
+
+    for (const command of ["pnpm test", "pnpm test:integration", "pnpm eval"]) {
+      expect(buildJob).toContain(`run: ${command}\n`);
+    }
+    expect(scripts.check).toContain("pnpm test:all");
+    for (const lane of ["unit", "integration", "eval"]) {
+      expect(scripts["test:all"]).toContain(`--project=${lane}`);
+    }
   });
 
   it("keeps Storybook verification as tests followed by a static build", async () => {

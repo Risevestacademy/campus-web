@@ -5,7 +5,11 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { createLogger } from "vite";
-import { defineConfig } from "vitest/config";
+import {
+  configDefaults,
+  defineConfig,
+  type TestProjectConfiguration,
+} from "vitest/config";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
@@ -18,6 +22,33 @@ logger.warnOnce = (message, options) => {
     return;
   warnOnce(message, options);
 };
+
+// A test file's suffix names its lane, so it runs in exactly one. Integration
+// tests answer network calls with MSW or render a page or layout from app/;
+// tests/architecture/test-lanes.test.ts keeps the unit lane free of both.
+const INTEGRATION = "**/*.integration.test.{ts,tsx}";
+const EVAL = "**/*.eval.test.{ts,tsx}";
+
+function domLane(
+  name: string,
+  files: { include: string[]; exclude?: string[] },
+): TestProjectConfiguration {
+  return {
+    extends: true,
+    test: {
+      name,
+      environment: "jsdom",
+      // The msw world in tests/fixtures/mock-world.ts; never a real host.
+      env: { NEXT_PUBLIC_WORLD_URL: "https://ws.example.test" },
+      ...files,
+      // Inlined so vi.resetModules() loads a fresh PostHog singleton: the
+      // analytics evals reload the real SDK against the same browser storage.
+      server: { deps: { inline: ["posthog-js"] } },
+      setupFiles: ["./tests/setup.ts"],
+      testTimeout: 15_000,
+    },
+  };
+}
 
 export default defineConfig({
   customLogger: logger,
@@ -35,21 +66,12 @@ export default defineConfig({
     // work. Root, not per project: a run fails when projects' caps differ.
     maxWorkers: "50%",
     projects: [
-      {
-        extends: true,
-        test: {
-          name: "unit",
-          environment: "jsdom",
-          // The msw world in tests/fixtures/mock-world.ts; never a real host.
-          env: { NEXT_PUBLIC_WORLD_URL: "https://ws.example.test" },
-          include: ["**/*.test.{ts,tsx}"],
-          // Inlined so vi.resetModules() loads a fresh PostHog singleton: the
-          // analytics evals reload the real SDK against the same browser storage.
-          server: { deps: { inline: ["posthog-js"] } },
-          setupFiles: ["./tests/setup.ts"],
-          testTimeout: 15_000,
-        },
-      },
+      domLane("unit", {
+        include: ["**/*.test.{ts,tsx}"],
+        exclude: [...configDefaults.exclude, INTEGRATION, EVAL],
+      }),
+      domLane("integration", { include: [INTEGRATION] }),
+      domLane("eval", { include: [EVAL] }),
       {
         extends: true,
         optimizeDeps: {

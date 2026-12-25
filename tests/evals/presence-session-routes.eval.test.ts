@@ -9,7 +9,7 @@ const PROJECT_ROOT = path.resolve(import.meta.dirname, "../..");
 const COHORT_ROUTES = path.join(PROJECT_ROOT, "app/campus/[id]");
 const PRE_JOIN = "join";
 const MAP_ROUTES = "(active-campus)";
-// cohort-shell.test.tsx proves CohortShell sits behind PresenceSessionGate.
+// cohort-shell.integration.test.tsx proves CohortShell sits behind PresenceSessionGate.
 const JOIN_GATE = /<(?:CohortShell|PresenceSessionGate)\b/;
 const PRESENCE_DOCK = /<PresenceDock\b/;
 const CAMPUS_WORLD = /["']@\/features\/campus-world["']/;

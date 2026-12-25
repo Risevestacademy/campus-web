@@ -95,7 +95,7 @@ Projects are not built.
 ## Tests
 
 ```bash
-pnpm vitest run --project=unit features/profile
+pnpm vitest run --project=unit --project=integration features/profile
 pnpm eval:privacy
 ```
 
