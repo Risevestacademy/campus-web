@@ -150,11 +150,12 @@ sends no request at all and writes no `ph_*` cookie or storage.
   `opt_out_capturing()`, then removes the tab's `ph_<token>_window_id` and
   `ph_<token>_primary_window_exists`, which opting out leaves behind. Events
   captured before Reject may still be sent.
-- `PrivacyChoicesButton`, mounted in the root layout above the theme toggle,
-  and a "Privacy choices" item in the campus rail are a switch
-  (`toggleAnalyticsConsentChoices`): one press shows the banner, the next hides
-  it. Both appear once the choice is known and stay after a choice, so it can
-  still be changed. Hiding a choice not yet made leaves it pending (nothing is
+- `PrivacyChoicesButton` and the "Privacy choices" items in the campus rail and
+  the landing page's phone menu are a switch (`toggleAnalyticsConsentChoices`):
+  one press shows the banner, the next hides it. All appear once the choice is
+  known and stay after a choice, so it can still be changed. Where the button
+  sits is decided in `app/utility-controls.tsx`: beside the theme toggle,
+  floating from `md` up, in the page's flow on phones. Hiding a choice not yet made leaves it pending (nothing is
   granted) and the next press brings it back. A reopened banner takes focus; a
   choice or Escape closes it and returns focus to the opener. Escape keeps the
   earlier choice.

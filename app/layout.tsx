@@ -4,16 +4,14 @@ import type { Metadata } from "next";
 import Script from "next/script";
 
 import { BrowserPageview } from "@/core/analytics/browser-pageview";
-import {
-  AnalyticsConsentBanner,
-  PrivacyChoicesButton,
-} from "@/core/analytics/consent";
+import { AnalyticsConsentBanner } from "@/core/analytics/consent";
 import { buildRootMetadata, readSiteOrigin } from "@/core/seo";
 import { sidebarInitializerScript } from "@/features/campus/document";
 import { motionInitializerScript } from "@/shared/motion";
 import { fontVariableClasses } from "@/shared/styles/fonts";
 import { themeInitializerScript } from "@/shared/theme";
-import { ThemeToggle } from "@/shared/ui/theme-toggle";
+
+import { RootUtilityControls } from "./utility-controls";
 
 export const metadata: Metadata = buildRootMetadata(readSiteOrigin());
 
@@ -39,9 +37,8 @@ export default function RootLayout({
         <Script id="sidebar-initializer" strategy="beforeInteractive">
           {sidebarInitializerScript}
         </Script>
-        <ThemeToggle />
-        <PrivacyChoicesButton />
         {children}
+        <RootUtilityControls />
         <AnalyticsConsentBanner />
         <BrowserPageview />
       </body>

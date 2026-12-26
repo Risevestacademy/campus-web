@@ -4,10 +4,10 @@ import { MoonIcon } from "@phosphor-icons/react/dist/ssr/Moon";
 import { SunIcon } from "@phosphor-icons/react/dist/ssr/Sun";
 import { cn } from "cn";
 
-import { floatingControlClassName } from "../floating-control";
+import { utilityControlClassName } from "../floating-control";
 import { useThemeToggle } from "./use-theme-toggle";
 
-export function ThemeToggle() {
+export function ThemeToggle({ className }: { className?: string }) {
   const { isDark, label, toggle } = useThemeToggle();
 
   return (
@@ -17,7 +17,7 @@ export function ThemeToggle() {
       aria-pressed={isDark}
       title={label}
       onClick={toggle}
-      className={cn(floatingControlClassName, "bottom-3 z-50")}
+      className={cn(utilityControlClassName, className)}
     >
       {isDark ? (
         <SunIcon aria-hidden size={16} weight="regular" />

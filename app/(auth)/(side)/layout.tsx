@@ -1,5 +1,7 @@
 import { DecorativeCirclesSVG } from "@/assets/svgs/decorative-circles";
 
+import { PhoneUtilityRow } from "../../utility-controls";
+
 export default function AuthSideLayout({
   children,
 }: {
@@ -10,9 +12,12 @@ export default function AuthSideLayout({
       data-surface-role="background"
       className="bg-background grid h-dvh xl:grid-cols-[1fr_30rem]"
     >
-      <main className="content-grid content-center items-center [--content-max-width:37rem]">
-        {children}
-      </main>
+      <div className="grid min-h-0 grid-rows-[auto_1fr]">
+        <PhoneUtilityRow />
+        <main className="content-grid content-center items-center [--content-max-width:37rem]">
+          {children}
+        </main>
+      </div>
       <section className="bg-primary grid h-full content-center justify-items-center gap-16 px-15 text-center text-white max-xl:hidden">
         <h2 className="font-display text-5xl font-bold">
           Your Cohort is waiting
