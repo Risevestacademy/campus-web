@@ -1,11 +1,57 @@
 "use client";
 
 import { ListIcon } from "@phosphor-icons/react/dist/ssr/List";
+import { MoonIcon } from "@phosphor-icons/react/dist/ssr/Moon";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import { SunIcon } from "@phosphor-icons/react/dist/ssr/Sun";
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import Link from "next/link";
 import { type KeyboardEvent, useRef, useState } from "react";
 
+import { useAnalyticsConsent } from "@/core/analytics/consent";
+import { useThemeToggle } from "@/shared/ui/theme-toggle/use-theme-toggle";
+
 import { enterCampusHref, navigationLinks } from "./navigation-links";
+
+const UTILITY_ITEM =
+  "flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-3 text-left text-base outline-neutral-50 hover:bg-neutral-50/15 focus-visible:outline-2 active:bg-neutral-50/25";
+
+function ThemeMenuItem() {
+  const { isDark, label, toggle } = useThemeToggle();
+  const Icon = isDark ? SunIcon : MoonIcon;
+
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={isDark}
+      onClick={toggle}
+      className={UTILITY_ITEM}
+    >
+      <Icon aria-hidden size={18} weight="regular" />
+      {isDark ? "Light mode" : "Dark mode"}
+    </button>
+  );
+}
+
+// The menu stays open, so the consent notice can hand focus back to this item.
+function PrivacyMenuItem() {
+  const { canReopen, isOpen, toggle } = useAnalyticsConsent();
+
+  if (!canReopen) return null;
+
+  return (
+    <button
+      type="button"
+      aria-expanded={isOpen}
+      onClick={toggle}
+      className={UTILITY_ITEM}
+    >
+      <ShieldCheckIcon aria-hidden size={18} weight="regular" />
+      Privacy choices
+    </button>
+  );
+}
 
 export function HeroMobileMenu() {
   const [isOpen, setIsOpen] = useState(false);
@@ -19,7 +65,13 @@ export function HeroMobileMenu() {
   }
 
   return (
-    <div className="md:hidden" onKeyDown={closeOnEscape}>
+    // The phone's theme and Privacy choices controls live in this menu, so the
+    // root pair steps aside below md (app/utility-controls.tsx).
+    <div
+      data-theme-toggle-host="phone"
+      className="md:hidden"
+      onKeyDown={closeOnEscape}
+    >
       <button
         ref={buttonReference}
         type="button"
@@ -40,7 +92,7 @@ export function HeroMobileMenu() {
         <nav
           id="hero-mobile-menu"
           aria-label="Primary"
-          className="absolute top-full right-0 z-20 mt-2 w-[40vw] min-w-40 rounded-2xl bg-neutral-950/70 p-2 text-neutral-50 shadow-lg backdrop-blur-md"
+          className="absolute top-full right-0 z-20 mt-2 w-[40vw] min-w-48 rounded-2xl bg-neutral-950/70 p-2 text-neutral-50 shadow-lg backdrop-blur-md"
         >
           <ul>
             {navigationLinks.map(({ label, href }) => (
@@ -62,6 +114,10 @@ export function HeroMobileMenu() {
           >
             Enter Campus
           </Link>
+          <div className="mt-2 border-t border-neutral-50/20 pt-2">
+            <ThemeMenuItem />
+            <PrivacyMenuItem />
+          </div>
         </nav>
       )}
     </div>

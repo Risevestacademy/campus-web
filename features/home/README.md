@@ -12,14 +12,14 @@ renders only when the site origin is set.
 
 ## Modules
 
-| Module                                         | Owns                                       | Seam |
-| ---------------------------------------------- | ------------------------------------------ | ---- |
-| `sections/<name>.tsx`                          | one landing-page section                   | none |
-| `sections/hero/`                               | the hero and its mobile menu (client leaf) | none |
-| `themed-image.tsx`, `themed-image.stories.tsx` | an image with a light and a dark variant   | none |
-| `brand-gradient.ts`                            | the dark hero and CTA background           | none |
-| `faqs.ts`                                      | FAQ copy, shown and published as JSON-LD   | none |
-| `structured-data.tsx`                          | the landing page's JSON-LD                 | none |
+| Module                                         | Owns                                                                                                        | Seam |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---- |
+| `sections/<name>.tsx`                          | one landing-page section                                                                                    | none |
+| `sections/hero/`                               | the hero and its mobile menu (client leaf); on phones the menu hosts the theme and Privacy choices controls | none |
+| `themed-image.tsx`, `themed-image.stories.tsx` | an image with a light and a dark variant                                                                    | none |
+| `brand-gradient.ts`                            | the dark hero and CTA background                                                                            | none |
+| `faqs.ts`                                      | FAQ copy, shown and published as JSON-LD                                                                    | none |
+| `structured-data.tsx`                          | the landing page's JSON-LD                                                                                  | none |
 
 A section is one file until it has a client leaf, a test, or several files;
 then it moves to `sections/<name>/` with `<name>-section.tsx` as its entry.

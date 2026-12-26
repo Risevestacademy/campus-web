@@ -3,13 +3,13 @@
 import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import { cn } from "cn";
 
-import { floatingControlClassName } from "@/shared/ui/floating-control";
+import { utilityControlClassName } from "@/shared/ui/floating-control";
 
 import { useAnalyticsConsent } from "./use-analytics-consent";
 
-// On every page above the theme toggle, so withdrawing is as easy as
-// accepting. Below the banner's layer, which covers it while open.
-export function PrivacyChoicesButton() {
+// On every page beside the theme toggle, so withdrawing is as easy as
+// accepting.
+export function PrivacyChoicesButton({ className }: { className?: string }) {
   const { canReopen, isOpen, toggle } = useAnalyticsConsent();
 
   if (!canReopen) return null;
@@ -21,7 +21,7 @@ export function PrivacyChoicesButton() {
       title="Privacy choices"
       aria-expanded={isOpen}
       onClick={toggle}
-      className={cn(floatingControlClassName, "bottom-16 z-30")}
+      className={cn(utilityControlClassName, className)}
     >
       <ShieldCheckIcon aria-hidden size={16} weight="regular" />
     </button>
